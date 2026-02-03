@@ -1,0 +1,105 @@
+syntax: glob
+
+# Build directories
+build/
+build-*/
+cmake-build-*/
+out/
+dist/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+
+# Make / Ninja / Binaries
+*.o
+*.obj
+*.lo
+*.la
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.out
+*.app
+
+# Precompiled headers
+*.gch
+*.pch
+
+# Debug / profiling artifacts
+*.dSYM/
+*.gcno
+*.gcda
+*.gcov
+*.profraw
+*.profdata
+
+# IDEs / Editors (JetBrains, VS Code, others)
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.user
+*.user.*
+*.kdev4
+*.code-workspace
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python (tooling/scripts)
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Coverage reports
+coverage/
+lcov.info
+
+# Cache / temp
+.cache/
+tmp/
+temp/
+
+# Qt
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+
+# Conan / vcpkg
+conanbuildinfo.*
+conan.lock
+vcpkg_installed/
+.vcpkg-root
+
+# KiCad
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.kicad_pro-bak
+*-save.kicad_pcb
+*-save.kicad_sch
+*-save.pro
+*-save.kicad_pro
+*-rescue.kicad_sym
+*-rescue.dcm
+*-rescue.lib
+fp-info-cache
