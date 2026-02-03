@@ -1,0 +1,360 @@
+(Generated from Indicator board-PTH.drl)
+M3 S10000
+G4 P10000
+G0 Z2.0
+G0 X0 Y0
+M3 S1000
+(Tool Change Detected: T1)
+(Hole 1)
+G0 X70.96 Y-26.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 2)
+G0 X72.23 Y-26.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 3)
+G0 X73.5 Y-26.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Tool Change Detected: T2)
+(Hole 4)
+G0 X10.0 Y-26.75
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 5)
+G0 X10.0 Y-29.25
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 6)
+G0 X16.25 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 7)
+G0 X30.75 Y-7.7
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 8)
+G0 X30.75 Y-13.3
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 9)
+G0 X48.25 Y-15.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 10)
+G0 X48.25 Y-17.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 11)
+G0 X59.75 Y-38.25
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 12)
+G0 X63.25 Y-9.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 13)
+G0 X63.25 Y-20.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 14)
+G0 X63.25 Y-22.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 15)
+G0 X65.25 Y-4.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Tool Change Detected: T3)
+(Hole 16)
+G0 X28.5 Y-45.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 17)
+G0 X28.5 Y-47.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 18)
+G0 X39.17 Y-40.75
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 19)
+G0 X42.75 Y-22.31
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 20)
+G0 X42.75 Y-27.19
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 21)
+G0 X46.75 Y-22.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 22)
+G0 X46.75 Y-27.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 23)
+G0 X49.25 Y-22.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 24)
+G0 X49.25 Y-27.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 25)
+G0 X49.33 Y-40.75
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 26)
+G0 X55.75 Y-40.615
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 27)
+G0 X55.75 Y-42.615
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Tool Change Detected: T4)
+(Hole 28)
+G0 X94.46 Y-19.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 29)
+G0 X94.46 Y-27.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 30)
+G0 X94.46 Y-34.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 31)
+G0 X94.46 Y-42.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 32)
+G0 X94.71 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 33)
+G0 X94.71 Y-11.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 34)
+G0 X97.0 Y-19.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 35)
+G0 X97.0 Y-27.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 36)
+G0 X97.0 Y-34.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 37)
+G0 X97.0 Y-42.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 38)
+G0 X97.25 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 39)
+G0 X97.25 Y-11.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Tool Change Detected: T5)
+(Hole 40)
+G0 X8.5 Y-4.96
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 41)
+G0 X8.5 Y-7.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 42)
+G0 X8.5 Y-10.04
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 43)
+G0 X8.5 Y-12.58
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 44)
+G0 X14.68 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 45)
+G0 X17.22 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 46)
+G0 X19.76 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 47)
+G0 X21.34 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 48)
+G0 X22.3 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 49)
+G0 X23.88 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 50)
+G0 X24.84 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 51)
+G0 X26.42 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 52)
+G0 X27.38 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 53)
+G0 X28.96 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 54)
+G0 X29.92 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 55)
+G0 X31.5 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 56)
+G0 X32.46 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 57)
+G0 X34.04 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 58)
+G0 X35.0 Y-3.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 59)
+G0 X36.58 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 60)
+G0 X39.12 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 61)
+G0 X41.66 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 62)
+G0 X44.2 Y-34.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 63)
+G0 X68.71 Y-42.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 64)
+G0 X69.96 Y-8.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 65)
+G0 X71.25 Y-42.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 66)
+G0 X73.79 Y-42.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 67)
+G0 X73.879 Y-17.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 68)
+G0 X75.04 Y-8.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 69)
+G0 X77.58 Y-8.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 70)
+G0 X78.879 Y-17.5
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 71)
+G0 X79.38 Y-42.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 72)
+G0 X80.12 Y-8.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 73)
+G0 X81.92 Y-42.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 74)
+G0 X84.46 Y-42.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 75)
+G0 X87.0 Y-42.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 76)
+G0 X89.54 Y-42.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 77)
+G0 X89.75 Y-7.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Tool Change Detected: T6)
+(Hole 78)
+G0 X21.5 Y-19.42
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 79)
+G0 X21.5 Y-29.58
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 80)
+G0 X33.45 Y-47.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 81)
+G0 X35.15 Y-47.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 82)
+G0 X36.85 Y-47.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 83)
+G0 X38.55 Y-47.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 84)
+G0 X40.25 Y-47.0
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Tool Change Detected: T7)
+(Hole 85)
+G0 X5.75 Y-43.25
+G1 Z-1.5 F60.0
+G0 Z2.0
+(Hole 86)
+G0 X15.75 Y-43.25
+G1 Z-1.5 F60.0
+G0 Z2.0
+M5
+G0 X0 Y0
+M30
