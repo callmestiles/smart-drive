@@ -6,6 +6,7 @@ build-*/
 cmake-build-*/
 out/
 dist/
+.pio
 
 # CMake
 CMakeCache.txt
