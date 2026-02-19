@@ -29,6 +29,26 @@ void IndicatorBoard::update()
     }
 }
 
+// THE PARSER: This will handle the 16-byte packets from STM32
+// MIGHT CHANGE LOGIC LATER - THIS IS JUST A START
+void IndicatorBoard::handleSerial() {
+    if (Serial.available() >= 16) {
+        uint8_t buffer[16];
+        Serial.readBytes(buffer, 16);
+        
+        if (buffer[0] == 0xAA) { // Header check
+            uint8_t cmd = buffer[1];
+            Color565 color = (buffer[2] << 8) | buffer[3];
+            
+            switch(cmd) {
+                case 0x01: setFCLEDBlock(color); break;
+                case 0x02: beep(buffer[4] * 10); break; // Byte 4 as duration
+                case 0x03: reset(buffer[5]); break;
+            }
+        }
+    }
+}
+
 // Private Helper: The 5-6-5 Unpacker
 CRGB IndicatorBoard::_unpack565(Color565 color)
 {
@@ -81,12 +101,12 @@ void IndicatorBoard::printStr(uint16_t x, uint16_t y, const char *text)
 
 void IndicatorBoard::drawBar(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t percent)
 {
+    int fill = (w * percent) / 100;
+    _u8g2->firstPage();
     do
     {
-        int fill = (w * percent) / 100;
         _u8g2->drawFrame(x, y, w, h);
         _u8g2->drawBox(x, y, fill, h);
-        _u8g2->firstPage();
     } while (_u8g2->nextPage());
 }
 

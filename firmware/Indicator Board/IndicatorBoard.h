@@ -31,6 +31,7 @@ public:
 
     void begin();
     void update(); // Call this in the main loop to handle updates (e.g., buzzer timing)
+    void handleSerial();
 
     // OLED Functions
     void setFont(const uint8_t *font); // U8g2 uses specific font pointers
