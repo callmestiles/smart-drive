@@ -17,47 +17,51 @@
 #include <Gorgon/Widgets/Window.h>
 #include <Gorgon/UI/Organizers/List.h>
 #include <Gorgon/Widgets/Textbox.h>
+#include <Gorgon/Graphics/FreeType.h>
 #include <vector>
 
-
-namespace UI = Gorgon::UI;
+namespace UI      = Gorgon::UI;
 namespace Widgets = Gorgon::Widgets;
-
 using namespace Gorgon::UI::literals;
 
-/**
- * This is your application class. You should modify it as per your needs.
- */
 class Application {
 public:
-    // This function creates some necessary UI parts.
-    // Most likely you don't need to change it.
     Application(UI::Window &window);
-    
-
-    // This function is where the example code runs in.
-    // You may modify it to keep it like this.
-    void Run();
-
-    // This function is called when the user tries to close
-    // the window. You may return false to prevent it.
     bool Quit();
 
-    // This function redraws the bitmap on the layer.
-    void Redraw();
-    
-
 private:
+    void buildSidebar();
+    void buildMainContent();
+    void buildTelemetry();
+    void buildManualControls();
+    void buildMediaFeeds();
+    void updateTelemetryGraphics();
 
-    UI::Window &window;
-    Widgets::Label appTitle;
-    Widgets::Textbox searchBox;
-    Widgets::Button addTaskButton;
-    Gorgon::Graphics::Layer logoLayer;
-    Gorgon::Graphics::Bitmap logoBitmap;
-    Gorgon::Graphics::Bitmap themeBitmap;
-    Gorgon::Graphics::Bitmap notificationBitmap;
-    Gorgon::Graphics::Bitmap userBitmap;
+    Widgets::Panel           sidebarPanel;
+    Widgets::Panel           mainPanel;
+    Widgets::Panel           topTelemetryPanel;
+    Widgets::Panel           bottomContentPanel;
+    Widgets::Panel           controlsPanel;
+    Widgets::Panel           mediaPanel;
     
+    UI::Organizers::Flow     sidebarOrganizer;
+    UI::Organizers::Flow     mainOrganizer;
+    UI::Organizers::Flow     topTelemetryOrganizer;
+    UI::Organizers::Flow     bottomContentOrganizer;
+    UI::Organizers::Flow     controlsOrganizer;
+    UI::Organizers::Flow     mediaOrganizer;
+    Widgets::Button          btnDashboard, btnAINav, btnModules, btnSettings;
+    Widgets::Button          btnPickUp, btnScan, btnLights, btnProbe;
+    Widgets::Button          btnEmergencyStop;
+    Widgets::Layerbox        telemetryDisplay;
+    Gorgon::Graphics::Layer  telemetryLayer;
+    Gorgon::Graphics::FreeType font;
 
+    Widgets::Layerbox        cameraFeed;
+    Gorgon::Graphics::Layer  cameraLayer;
+
+    Widgets::Layerbox        vehicleModel;
+    Gorgon::Graphics::Layer  vehicleLayer;
+
+    UI::Window              &window;
 };

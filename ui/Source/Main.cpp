@@ -10,8 +10,8 @@
 int main() {
     Gorgon::Initialize("Renegade Engine");
 
-    //Change this line to change window size or window title
-    Gorgon::UI::Window window({1200, 900}, "An application using Gorgon UI");
+    // Changed to open in Fullscreen mode by default
+    Gorgon::UI::Window window({2300, 1250}, "Rover Dashboard");
 
     Gorgon::Graphics::Initialize();
 
@@ -47,11 +47,11 @@ int main() {
             
     uigen.SetColor(Gorgon::Graphics::Color::Active, {{Gorgon::Graphics::Color::Black, Gorgon::Graphics::Color::White, 0.25f}, {Gorgon::Graphics::Color::White, 0.9}});
 
-    uigen.InitFonts("Adwaita Mono", "Adwaita Mono", 9.0f);
+    // Changed from "Adwaita Mono" to "Segoe UI" for a clean, modern dashboard look
+    uigen.InitFonts("Segoe UI", "Segoe UI", 10.0f);
     uigen.InitDimensions(9);
     
     Gorgon::UI::Initialize(uigen);
-
 
     Application app(window);
     window.AllowResize();
