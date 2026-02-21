@@ -23,34 +23,18 @@ enum class ValueType : uint8_t
     STRING = 0x8
 };
 
-<<<<<<< working copy
-constexpr const char *typeToString(const ValueType t)
-{
-    switch (t)
-    {
-    case ValueType::INT32:
-        return "int32";
-    case ValueType::UINT16:
-        return "uint16";
-    case ValueType::FLOAT:
-        return "float";
-    case ValueType::STRING:
-        return "string";
-    default:
-        return "empty";
-=======
 constexpr const char *typeToString(const ValueType t) {
     switch (t) {
-        case ValueType::UINT8: return "uint8";
-        case ValueType::INT8: return "int8";
-        case ValueType::FLOAT: return "float";
-        case ValueType::UINT16: return "uint16";
-        case ValueType::INT16: return "int16";
-        case ValueType::UINT32: return "uint32";
-        case ValueType::INT32: return "int32";
-        case ValueType::STRING: return "string";
-        default: return "empty";
->>>>>>> merge rev
+        case ValueType::INT32:
+            return "int32";
+        case ValueType::UINT16:
+            return "uint16";
+        case ValueType::FLOAT:
+            return "float";
+        case ValueType::STRING:
+            return "string";
+        default:
+            return "empty";
     }
 }
 
@@ -63,6 +47,110 @@ protected:
 
 public:
     ValueSource() = default;
+
+    ValueSource(uint8_t value) {
+        pack(value);
+    }
+
+    ValueSource(int8_t value) {
+        pack(value);
+    }
+
+    ValueSource(uint16_t value) {
+        pack(value);
+    }
+
+    ValueSource(int16_t value) {
+        pack(value);
+    }
+
+    ValueSource(uint32_t value) {
+        pack(value);
+    }
+
+    ValueSource(int32_t value) {
+        pack(value);
+    }
+
+    ValueSource(float value) {
+        pack(value);
+    }
+
+    ValueSource(const char *value) {
+        packString(value);
+    }
+
+    ValueSource& operator=(uint8_t value) {
+        pack(value);
+        return *this;
+    }
+
+    ValueSource& operator=(int8_t value) {
+        pack(value);
+        return *this;
+    }
+
+    ValueSource& operator=(uint16_t value) {
+        pack(value);
+        return *this;
+    }
+
+    ValueSource& operator=(int16_t value) {
+        pack(value);
+        return *this;
+    }
+
+    ValueSource& operator=(uint32_t value) {
+        pack(value);
+        return *this;
+    }
+
+    ValueSource& operator=(int32_t value) {
+        pack(value);
+        return *this;
+    }
+
+    ValueSource& operator=(float value) {
+        pack(value);
+        return *this;
+    }
+
+    ValueSource& operator=(const char *value) {
+        packString(value);
+        return *this;
+    }
+
+    operator uint8_t() const {
+        return unpack<uint8_t>();
+    }
+
+    operator int8_t() const {
+        return unpack<int8_t>();
+    }
+
+    operator uint16_t() const {
+        return unpack<uint16_t>();
+    }
+
+    operator int16_t() const {
+        return unpack<int16_t>();
+    }
+
+    operator uint32_t() const {
+        return unpack<uint32_t>();
+    }
+
+    operator int32_t() const {
+        return unpack<int32_t>();
+    }
+
+    operator float() const {
+        return unpack<float>();
+    }
+
+    operator const char *() const {
+        return unpackString();
+    }
 
     constexpr void setTypeAndSize(ValueType type, uint8_t sizeValue)
     {
@@ -206,6 +294,10 @@ public:
     {
         typeAndSize = 0x00;
         std::memset(data, 0, sizeof(data));
+    }
+
+    bool isEmpty() const {
+        return getType() == ValueType::EMPTY;
     }
 
     ValueType getType() const

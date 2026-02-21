@@ -12,6 +12,7 @@
 #include "../types/RobotData.h"
 #include "../utils/Logger.h"
 #include "../core/Config.h"
+#include "../generated/CommandPacker.h"
 
 #if DEBUG_ENABLED
 #define BUFFER_ACCESS(buf, idx) (buf).at(idx)
@@ -136,62 +137,9 @@ private:
 
         const uint8_t crc = calculateCRC8(rawData);
         BUFFER_ACCESS(frameBuffer, offset) = crc;
-        offset += 1;
+        offset += ProtocolConstants::CRC_OFFSET;
 
         return offset;
-    }
-
-    bool parseFrame(const RawData &rawData,
-                    const ProtocolConstants::FrameType expectedType,
-                    void *payloadOut,
-                    const size_t expectedPayloadSize) const {
-        if (rawData.size < ProtocolConstants::PROTOCOL_OVERHEAD) {
-            LOG(LogLevel::ERROR, "Frame too small");
-            return false;
-        }
-
-        size_t offset = 0;
-
-        const uint8_t header = rawData.data[offset];
-        offset++;
-
-        if (!ProtocolConstants::isValidHeader(header)) {
-            LOG(LogLevel::ERROR, "Invalid header");
-            return false;
-        }
-
-        if (const ProtocolConstants::FrameType frameType = ProtocolConstants::decodeType(header);
-            frameType != expectedType) {
-            LOG(LogLevel::ERROR, "Frame type mismatch");
-            return false;
-        }
-
-        const uint8_t payloadLength = rawData.data[offset];
-        offset++;
-
-        if (rawData.size != offset + payloadLength + ProtocolConstants::CRC_OFFSET) {
-            LOG(LogLevel::ERROR, "Invalid frame size");
-            return false;
-        }
-
-        if (payloadLength != expectedPayloadSize) {
-            LOG(LogLevel::ERROR, "Payload size mismatch");
-            return false;
-        }
-
-        const size_t crcOffset = offset + payloadLength;
-        const uint8_t receivedCrc = rawData.data[crcOffset];
-
-        RawData data;
-        data.size = crcOffset;
-        data.data = rawData.data;
-        if (const uint8_t calculatedCRC = calculateCRC8(data); receivedCrc != calculatedCRC) {
-            LOG(LogLevel::ERROR, "CRC mismatch");
-            return false;
-        }
-
-        memcpy(payloadOut, &rawData.data[offset], payloadLength);
-        return true;
     }
 
 public:
@@ -200,9 +148,17 @@ public:
     }
 
     SerializedData serializeCommand(const Command &cmd) override {
+        uint8_t payload[ProtocolConstants::MAX_FRAME_SIZE];
+        size_t payloadSize = CommandPacker::pack(cmd, payload);
+
+        if (payloadSize == 0) {
+            LOG(LogLevel::ERROR, "Failed to pack command");
+            return SerializedData{};
+        }
+
         SerializedData result;
         result.size = buildFrame(ProtocolConstants::FrameType::COMMAND,
-                                 &cmd, sizeof(Command));
+                                 payload, payloadSize);
         if (result.size > 0) {
             memcpy(result.data, frameBuffer.data(), result.size);
         }
@@ -210,10 +166,18 @@ public:
     }
 
     bool deserializeCommand(const RawData &rawData, Command &cmdOut) override {
-        return parseFrame(rawData,
-                          ProtocolConstants::FrameType::COMMAND,
-                          &cmdOut,
-                          sizeof(Command));
+       auto frameInfo = validateFrameHeader(rawData, ProtocolConstants::FrameType::COMMAND);
+        if (!frameInfo.valid){return false;}
+
+        if (rawData.size != frameInfo.payloadStart + frameInfo.payloadLength + ProtocolConstants::CRC_OFFSET) {
+            LOG(LogLevel::ERROR, "Invalid frame size");
+            return false;
+        }
+
+        size_t crcOffset = frameInfo.payloadStart + frameInfo.payloadLength;
+        if (!verifyCRC(rawData, crcOffset)) {return false;}
+
+        return CommandPacker::unpack(&rawData.data[frameInfo.payloadStart], frameInfo.payloadLength, cmdOut);
     }
 
     SerializedData serializeDiscovery(const DiscoveryResponse &resp) override {
@@ -264,7 +228,7 @@ public:
     }
 
     SerializedData serializeValue(const ValueSource &value) override {
-        const size_t actualSize = 1 + value.getDataSize(); //+1 because of the typeAndSize byte
+        const size_t actualSize = ProtocolConstants::TYPE_AND_SIZE_BYTE + value.getDataSize();
 
         uint8_t compactPayload[actualSize];
         compactPayload[0] = value.getTypeAndSize();
@@ -282,7 +246,7 @@ public:
         auto frameInfo = validateFrameHeader(rawData, ProtocolConstants::FrameType::VALUE_SOURCE);
         if (!frameInfo.valid){ return false;}
 
-        if (frameInfo.payloadLength < 1) {
+        if (frameInfo.payloadLength < ProtocolConstants::TYPE_AND_SIZE_BYTE) {
             LOG(LogLevel::ERROR, "ValueSource payload too small");
             return false;
         }
@@ -300,7 +264,7 @@ public:
         temp.setTypeAndSizeRaw(typeAndSize);
         const size_t expectedSize = temp.getDataSize();
 
-        if (frameInfo.payloadLength != 1 + expectedSize) {
+        if (frameInfo.payloadLength != ProtocolConstants::TYPE_AND_SIZE_BYTE + expectedSize) {
             LOG(LogLevel::ERROR, "Payload size mismatch");
             return false;
         }
@@ -315,11 +279,11 @@ public:
     }
 
     SerializedData serializeTelemetry(const TelemetryData &telemetry) override {
-       const size_t valueSize = 1 + telemetry.getDataSize(); //1 is for the typeAndSize byte in ValueSource
+        const size_t valueSize = ProtocolConstants::TYPE_AND_SIZE_BYTE + telemetry.getDataSize();
         const size_t totalSize = sizeof(uint16_t) + sizeof(uint32_t) + valueSize;
 
         uint8_t payload[totalSize];
-       size_t offset = 0;
+        size_t offset = 0;
 
         writeUint16LE(&payload[offset], telemetry.sourceID);
         offset += sizeof(uint16_t);
@@ -344,7 +308,7 @@ public:
         auto frameInfo = validateFrameHeader(rawData, ProtocolConstants::FrameType::TELEMETRY);
         if (!frameInfo.valid){return false;}
 
-        if (frameInfo.payloadLength < 7) {
+        if (frameInfo.payloadLength < sizeof(uint16_t) + sizeof(uint32_t) + ProtocolConstants::TYPE_AND_SIZE_BYTE) {
             LOG(LogLevel::ERROR, "Telemetry payload too small");
             return false;
         }
@@ -368,7 +332,7 @@ public:
         temp.setTypeAndSizeRaw(typeAndSize);
         const size_t expectedSize = temp.getDataSize();
 
-        if (frameInfo.payloadLength != sizeof(uint16_t) + sizeof(uint32_t) + 1 + expectedSize) {
+        if (frameInfo.payloadLength != sizeof(uint16_t) + sizeof(uint32_t) + ProtocolConstants::TYPE_AND_SIZE_BYTE + expectedSize) {
             LOG(LogLevel::ERROR, "Payload size mismatch");
             return false;
         }
@@ -388,7 +352,7 @@ public:
     }
 
     SerializedData serializeSettings(const SettingsData &settings) override {
-        const size_t valueSize = 1 + settings.getDataSize(); //1 is for the typeAndSize byte
+        const size_t valueSize = ProtocolConstants::TYPE_AND_SIZE_BYTE + settings.getDataSize();
         const size_t totalSize = sizeof(uint16_t) + valueSize;
 
         uint8_t payload[totalSize];
@@ -414,7 +378,7 @@ public:
         auto frameInfo = validateFrameHeader(rawData, ProtocolConstants::FrameType::SETTINGS);
         if (!frameInfo.valid){return false;}
 
-        if (frameInfo.payloadLength < 3) {
+        if (frameInfo.payloadLength < sizeof(uint16_t) + ProtocolConstants::TYPE_AND_SIZE_BYTE) {
             LOG(LogLevel::ERROR, "Settings payload too small");
             return false;
         }
@@ -435,7 +399,7 @@ public:
         temp.setTypeAndSizeRaw(typeAndSize);
         const size_t expectedSize = temp.getDataSize();
 
-        if (frameInfo.payloadLength != sizeof(uint16_t) + 1 + expectedSize) {
+        if (frameInfo.payloadLength != sizeof(uint16_t) + ProtocolConstants::TYPE_AND_SIZE_BYTE + expectedSize) {
             LOG(LogLevel::ERROR, "Payload size mismatch");
             return false;
         }
