@@ -26,10 +26,23 @@ Application::Application(UI::Window &window) : window(window) {
 }
 
 void Application::buildSidebar() {
-    btnDashboard.Text = "Dashboard";
-    btnAINav.Text = "AI Navigation";
-    btnModules.Text = "Modules";
-    btnSettings.Text = "Settings";
+    btnDashboard.Text = "Dashboard";      // H for Home
+    btnAINav.Text     = "AI Navigation";  
+    btnModules.Text   = "Modules";        
+    btnSettings.Text  = "Settings";
+
+    btnDashboard.SetHeight(1.2_u);
+    btnAINav.SetHeight(1.2_u);
+    btnModules.SetHeight(1.2_u);
+    btnSettings.SetHeight(1.2_u);
+
+    // 2. Make them almost as long as the sidebar
+    // 90_perc fills most of the width but leaves a clean little margin on the edge
+    btnDashboard.SetWidth(100_perc);
+    btnAINav.SetWidth(100_perc);
+    btnModules.SetWidth(100_perc);
+    btnSettings.SetWidth(100_perc);
+    
 
     sidebarOrganizer << btnDashboard << sidebarOrganizer.Break
                      << btnAINav << sidebarOrganizer.Break

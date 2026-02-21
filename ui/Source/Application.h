@@ -62,6 +62,7 @@ private:
 
     Widgets::Layerbox        vehicleModel;
     Gorgon::Graphics::Layer  vehicleLayer;
+    Widgets::Layerbox        gap1, gap2, gap3;
 
     UI::Window              &window;
 };
