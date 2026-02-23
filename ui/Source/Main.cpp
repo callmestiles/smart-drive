@@ -10,8 +10,8 @@
 int main() {
     Gorgon::Initialize("Renegade Engine");
 
-    //Change this line to change window size or window title
-    Gorgon::UI::Window window({1200, 900}, "An application using Gorgon UI");
+    // Changed to open in Fullscreen mode by default
+    Gorgon::UI::Window window({2300, 1250}, "Rover Dashboard");
 
     Gorgon::Graphics::Initialize();
 
@@ -19,13 +19,13 @@ int main() {
        
     uigen.SetColor(Gorgon::Graphics::Color::Container, {{Gorgon::Graphics::Color::Black, Gorgon::Graphics::Color::White, 0.5f}, {Gorgon::Graphics::Color::Black, 0.8f}, Gorgon::Graphics::Color::Black});
     
-    uigen.SetColor(Gorgon::Graphics::Color::Regular, {{Gorgon::Graphics::Color::White}, {Gorgon::Graphics::Color::Blue, 0.7f}, {Gorgon::Graphics::Color::DarkBlue}});
+    uigen.SetColor(Gorgon::Graphics::Color::Regular, {Gorgon::Graphics::Color::White, Gorgon::Graphics::Color::SemiDarkGrey, Gorgon::Graphics::Color::SemiDarkGrey});
     
     uigen.SetColor(Gorgon::Graphics::Color::Odd, {{Gorgon::Graphics::Color::White, 0.9}, {Gorgon::Graphics::Color::Black, Gorgon::Graphics::Color::White, 0.28f}, {Gorgon::Graphics::Color::Black, 0.5}});
     
     uigen.SetColor(Gorgon::Graphics::Color::Disabled, {{Gorgon::Graphics::Color::White, 0.5f},{Gorgon::Graphics::Color::SemiDarkGrey, 0.8f}});
     
-    uigen.SetColor(Gorgon::Graphics::Color::Hover, {Gorgon::Graphics::Color::White, {Gorgon::Graphics::Color::Tan, 0.3f}, Gorgon::Graphics::Color::LightBlue});
+    uigen.SetColor(Gorgon::Graphics::Color::Hover, {Gorgon::Graphics::Color::White, Gorgon::Graphics::Color::Grey, Gorgon::Graphics::Color::Grey});
 
     uigen.SetColor(Gorgon::Graphics::Color::Link, {Gorgon::Graphics::Color::LightBlue, Gorgon::Graphics::Color::Transparent});
     
@@ -41,17 +41,17 @@ int main() {
     
     uigen.SetColor(Gorgon::Graphics::Color::Title, {Gorgon::Graphics::Color::Azure, Gorgon::Graphics::Color::Transparent});
     
-    uigen.SetColor(Gorgon::Graphics::Color::Down, {Gorgon::Graphics::Color::White, Gorgon::Graphics::Color::Black, Gorgon::Graphics::Color::LightBlue});
+    uigen.SetColor(Gorgon::Graphics::Color::Down, {Gorgon::Graphics::Color::White, Gorgon::Graphics::Color::Black, Gorgon::Graphics::Color::Black});
     
     uigen.SetColor(Gorgon::Graphics::Color::Focus, {Gorgon::Graphics::Color::White, Gorgon::Graphics::Color::Black, {Gorgon::Graphics::Color::LightBlue, 0.8}});
             
     uigen.SetColor(Gorgon::Graphics::Color::Active, {{Gorgon::Graphics::Color::Black, Gorgon::Graphics::Color::White, 0.25f}, {Gorgon::Graphics::Color::White, 0.9}});
 
-    uigen.InitFonts("Adwaita Mono", "Adwaita Mono", 9.0f);
+    // Changed from "Adwaita Mono" to "Segoe UI" for a clean, modern dashboard look
+    uigen.InitFonts("Segoe UI Symbol", "Segoe UI", 10.0f);
     uigen.InitDimensions(9);
     
     Gorgon::UI::Initialize(uigen);
-
 
     Application app(window);
     window.AllowResize();
