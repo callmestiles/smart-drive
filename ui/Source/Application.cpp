@@ -20,13 +20,20 @@ Application::Application(UI::Window &window) : window(window) {
         mainPanel.SetWidth(this->window.GetInteriorSize().Width - mainPanel.GetCurrentLocation().X);
         bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - bottomContentPanel.GetCurrentLocation().Y);
         mediaPanel.SetWidth(bottomContentPanel.GetInteriorSize().Width - mediaPanel.GetCurrentLocation().X);
-        telemetryDisplay.SetWidth(100_perc);
-        updateTelemetryGraphics();
+        
+        // Dynamically resize the profile picture container so it stretches to the right edge
+        navBarDisplay.SetWidth(topNavBarPanel.GetInteriorSize().Width - 250); 
+        updateNavBarGraphics();
     });
 }
 
 void Application::buildSidebar() {
-    btnDashboard.Text = "Dashboard";      // H for Home
+    // ── 1. Native Label for Sidebar Logo ──
+    sidebarLogoLabel.SetText("SmartDrive");
+    sidebarLogoLabel.SetHeight(2_u);
+    sidebarLogoLabel.SetWidth(100_perc);
+    
+    btnDashboard.Text = "Dashboard"; 
     btnAINav.Text     = "AI Navigation";  
     btnModules.Text   = "Modules";        
     btnSettings.Text  = "Settings";
@@ -36,63 +43,90 @@ void Application::buildSidebar() {
     btnModules.SetHeight(1.2_u);
     btnSettings.SetHeight(1.2_u);
 
-    // 2. Make them almost as long as the sidebar
-    // 90_perc fills most of the width but leaves a clean little margin on the edge
     btnDashboard.SetWidth(100_perc);
     btnAINav.SetWidth(100_perc);
     btnModules.SetWidth(100_perc);
     btnSettings.SetWidth(100_perc);
     
-
-    sidebarOrganizer << btnDashboard << sidebarOrganizer.Break
+    // Add the Logo Label FIRST, then the buttons
+    sidebarOrganizer << sidebarLogoLabel << sidebarOrganizer.Break
+                     << btnDashboard << sidebarOrganizer.Break
                      << btnAINav << sidebarOrganizer.Break
                      << btnModules << sidebarOrganizer.Break
                      << btnSettings;
 }
 
 void Application::buildMainContent() {
+    topNavBarPanel.SetWidth(100_perc);
+    topNavBarPanel.SetHeight(4_u); 
+    topNavBarPanel.AttachOrganizer(topNavBarOrganizer);
+    buildNavBar();
+
     topTelemetryPanel.SetWidth(100_perc);
     topTelemetryPanel.SetHeight(15_u); 
     topTelemetryPanel.AttachOrganizer(topTelemetryOrganizer);
     buildTelemetry();
+    
     bottomContentPanel.SetWidth(100_perc);
-    bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - 15);
+    bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - 19);
     bottomContentPanel.AttachOrganizer(bottomContentOrganizer);
+    
     controlsPanel.SetWidth(45_u); 
     controlsPanel.SetHeight(100_perc);
     controlsPanel.AttachOrganizer(controlsOrganizer);
     buildManualControls(); 
+    
     mediaPanel.SetWidth(bottomContentPanel.GetInteriorSize().Width - 45);
     mediaPanel.SetHeight(100_perc);
     mediaPanel.AttachOrganizer(mediaOrganizer);
     buildMediaFeeds();     
+    
     bottomContentOrganizer << controlsPanel << mediaPanel;
-    mainOrganizer << topTelemetryPanel 
+    
+    mainOrganizer << topNavBarPanel 
+                  << mainOrganizer.Break
+                  << topTelemetryPanel 
                   << mainOrganizer.Break
                   << bottomContentPanel;
 }
 
-void Application::buildTelemetry() {
-    telemetryDisplay.SetWidth(100_perc);
-    telemetryDisplay.SetHeight(100_perc);
-    telemetryDisplay.GetLayer().Add(telemetryLayer);
+void Application::buildNavBar() {
+    // ── 1. Native Label for App Title ──
+    navBarTitleLabel.SetText("SmartDrive Commander");
+    navBarTitleLabel.SetHeight(100_perc);
     
-    topTelemetryOrganizer << telemetryDisplay;
-    #ifdef WIN32
-        font.LoadFile(Gorgon::OS::GetEnvVar("windir") + "/Fonts/tahoma.ttf", 16);
-    #else
-        font.LoadFile("/usr/share/fonts/liberation/LiberationSerif-Regular.ttf", 16);
-    #endif
+    // ── 2. Layerbox purely for the Profile Image ──
+    navBarDisplay.SetHeight(100_perc);
+    navBarDisplay.GetLayer().Add(navBarLayer);
+    
+    // Stack them side-by-side
+    topNavBarOrganizer << navBarTitleLabel << navBarDisplay;
 
-    updateTelemetryGraphics();
+    profilePic.Import("profile.png"); 
+    profilePic.Prepare(); 
+
+    updateNavBarGraphics();
 }
 
-void Application::updateTelemetryGraphics() {
-    telemetryLayer.Clear();
-    font.Print(telemetryLayer, "Speed: 0 km/h", 20, 20, 200, Gorgon::Graphics::TextAlignment::Left);
-    font.Print(telemetryLayer, "Battery: 95%", 250, 20, 200, Gorgon::Graphics::TextAlignment::Left);
-    font.Print(telemetryLayer, "IMU Heading: 45.0", 480, 20, 200, Gorgon::Graphics::TextAlignment::Left);
-    font.Print(telemetryLayer, "GPS Lat: 35.1503", 710, 20, 200, Gorgon::Graphics::TextAlignment::Left);
+void Application::updateNavBarGraphics() {
+    navBarLayer.Clear();
+    
+    if (profilePic.HasData()) {
+        // Draw image aligned to the far right of its container
+        int rightAlignX = mainPanel.GetInteriorSize().Width - 60;
+        profilePic.Draw(navBarLayer, rightAlignX, 5); 
+    }
+}
+
+void Application::buildTelemetry() {
+    // ── Native Labels for Telemetry Data (No more FreeType bugs!) ──
+    lblSpeed.SetText("Speed: 0 km/h");
+    lblBattery.SetText("   Battery: 95%");
+    lblIMU.SetText("   IMU Heading: 45.0");
+    lblGPS.SetText("   GPS Lat: 35.1503");
+    
+    // Just dump them into the Flow organizer, it handles spacing automatically!
+    topTelemetryOrganizer << lblSpeed << lblBattery << lblIMU << lblGPS;
 }
 
 void Application::buildManualControls() {

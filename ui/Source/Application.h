@@ -17,7 +17,6 @@
 #include <Gorgon/Widgets/Window.h>
 #include <Gorgon/UI/Organizers/List.h>
 #include <Gorgon/Widgets/Textbox.h>
-#include <Gorgon/Graphics/FreeType.h>
 #include <vector>
 
 namespace UI      = Gorgon::UI;
@@ -35,7 +34,8 @@ private:
     void buildTelemetry();
     void buildManualControls();
     void buildMediaFeeds();
-    void updateTelemetryGraphics();
+    void buildNavBar();
+    void updateNavBarGraphics();
 
     Widgets::Panel           sidebarPanel;
     Widgets::Panel           mainPanel;
@@ -43,19 +43,29 @@ private:
     Widgets::Panel           bottomContentPanel;
     Widgets::Panel           controlsPanel;
     Widgets::Panel           mediaPanel;
-    
+    Widgets::Panel           topNavBarPanel;
+
+    UI::Organizers::Flow     topNavBarOrganizer;
     UI::Organizers::Flow     sidebarOrganizer;
     UI::Organizers::Flow     mainOrganizer;
     UI::Organizers::Flow     topTelemetryOrganizer;
     UI::Organizers::Flow     bottomContentOrganizer;
     UI::Organizers::Flow     controlsOrganizer;
     UI::Organizers::Flow     mediaOrganizer;
+
+    // ── NATIVE LABELS FOR TEXT (Safe & Reliable) ──────────────
+    Widgets::Label           sidebarLogoLabel;
+    Widgets::Label           navBarTitleLabel;
+    Widgets::Label           lblSpeed, lblBattery, lblIMU, lblGPS;
+    // ──────────────────────────────────────────────────────────
+
     Widgets::Button          btnDashboard, btnAINav, btnModules, btnSettings;
     Widgets::Button          btnPickUp, btnScan, btnLights, btnProbe;
     Widgets::Button          btnEmergencyStop;
-    Widgets::Layerbox        telemetryDisplay;
-    Gorgon::Graphics::Layer  telemetryLayer;
-    Gorgon::Graphics::FreeType font;
+
+    Widgets::Layerbox        navBarDisplay;
+    Gorgon::Graphics::Layer  navBarLayer;
+    Gorgon::Graphics::Bitmap profilePic;
 
     Widgets::Layerbox        cameraFeed;
     Gorgon::Graphics::Layer  cameraLayer;
