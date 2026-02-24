@@ -29,21 +29,75 @@ void IndicatorBoard::update()
     }
 }
 
-// THE PARSER: This will handle the 16-byte packets from STM32
-// MIGHT CHANGE LOGIC LATER - THIS IS JUST A START
-void IndicatorBoard::handleSerial() {
-    if (Serial.available() >= 16) {
-        uint8_t buffer[16];
-        Serial.readBytes(buffer, 16);
-        
-        if (buffer[0] == 0xAA) { // Header check
-            uint8_t cmd = buffer[1];
-            Color565 color = (buffer[2] << 8) | buffer[3];
-            
-            switch(cmd) {
-                case 0x01: setFCLEDBlock(color); break;
-                case 0x02: beep(buffer[4] * 10); break; // Byte 4 as duration
-                case 0x03: reset(buffer[5]); break;
+// MIGHT CHANGE LOGIC LATER
+void IndicatorBoard::handleSerial()
+{
+    static uint8_t rxBuffer[ProtocolConstants::MAX_FRAME_SIZE];
+    static uint8_t index = 0;
+    static bool waitingForFrame = true;
+
+    while (Serial.available())
+    {
+        uint8_t byte = Serial.read();
+
+        // Look for frame start using the protocol's header validation
+        if (waitingForFrame)
+        {
+            if (ProtocolConstants::isValidHeader(byte))
+            {
+                rxBuffer[0] = byte;
+                index = 1;
+                waitingForFrame = false;
+            }
+            // Skip invalid bytes
+            continue;
+        }
+
+        // Store subsequent bytes
+        if (index < ProtocolConstants::MAX_FRAME_SIZE)
+        {
+            rxBuffer[index++] = byte;
+        }
+        else
+        {
+            // Buffer overflow - reset
+            waitingForFrame = true;
+            index = 0;
+            continue;
+        }
+
+        // Check if we have at least the header and length byte
+        if (index >= 2)
+        {
+            uint8_t payloadLength = rxBuffer[1];
+            uint8_t expectedFrameSize = ProtocolConstants::PROTOCOL_OVERHEAD + payloadLength;
+
+            // Verify we don't exceed max frame size
+            if (expectedFrameSize > ProtocolConstants::MAX_FRAME_SIZE)
+            {
+                waitingForFrame = true;
+                index = 0;
+                continue;
+            }
+
+            // If we have the complete frame
+            if (index == expectedFrameSize)
+            {
+                RawData rawData;
+                rawData.data = rxBuffer;
+                rawData.size = index;
+
+                BinaryEncoder encoder;
+                Command cmd;
+
+                if (encoder.deserializeCommand(rawData, cmd))
+                {
+                    executeCommand(cmd);
+                }
+
+                // Reset for next frame
+                waitingForFrame = true;
+                index = 0;
             }
         }
     }
