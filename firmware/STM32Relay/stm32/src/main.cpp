@@ -4,31 +4,34 @@
 #include "tlib.h"
 #include <Wire.h>
 
+#include "config.h"
 
-#define I2C_ADDRESS 0x42
+#ifdef TESTMODE_UART
+Receiver::UARTDevice uartDevice{115200, PB9, PB10};
+Receiver::ProtocolHandler handler{&uartDevice};
+#endif
 
-Receiver::UARTDevice uartDevice(115200, PB9, PB10, &Serial);
-Receiver::I2CSlave i2cDevice(&Wire, I2C_ADDRESS, PB6, PB7);
-
-
-// Test UART Receiver
-Receiver::ProtocolHandler handler(&uartDevice);
-
-// Test I2C Slave
-// Receiver::ProtocolHandler handler(&i2cDevice);
+#ifdef TESTMODE_I2C
+Receiver::I2CSlave i2cDevice(I2C_ADDRESS);
+Receiver::ProtocolHandler handler(&i2cDevice);
+#endif
 
 void setup() {
-    //UART Setup
+    // Serial Monitor for debug
+#ifdef TESTMODE
     Serial.begin(115200);
-    delay(1000);
     
+    // Wait for Serial Monitor to connect
+    delay(5000);
+    Serial.println("Starting Receiver...");
+#endif
+    
+    
+    // start the transmission device and protocol handler
     handler.begin();
 }
 
 void loop(){
-
-    // needed to move the reading logic
-    // to the ProtocolHandler class and
-    // made it generic for any TDEV protocol
+    handler.recover(); // For I2C slave, recover if stuck
     handler.processIncomingBytes();
 }

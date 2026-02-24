@@ -5,7 +5,10 @@
 #include <HardwareSerial.h>
 #include <stdint.h>
 
+#include <memory>
+
 namespace Relay{
+    
 // Transmission Device Interface Class
 class TDEV{
     
@@ -13,8 +16,12 @@ class TDEV{
         // initialize the transmission device
         virtual void begin() = 0;
 
+        // to send byte
+        virtual uint8_t sendByte(uint8_t byte, uint8_t addr = 0x00) = 0;
+
         // to send bytes
-        virtual void sendByte(uint8_t byte, uint8_t addr = 0x00) = 0;
+        virtual uint8_t sendBytes(const uint8_t *bytes, size_t length, uint8_t addr = 0x00);
+
 
         // to receive bytes
         virtual uint8_t recvByte(uint8_t addr = 0x00) = 0;
@@ -25,30 +32,37 @@ class TDEV{
         // available function
         virtual int available() = 0;
 
+        virtual void recoverIfNeeded() = 0;
+
         virtual ~TDEV() = default;
 };
 
 // UART Base Class
 class UARTDevice : public TDEV{
     private:
-        uint8_t txPin, rxPin;
+        std::unique_ptr<HardwareSerial> uart_port; // serial port
+        uint8_t txPin, rxPin; // serial pins
         
         uint32_t tout; // timeout
-        uint32_t baud;
+        uint32_t baud; // baud rate
 
     public:
-        HardwareSerial *uart_port; // serial port
-        explicit UARTDevice(uint32_t baud, uint8_t rxPin, uint8_t txPin, HardwareSerial *uartport);
+        explicit UARTDevice(uint32_t baud, uint8_t rxPin, uint8_t txPin);
 
         UARTDevice(const UARTDevice&) = delete;
         UARTDevice &operator=(const UARTDevice&) = delete;
-        ~UARTDevice() = default;
+        UARTDevice(UARTDevice&&) = delete;
+        UARTDevice &operator=(UARTDevice&&) = delete;
+
+        ~UARTDevice();
 
         // will wrap the uart_port.begin() function, possibly with error checks
         void begin() override;
 
         // send bytes through the UART device
-        void sendByte(uint8_t byte, uint8_t addr = 0x00) override;
+        uint8_t sendByte(uint8_t byte, uint8_t addr = 0x00) override;
+
+        uint8_t sendBytes(const uint8_t *bytes, size_t length, uint8_t addr = 0x00) override;
 
         // recv bytes through the UART device
         uint8_t recvByte(uint8_t addr = 0x00) override;
@@ -58,41 +72,40 @@ class UARTDevice : public TDEV{
 
 
         // settimeout of the uart device to be used in necessary functions
-
         void setTimeout(uint32_t timeout) override;
-};
 
+        void recoverIfNeeded();
+};
 
 // I2C Master Class
 class I2CMaster : public TDEV{
     private:
-        TwoWire *wire;
+        std::unique_ptr<TwoWire> wire;
 
-        // Ensure external pull-up resistors are used on custom 
-        // SDA and SCL lines
-        uint8_t sdaPin, sclPin;
     public:
-        // Extra Functionality to add later:
-        // When I2C device is created, it will call the scanbus() function
-        // to check hardcoded addresses and possibly query the connected
-        // devices for their pinout informations if requested
-        explicit I2CMaster(TwoWire *wire, uint8_t sdaPin, uint8_t sclPin);
+        // SDA and SCL pins can be set at the constructor of the TwoWire object, so no need to set them here
+        explicit I2CMaster();
 
         I2CMaster(const I2CMaster&) = delete;
         I2CMaster& operator=(const I2CMaster&) = delete;
-        ~I2CMaster() = default;
+        I2CMaster(I2CMaster&&) = delete;
+        I2CMaster& operator=(I2CMaster&&) = delete;
+
+        ~I2CMaster();
 
         // initialize device
         void begin() override;
         
         // Send bytes to the device
-        void sendByte(uint8_t byte, uint8_t addr = 0x00) override;
+        uint8_t sendByte(uint8_t byte, uint8_t addr = 0x00) override;
+
+        uint8_t sendBytes(const uint8_t *bytes, size_t length, uint8_t addr = 0x00) override;
     
         // RecvByte
         // @saddr : slave adress, default will be 0x00
         uint8_t recvByte(uint8_t saddr = 0x00) override;
 
-        // available overriding (remember to implement)
+        // available overriding
         int available() override;
         
         // set timeout for I2C device
@@ -100,20 +113,13 @@ class I2CMaster : public TDEV{
         // WIRE_HAS_TIMEOUT
         void setTimeout(uint32_t timeout) override;
 
-        // A function like setSlave can be written to set the
-        // slave address for multiple calls, but for now
-        // each sendByte and recvByte will have the address parameter
+        void recoverIfNeeded();
 };
 
 class I2CSlave : public TDEV{
-    public:
+    private:
+        std::unique_ptr<TwoWire> wire;
 
-        TwoWire *wire;
-
-        // Ensure external pull-up resistors are used on custom 
-        // SDA and SCL lines
-        uint8_t sdaPin, sclPin;
-    
         uint8_t rxBuffer[32]; // received buffer
         uint8_t txBuffer[32]; // transmit buffer
         volatile uint8_t rxBufferIndex, rxNext; // rxBufferIndex for receiving, rxNext for byte
@@ -121,25 +127,48 @@ class I2CSlave : public TDEV{
 
         uint8_t addr;
 
-        explicit I2CSlave(TwoWire *wire, uint8_t address, uint8_t sdaPin, uint8_t sclPin);
+        volatile uint32_t lastReceiveTime;
+        volatile bool busActive;
+        static const uint32_t I2C_TIMEOUT_MS = 2000;
+
+        static I2CSlave *slave; // pointer to slave for static ISR calls
+        static void onI2CReceive(int count); // static ISR for receiving data from master
+        static void onI2CRequest(); // static ISR for sending data to master
+    public:
+
+        // SDA and SCL pins can be set at the constructor of the TwoWire object, so no need to set them here
+        explicit I2CSlave(uint8_t address);
 
         I2CSlave(const I2CSlave&) = delete;
         I2CSlave& operator=(const I2CSlave&) = delete;
-        ~I2CSlave() = default;
+        I2CSlave(I2CSlave&&) = delete;
+        I2CSlave& operator=(I2CSlave&&) = delete;
+
+        ~I2CSlave();
 
         void begin() override;
         
-        void sendByte(uint8_t byte, uint8_t) override;
+        uint8_t sendByte(uint8_t byte, uint8_t) override;
+        
+        uint8_t sendBytes(const uint8_t *bytes, size_t length, uint8_t addr = 0x00) override;
 
         uint8_t recvByte(uint8_t) override;
 
-        // available overriding (remember to implement)
+        // available overriding
         int available() override;
 
         void setTimeout(uint32_t timeout) override;
+        void recoverIfNeeded();
         
 };
 
+// Global objects
+// i am unsure about adding these or not
+// because it involves assuming the use of certain transmission devices, and it may cause static initialization order issues.
+
+//extern UARTDevice uartDev{115200, D8, D9}; // UARTDevice object for Serial1 communication
+//extern I2CMaster i2cDev{}; // I2CDevice object for I2C communication
+//extern I2CSlave i2cSlaveDev{I2C_ADDR_MASTER}; // I2CSlave object for I2C slave communication
 
 
 };

@@ -3,17 +3,23 @@
 #include "STM32Relay.h"
 #define LED D10
 
+#include "config.h"
+
 using namespace Relay;
 
-/* */
-UARTDevice uartDev(115200, D8, D9, &Serial1); // UARTDevice object for Serial1 communication
-STM32Relay myRelay(&uartDev);
-//*/
+#ifdef TESTMODE_UART
+UARTDevice uartDev{115200, D8, D9}; // UARTDevice object for Serial1 communication
+STM32Relay myRelay{&uartDev};
+#endif
 
-/*
-I2CDevice i2cDev(&Wire, D21, D22); // I2CDevice object for I2C communication
-STM32Relay myRelay(&i2cDev); 
-*/
+#ifdef TESTMODE_I2C
+I2CMaster i2cDev{}; // I2CDevice object for I2C communication
+STM32Relay myRelay{&i2cDev}; 
+#endif
+
+
+
+
 
 uint8_t brightness= 0;
 uint8_t fadeAmt = 5;
@@ -22,7 +28,9 @@ int sensorValue = 0;
 uint8_t btnState = 0;
 
 void testServo() {
+#ifdef TESTMODE
     Serial.println("Testing servo sweep...");
+#endif
     
     // Attach servo to pin 6
     myRelay.pinMode(STM32Relay::PB3, OUTPUT);
@@ -30,11 +38,13 @@ void testServo() {
     // Sweep from 0° to 180°
     for(int angle = 0; angle <= 180; angle += 10) {
         uint16_t pulse = map(angle, 0, 180, 1000, 2000);
+#ifdef TESTMODE
         Serial.print("Angle: ");
         Serial.print(angle);
         Serial.print("° -> ");
         Serial.print(pulse);
         Serial.println(" us");
+#endif
         
         myRelay.writePPM(6, pulse);
         delay(100);
@@ -42,115 +52,124 @@ void testServo() {
     
     // Return to center
     myRelay.writePPM(6, 1500);
+#ifdef TESTMODE
     Serial.println("Sweep complete!");
+#endif
 }
 
 
 
 void setup(){
+#ifdef TESTMODE
     Serial.begin(115200);
-    myRelay.begin();
-    delay(1000);
+    delay(3000);
     Serial.println("Deneyap-STM32 Relay Starting...");
+#endif
 
-    //myRelay.pinMode(STM32Relay::PB5, OUTPUT);
-    myRelay.pinMode(STM32Relay::PB6, INPUT_PULLUP);
+    myRelay.begin();
+    delay(100);
+    myRelay.pinMode(STM32Relay::PB5, OUTPUT, 0x42);
+    //myRelay.pinMode(STM32Relay::PB6, INPUT_PULLUP);
 
 
 }
 
-//  TESTING
-// 1. DIGWRITE: Pass
-// 2. ANALOGWRITE: PASS
-// 3. ANALOGREAD: PASS
-// 4. DIGITALREAD: PASS
-// 5. SERVO: PASS
-
 void loop(){
-    // #################################
-    // TEST 1: digitalwrite, LED blinking
-    // myRelay.digitalWrite(STM32Relay::PB5, HIGH, 0x42);
-    // Serial.println("sent HIGH...");
-    // delay(1000);
-    // myRelay.digitalWrite(STM32Relay::PB5, LOW, 0x42);
-    // Serial.println("sent LOW...");
-    // delay(1000);
-    // #################################
 
-    // #################################
-    // TEST 2: analogwrite, LED fade
-    // myRelay.analogWrite(STM32Relay::PB5, brightness);
-    // brightness = brightness + fadeAmt;
-    // if(brightness == 0 || brightness == 255){
-    //     fadeAmt = -fadeAmt; 
-    // }
-    // delay(30);
-    // #################################
+#ifdef TESTMODE_DIGITAL_WRITE
+        myRelay.digitalWrite(STM32Relay::PB5, HIGH, 0x42);
+    #ifdef TESTMODE
+        Serial.println("sent HIGH...");
+    #endif
+        delay(1000);
+        myRelay.digitalWrite(STM32Relay::PB5, LOW, 0x42);
+    #ifdef TESTMODE
+        Serial.println("sent LOW...");
+    #endif
+        delay(1000);
+#endif
 
-    // #################################
-    // TEST 3: analogread, Potentiometer
-    sensorValue = myRelay.analogRead(0xC0);
-    Serial.print("Analog Read PA0: ");
-    Serial.println(sensorValue);
 
-    brightness = map(sensorValue, 0, 1023, 0, 255);
+#ifdef TESTMODE_ANALOG_WRITE
+    myRelay.analogWrite(STM32Relay::PA8, brightness, 0x42);
+    brightness = brightness + fadeAmt;
+    if(brightness == 0 || brightness == 255){
+        fadeAmt = -fadeAmt; 
+    }
+    delay(30);
+#endif
 
-    myRelay.analogWrite(STM32Relay::PB5, brightness);
-    Serial.print("Analog Write PB5: ");
-    Serial.println(brightness);
-    // #################################
+#ifdef TESTMODE_ANALOG_READ
+        sensorValue = myRelay.analogRead(0xC0);
+    #ifdef TESTMODE
+        Serial.print("Analog Read PA0: ");
+        Serial.println(sensorValue);
+    #endif
 
-    // #################################
-    // TEST 4: digitalread, Button
-    // btnState = myRelay.digitalRead(STM32Relay::PB6);
-    // Serial.print("Digital Read PB6: ");
-    // Serial.println(btnState);  
-    // if(btnState == LOW){
-    //     myRelay.digitalWrite(STM32Relay::PB5, HIGH);    
-    // }
-    // else{
-    //     myRelay.digitalWrite(STM32Relay::PB5, LOW);
-    // }
-    // #################################
+        brightness = map(sensorValue, 0, 1023, 0, 255);
 
-    // #################################
-    // TEST 5: PPM write, SERVO
-//     myRelay.writePPM(STM32Relay::PB3, 1500);
-//     delay(1000);//digitalread
-//     btnState = myRelay.digitalRead(STM32Relay::PB6);
-//     Serial.print("Digital Read PB6: ");
-//     Serial.println(btnState);  
-//     if(btnState == LOW){
-//         myRelay.digitalWrite(STM32Relay::PB5, HIGH);
-//     }
-//     else{
-//         myRelay.digitalWrite(STM32Relay::PB5, LOW);
-//     }   
-//     myRelay.writePPM(STM32Relay::PB3, 2000);
-//     delay(1000);
-//     myRelay.writePPM(STM32Relay::PB3, 1000);
-//     delay(1000);   
-//     myRelay.writePPM(STM32Relay::PB3, 500);
-//     delay(1000); 
-//     myRelay.writePPM(STM32Relay::PB3, 0);
-//     delay(1000);  
+        myRelay.analogWrite(STM32Relay::PB5, brightness, 0x42);
+    #ifdef TESTMODE
+        Serial.print("Analog Write PB5: ");
+        Serial.println(brightness);
+    #endif
+#endif
 
-//     static bool tested = false;
-//     if(!tested) {
-//         delay(2000);
-//         testServo();
-//         tested = true;
-//     }
+#ifdef TESTMODE_DIGITAL_READ
+        btnState = myRelay.digitalRead(STM32Relay::PB6);
+    #ifdef TESTMODE
+        Serial.print("Digital Read PB6: ");
+        Serial.println(btnState);  
+    #endif
+        if(btnState == LOW){
+            myRelay.digitalWrite(STM32Relay::PB5, HIGH);    
+        }
+        else{
+            myRelay.digitalWrite(STM32Relay::PB5, LOW);
+        }
+#endif
 
-//     for (int pos = 500; pos <= 2500; pos += 5) { 
-//     // in steps of 1 degree
-//     myRelay.writePPM(STM32Relay::PB3, pos);              
-//     delay(15);                   
-//   }
-//   for (int pos = 2500; pos >= 500; pos -= 5) { 
-//     myRelay.writePPM(STM32Relay::PB3, pos);              
-//     delay(15);                       
-//   }
-    // #################################
+
+
+#ifdef TESTMODE_WRITEPPM
+        myRelay.writePPM(STM32Relay::PB3, 1500);
+        delay(1000);//digitalread
+        btnState = myRelay.digitalRead(STM32Relay::PB6);
+    #ifdef TESTMODE
+        Serial.print("Digital Read PB6: ");
+        Serial.println(btnState);
+    #endif
+        if(btnState == LOW){
+            myRelay.digitalWrite(STM32Relay::PB5, HIGH);
+        }
+        else{
+            myRelay.digitalWrite(STM32Relay::PB5, LOW);
+        }   
+        myRelay.writePPM(STM32Relay::PB3, 2000);
+        delay(1000);
+        myRelay.writePPM(STM32Relay::PB3, 1000);
+        delay(1000);   
+        myRelay.writePPM(STM32Relay::PB3, 500);
+        delay(1000); 
+        myRelay.writePPM(STM32Relay::PB3, 0);
+        delay(1000);  
+
+        static bool tested = false;
+        if(!tested) {
+            delay(2000);
+            testServo();
+            tested = true;
+        }
+
+        for (int pos = 500; pos <= 2500; pos += 5) { 
+        // in steps of 1 degree
+        myRelay.writePPM(STM32Relay::PB3, pos);              
+        delay(15);                   
+    }
+    for (int pos = 2500; pos >= 500; pos -= 5) { 
+        myRelay.writePPM(STM32Relay::PB3, pos);              
+        delay(15);                       
+    }
+#endif
 
 }
