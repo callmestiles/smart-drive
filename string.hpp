@@ -1,10 +1,9 @@
 #include <cstddef>
 #include <cstdio>
-#include <functional>
 #include <cstring>
 #include <iostream>
 #include <utility> // std::move
-#include <algorithm> // std::min
+#include <compare> // std::strong_ordering
 
 class string_view { 
 protected:
@@ -49,13 +48,20 @@ public:
         return 0;
     }
 
+    std::strong_ordering operator<=>(const string_view& other) const {
+        // Handle nullptr cases gracefully by treating them as empty strings
+        const char* d1 = m_data ? m_data : "";
+        const char* d2 = other.m_data ? other.m_data : "";
+        
+        size_t len = std::min(m_len, other.m_len);
+        int cmp = memcmp(d1, d2, len);
+        
+        if (cmp != 0) return cmp <=> 0;
+        return m_len <=> other.m_len;
+    }
+
     bool operator==(const string_view& other) const { return compare(other) == 0; }
     bool operator!=(const string_view& other) const { return compare(other) != 0; }
-    bool operator<(const string_view& other) const  { return compare(other) < 0; }
-    bool operator>(const string_view& other) const  { return compare(other) > 0; }
-    bool operator<=(const string_view& other) const { return compare(other) <= 0; }
-    bool operator>=(const string_view& other) const { return compare(other) >= 0; }
-
     bool operator==(const char* str) const { return compare(string_view(str)) == 0; }
     bool operator!=(const char* str) const { return compare(string_view(str)) != 0; }
 
@@ -232,15 +238,23 @@ class string : public string_view {
 
         string& operator=(const char* str) {
             if (str == nullptr) {
+                // Handle null case safely
                 m_len = 0; buffer[0] = '\0'; sync_view(); return *this;
             }
+            
             size_t str_len = strlen(str);
             size_t to_copy = (str_len < capacity_) ? str_len : capacity_;
             
-            memcpy(buffer, str, to_copy);
-            m_len = to_copy;
-            buffer[m_len] = '\0';
-            sync_view();
+            // Ensure buffer is valid before writing
+            if (buffer) {
+                memcpy(buffer, str, to_copy);
+                m_len = to_copy;
+                buffer[m_len] = '\0';
+                sync_view();
+            } else {
+                printf("CRITICAL ERROR: Buffer is NULL in operator=\n");
+            }
+            
             return *this;
         }
 
@@ -320,18 +334,33 @@ string to_string(const char c) { char str[2] = {c, '\0'}; return string(str); }
 template <size_t N>
 class FixedString : public string {
     public:
+        // Default Constructor
         FixedString() : string(N, storage) {}
-        FixedString(const FixedString &other) : string(N, storage) { *this = other; }
-        FixedString(const char* str) : string(N, storage) { *this = str; }
+
+        // Copy Constructor
+        FixedString(const FixedString &other) : string(N, storage) { 
+            string::operator=(other); 
+        }
+
+        //Copy Assignment Operator
+        FixedString& operator=(const FixedString &other) {
+            if (this != &other) {
+                string::operator=(other); 
+            }
+            return *this;
+        }
+
+        // C-String Constructor (Recursion Fixed)
+        FixedString(const char* str) : string(N, storage) {
+            string::operator=(str); 
+        }
 
     private:
         char storage[N+1];
 };
-
 class DynamicString : public string {
     public:
-       
-        DynamicString(size_t initial_capacity) 
+        explicit DynamicString(size_t initial_capacity) 
             : string(calc_min_cap(initial_capacity), new char[calc_min_cap(initial_capacity) + 1]) {
             m_owns_memory = true;
             buffer[0] = '\0';
@@ -342,13 +371,29 @@ class DynamicString : public string {
             : string(cstr) {    
         }
 
-        DynamicString(const string& other) 
+        DynamicString(const DynamicString& other) 
             : string(calc_min_cap(other.capacity()), new char[calc_min_cap(other.capacity()) + 1]) { 
              m_owns_memory = true;
              string::operator=(other); 
         }
-
         DynamicString(DynamicString&& other) noexcept : string(std::move(other)) {}
+
+        using string::operator=; 
+
+        DynamicString& operator=(const DynamicString& other) {
+            if (this != &other) {
+                if (other.size() > capacity_) {
+                    resize(other.size());
+                }
+                string::operator=(other);
+            }
+            return *this;
+        }
+
+        DynamicString& operator=(DynamicString&& other) noexcept {
+            string::operator=(std::move(other));
+            return *this;
+        }
 
         void resize(size_t min_capacity) {
             if (min_capacity <= capacity_) return;
@@ -407,22 +452,3 @@ class DynamicString : public string {
             return string::replace(old_str, new_str);
         }
 };
-
-int main() {
-    FixedString<50> fstr = "Hello";
-    fstr.concat(" World");
-    
-    DynamicString dstr = "Dynamic";
-    dstr.concat(12345); // Should trigger resize if needed
-
-    std::cout << fstr.data() << "\n";
-    std::cout << dstr.data() << "\n";
-    
-    // Test Move Semantics
-    DynamicString d1 = "MovedString";
-    DynamicString d2 = std::move(d1); // d2 steals from d1
-    std::cout << "d2: " << d2.data() << "\n";
-    // d1 is now empty/null, accessing d1.data() is unsafe unless checked.
-
-    return 0;
-}
