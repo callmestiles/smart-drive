@@ -16,22 +16,30 @@ Receiver::I2CSlave i2cDevice(I2C_ADDRESS);
 Receiver::ProtocolHandler handler(&i2cDevice);
 #endif
 
-void setup() {
+void setup()
+{
     // Serial Monitor for debug
 #ifdef TESTMODE
     Serial.begin(115200);
-    
+
     // Wait for Serial Monitor to connect
     delay(5000);
     Serial.println("Starting Receiver...");
 #endif
-    
-    
+
     // start the transmission device and protocol handler
     handler.begin();
+
+    // NEW: Set initial config version (0 means unconfigured)
+    handler.setConfigVersion(0);
+    // Reset flag is automatically set in constructor
 }
 
-void loop(){
+void loop()
+{
     handler.recover(); // For I2C slave, recover if stuck
     handler.processIncomingBytes();
+
+    // Optional: Could clear reset flag after some time if no heartbeat received
+    // But better to let master clear it after reconfiguration
 }
