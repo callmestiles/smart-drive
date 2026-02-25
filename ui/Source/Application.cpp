@@ -17,17 +17,22 @@ Application::Application(UI::Window &window) : window(window) {
     buildMainContent();
 
     window.ResizedEvent.Register([this] {
-        // Keep main panels stretched
         sidebarPanel.SetHeight(this->window.GetInteriorSize().Height);
         mainPanel.SetHeight(this->window.GetInteriorSize().Height);
         mainPanel.SetWidth(this->window.GetInteriorSize().Width - mainPanel.GetCurrentLocation().X);
         
-        // Stretch the bare bottom content panel
-        bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - bottomContentPanel.GetCurrentLocation().Y);
-        
-        // Update NavBar profile pic positioning
+        bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - 13);
         navBarDisplay.SetWidth(topNavBarPanel.GetInteriorSize().Width - 250); 
         updateNavBarGraphics();
+
+        // ── NEW: Keep HUD overlay buttons pinned to the right edge ──
+        int rightEdgeX = mainPanel.GetInteriorSize().Width - 60; // 60px padding from the right
+        
+        // Move(X, Y) places them relative to the bottomContentPanel!
+        btnGearP.Move(rightEdgeX, 30);
+        btnGearR.Move(rightEdgeX, 180);
+        btnGearN.Move(rightEdgeX, 330);
+        btnGearD.Move(rightEdgeX, 480);
     });
 }
 
@@ -60,27 +65,26 @@ void Application::buildSidebar() {
 
 void Application::buildMainContent() {
     topNavBarPanel.SetWidth(100_perc);
-    topNavBarPanel.SetHeight(4_u); 
+    topNavBarPanel.SetHeight(3_u); 
     topNavBarPanel.AttachOrganizer(topNavBarOrganizer);
     buildNavBar();
 
     topTelemetryPanel.SetWidth(100_perc);
-    topTelemetryPanel.SetHeight(15_u); 
+    topTelemetryPanel.SetHeight(10_u); 
     topTelemetryPanel.AttachOrganizer(topTelemetryOrganizer);
     buildTelemetry();
     
     bottomContentPanel.SetWidth(100_perc);
-    bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - 19);
-    bottomContentPanel.AttachOrganizer(bottomContentOrganizer);
+    bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - 13);
+
+    buildHUD(); 
     
-    // Stack the three sections: NavBar, Telemetry, and the bare Bottom Panel
     mainOrganizer << topNavBarPanel 
                   << mainOrganizer.Break
                   << topTelemetryPanel 
                   << mainOrganizer.Break
                   << bottomContentPanel;
 }
-
 void Application::buildNavBar() {
     navBarTitleLabel.SetText("SmartDrive Commander");
     navBarTitleLabel.SetHeight(100_perc);
@@ -114,6 +118,43 @@ void Application::buildTelemetry() {
     topTelemetryOrganizer << lblSpeed << lblBattery << lblIMU << lblGPS;
 }
 
+
+void Application::buildHUD() {
+    // 1. Setup the Camera Background
+    cameraFeed.SetWidth(100_perc);
+    cameraFeed.SetHeight(100_perc);
+    cameraFeed.GetLayer().Add(cameraLayer);
+    bottomContentPanel.Add(cameraFeed); 
+
+    // 2. Setup the Gear Buttons
+    btnGearP.Text = "P";
+    btnGearR.Text = "R";
+    btnGearN.Text = "N";
+    btnGearD.Text = "D";
+
+    btnGearP.SetWidth(3_u);
+    btnGearP.SetHeight(3_u);
+    btnGearR.SetWidth(3_u);
+    btnGearR.SetHeight(3_u);
+    btnGearN.SetWidth(3_u);
+    btnGearN.SetHeight(3_u);
+    btnGearD.SetWidth(3_u);
+    btnGearD.SetHeight(3_u);
+
+    // ── NEW: Set their initial positions immediately! ──
+    // On a 1024px wide screen, X=930 pins them nicely to the right edge.
+    // The Y spacing is tightened to 80px apart so they don't fall off the screen.
+    btnGearP.Move(6_u, 0);
+    btnGearR.Move(6_u, 3);
+    btnGearN.Move(6_u, 6);
+    btnGearD.Move(6_u, 9);
+
+    // Add them to the panel AFTER moving them
+    bottomContentPanel.Add(btnGearP);
+    bottomContentPanel.Add(btnGearR);
+    bottomContentPanel.Add(btnGearN);
+    bottomContentPanel.Add(btnGearD);
+}
 bool Application::Quit() {
     return true;
 }

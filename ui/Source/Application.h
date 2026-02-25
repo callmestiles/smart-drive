@@ -34,18 +34,19 @@ private:
     void buildTelemetry();
     void buildNavBar();
     void updateNavBarGraphics();
+    void buildHUD();
 
     Widgets::Panel           sidebarPanel;
     Widgets::Panel           mainPanel;
     Widgets::Panel           topTelemetryPanel;
-    Widgets::Panel           bottomContentPanel; // The main bare area
+    Widgets::Panel           bottomContentPanel;
     Widgets::Panel           topNavBarPanel;
 
     UI::Organizers::Flow     topNavBarOrganizer;
     UI::Organizers::Flow     sidebarOrganizer;
     UI::Organizers::Flow     mainOrganizer;
     UI::Organizers::Flow     topTelemetryOrganizer;
-    UI::Organizers::Flow     bottomContentOrganizer;
+    // (Notice I removed bottomContentOrganizer here!)
 
     // Native Labels for Text
     Widgets::Label           sidebarLogoLabel;
@@ -59,6 +60,12 @@ private:
     Widgets::Layerbox        navBarDisplay;
     Gorgon::Graphics::Layer  navBarLayer;
     Gorgon::Graphics::Bitmap profilePic;
+
+    // ── NEW: Tactical HUD Elements ────────────────────────────
+    Widgets::Layerbox        cameraFeed;
+    Gorgon::Graphics::Layer  cameraLayer;
+    Widgets::Button          btnGearP, btnGearR, btnGearN, btnGearD;
+    // ──────────────────────────────────────────────────────────
 
     Widgets::Layerbox        gap1, gap2, gap3;
 
