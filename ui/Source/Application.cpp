@@ -17,25 +17,21 @@ Application::Application(UI::Window &window) : window(window) {
     buildMainContent();
 
     window.ResizedEvent.Register([this] {
-        // 1. Force the main structural panels to match the new window height
+        // Keep main panels stretched
         sidebarPanel.SetHeight(this->window.GetInteriorSize().Height);
         mainPanel.SetHeight(this->window.GetInteriorSize().Height);
-
-        // 2. Recalculate widths
         mainPanel.SetWidth(this->window.GetInteriorSize().Width - mainPanel.GetCurrentLocation().X);
         
-        // 3. Recalculate inner content bounds
+        // Stretch the bare bottom content panel
         bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - bottomContentPanel.GetCurrentLocation().Y);
-        mediaPanel.SetWidth(bottomContentPanel.GetInteriorSize().Width - mediaPanel.GetCurrentLocation().X);
         
-        // 4. Update the NavBar profile picture container
+        // Update NavBar profile pic positioning
         navBarDisplay.SetWidth(topNavBarPanel.GetInteriorSize().Width - 250); 
         updateNavBarGraphics();
     });
 }
 
 void Application::buildSidebar() {
-    // ── 1. Native Label for Sidebar Logo ──
     sidebarLogoLabel.SetText("SmartDrive");
     sidebarLogoLabel.SetHeight(2_u);
     sidebarLogoLabel.SetWidth(100_perc);
@@ -55,7 +51,6 @@ void Application::buildSidebar() {
     btnModules.SetWidth(100_perc);
     btnSettings.SetWidth(100_perc);
     
-    // Add the Logo Label FIRST, then the buttons
     sidebarOrganizer << sidebarLogoLabel << sidebarOrganizer.Break
                      << btnDashboard << sidebarOrganizer.Break
                      << btnAINav << sidebarOrganizer.Break
@@ -78,18 +73,7 @@ void Application::buildMainContent() {
     bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - 19);
     bottomContentPanel.AttachOrganizer(bottomContentOrganizer);
     
-    controlsPanel.SetWidth(45_u); 
-    controlsPanel.SetHeight(100_perc);
-    controlsPanel.AttachOrganizer(controlsOrganizer);
-    buildManualControls(); 
-    
-    mediaPanel.SetWidth(bottomContentPanel.GetInteriorSize().Width - 45);
-    mediaPanel.SetHeight(100_perc);
-    mediaPanel.AttachOrganizer(mediaOrganizer);
-    buildMediaFeeds();     
-    
-    bottomContentOrganizer << controlsPanel << mediaPanel;
-    
+    // Stack the three sections: NavBar, Telemetry, and the bare Bottom Panel
     mainOrganizer << topNavBarPanel 
                   << mainOrganizer.Break
                   << topTelemetryPanel 
@@ -98,15 +82,12 @@ void Application::buildMainContent() {
 }
 
 void Application::buildNavBar() {
-    // ── 1. Native Label for App Title ──
     navBarTitleLabel.SetText("SmartDrive Commander");
     navBarTitleLabel.SetHeight(100_perc);
     
-    // ── 2. Layerbox purely for the Profile Image ──
     navBarDisplay.SetHeight(100_perc);
     navBarDisplay.GetLayer().Add(navBarLayer);
     
-    // Stack them side-by-side
     topNavBarOrganizer << navBarTitleLabel << navBarDisplay;
 
     profilePic.Import("profile.png"); 
@@ -119,47 +100,18 @@ void Application::updateNavBarGraphics() {
     navBarLayer.Clear();
     
     if (profilePic.HasData()) {
-        // Draw image aligned to the far right of its container
         int rightAlignX = mainPanel.GetInteriorSize().Width - 60;
         profilePic.Draw(navBarLayer, rightAlignX, 5); 
     }
 }
 
 void Application::buildTelemetry() {
-    // ── Native Labels for Telemetry Data (No more FreeType bugs!) ──
     lblSpeed.SetText("Speed: 0 km/h");
     lblBattery.SetText("   Battery: 95%");
     lblIMU.SetText("   IMU Heading: 45.0");
     lblGPS.SetText("   GPS Lat: 35.1503");
     
-    // Just dump them into the Flow organizer, it handles spacing automatically!
     topTelemetryOrganizer << lblSpeed << lblBattery << lblIMU << lblGPS;
-}
-
-void Application::buildManualControls() {
-    btnPickUp.Text = "Pick Up Object";
-    btnScan.Text = "Scan Environment";
-    btnLights.Text = "Toggle Lights";
-    btnProbe.Text = "Deploy Probe";
-    btnEmergencyStop.Text = "Emergency Stop";
-    controlsOrganizer << btnPickUp << controlsOrganizer.Break
-                      << btnScan << controlsOrganizer.Break
-                      << btnLights << controlsOrganizer.Break
-                      << btnProbe << controlsOrganizer.Break
-                      << btnEmergencyStop;
-}
-
-void Application::buildMediaFeeds() {
-    cameraFeed.SetWidth(100_perc);
-    cameraFeed.SetHeight(50_perc);
-    cameraFeed.GetLayer().Add(cameraLayer);
-    
-    vehicleModel.SetWidth(100_perc);
-    vehicleModel.SetHeight(50_perc); 
-    vehicleModel.GetLayer().Add(vehicleLayer);
-    
-    mediaOrganizer << cameraFeed << mediaOrganizer.Break 
-                   << vehicleModel;
 }
 
 bool Application::Quit() {
