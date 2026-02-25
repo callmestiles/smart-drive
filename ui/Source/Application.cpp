@@ -17,11 +17,18 @@ Application::Application(UI::Window &window) : window(window) {
     buildMainContent();
 
     window.ResizedEvent.Register([this] {
+        // 1. Force the main structural panels to match the new window height
+        sidebarPanel.SetHeight(this->window.GetInteriorSize().Height);
+        mainPanel.SetHeight(this->window.GetInteriorSize().Height);
+
+        // 2. Recalculate widths
         mainPanel.SetWidth(this->window.GetInteriorSize().Width - mainPanel.GetCurrentLocation().X);
+        
+        // 3. Recalculate inner content bounds
         bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - bottomContentPanel.GetCurrentLocation().Y);
         mediaPanel.SetWidth(bottomContentPanel.GetInteriorSize().Width - mediaPanel.GetCurrentLocation().X);
         
-        // Dynamically resize the profile picture container so it stretches to the right edge
+        // 4. Update the NavBar profile picture container
         navBarDisplay.SetWidth(topNavBarPanel.GetInteriorSize().Width - 250); 
         updateNavBarGraphics();
     });
