@@ -29,48 +29,46 @@ public:
     bool Quit();
 
 private:
-    void buildSidebar();
     void buildMainContent();
     void buildTelemetry();
     void buildNavBar();
     void updateNavBarGraphics();
     void buildHUD();
+    void updateHUDGraphics(); 
 
-    Widgets::Panel           sidebarPanel;
+    // ── NO MORE SIDEBAR! Just the main canvas. ──
     Widgets::Panel           mainPanel;
+    Widgets::Panel           topNavBarPanel;
     Widgets::Panel           topTelemetryPanel;
     Widgets::Panel           bottomContentPanel;
-    Widgets::Panel           topNavBarPanel;
 
     UI::Organizers::Flow     topNavBarOrganizer;
-    UI::Organizers::Flow     sidebarOrganizer;
     UI::Organizers::Flow     mainOrganizer;
     UI::Organizers::Flow     topTelemetryOrganizer;
-    // (Notice I removed bottomContentOrganizer here!)
 
-    // Native Labels for Text
-    Widgets::Label           sidebarLogoLabel;
+    // NavBar Elements
     Widgets::Label           navBarTitleLabel;
-    Widgets::Label           lblSpeed, lblBattery, lblIMU, lblGPS;
-
-    // Sidebar Buttons
+    Widgets::Layerbox        navBarLeftSpacer;
     Widgets::Button          btnDashboard, btnAINav, btnModules, btnSettings;
-
-    // NavBar Graphics
     Widgets::Layerbox        navBarDisplay;
     Gorgon::Graphics::Layer  navBarLayer;
     Gorgon::Graphics::Bitmap profilePic;
 
-    // ── NEW: Tactical HUD Elements ────────────────────────────
+    // Telemetry
+    Widgets::Label           lblSpeed, lblBattery, lblIMU, lblGPS;
+    Widgets::Layerbox        telemetrySpacer; // Used to push text to the center
+
+    // HUD Elements
     Widgets::Layerbox        cameraFeed;
     Gorgon::Graphics::Layer  cameraLayer;
     Widgets::Layerbox        hudOverlayDisplay;
     Gorgon::Graphics::Layer  hudOverlayLayer;
-    void updateHUDGraphics();
+    
+    // Thumb Controls
     Widgets::Button          btnGearP, btnGearR, btnGearN, btnGearD;
-    // ──────────────────────────────────────────────────────────
-
-    Widgets::Layerbox        gap1, gap2, gap3;
+    
+    // Center Action Buttons
+    Widgets::Button          btnPickUp, btnLights, btnEmergencyStop;
 
     UI::Window              &window;
 };
