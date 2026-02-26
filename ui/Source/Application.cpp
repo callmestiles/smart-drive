@@ -12,51 +12,45 @@ Application::Application(UI::Window &window) : window(window) {
     buildMainContent();
 
     window.ResizedEvent.Register([this] {
-        mainPanel.SetHeight(this->window.GetInteriorSize().Height);
-        mainPanel.SetWidth(this->window.GetInteriorSize().Width);
-        
-        bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - 14); // Adjust for top bars
-        navBarDisplay.SetWidth(topNavBarPanel.GetInteriorSize().Width - 650); // Leave room for new nav buttons
-        
-        updateNavBarGraphics();
-
-        // ── DYNAMIC HUD POSITIONING ──
-        int canvasWidth = bottomContentPanel.GetInteriorSize().Width;
+        // Let the panels resize themselves! We only move the floating buttons.
+        int canvasWidth = this->window.GetInteriorSize().Width;
         int canvasHeight = bottomContentPanel.GetInteriorSize().Height;
         
-        // Gears pinned perfectly to the right edge for the right thumb
+        // Safety clamp just in case the engine is catching up
+        if (canvasHeight < 50) canvasHeight = this->window.GetInteriorSize().Height - 150;
+
         int rightEdgeX = canvasWidth - 80;
         btnGearP.Move(rightEdgeX, 40);
         btnGearR.Move(rightEdgeX, 120);
         btnGearN.Move(rightEdgeX, 200);
-        btnGearD.Move(canvasWidth - 80, 280);
+        btnGearD.Move(rightEdgeX, 280);
 
-        // Action Buttons clustered in the bottom-center!
-        int centerX = (canvasWidth / 2) - 150; // Center offset
+        int centerX = (canvasWidth / 2) - 150; 
         btnPickUp.Move(centerX, canvasHeight - 60);
         btnLights.Move(centerX + 110, canvasHeight - 60);
         btnEmergencyStop.Move(centerX + 220, canvasHeight - 60);
 
         updateHUDGraphics();
+        updateNavBarGraphics();
     });
 }
 
 void Application::buildMainContent() {
-    // 1. Beefy NavBar for easy tapping
+    // 1. NavBar takes the top 12% of the screen
     topNavBarPanel.SetWidth(100_perc);
-    topNavBarPanel.SetHeight(6_u); // Made taller for fingers
+    topNavBarPanel.SetHeight(12_perc); 
     topNavBarPanel.AttachOrganizer(topNavBarOrganizer);
     buildNavBar();
 
-    // 2. Telemetry Section
+    // 2. Telemetry takes the next 13%
     topTelemetryPanel.SetWidth(100_perc);
-    topTelemetryPanel.SetHeight(8_u); 
+    topTelemetryPanel.SetHeight(13_perc); 
     topTelemetryPanel.AttachOrganizer(topTelemetryOrganizer);
     buildTelemetry();
     
-    // 3. The HUD / Camera Canvas
+    // 3. The HUD Canvas takes the remaining 75%
     bottomContentPanel.SetWidth(100_perc);
-    bottomContentPanel.SetHeight(mainPanel.GetInteriorSize().Height - 14);
+    bottomContentPanel.SetHeight(75_perc);
     buildHUD(); 
     
     mainOrganizer << topNavBarPanel 
@@ -67,28 +61,31 @@ void Application::buildMainContent() {
 }
 
 void Application::buildNavBar() {
-    navBarTitleLabel.SetText("SmartDrive");
-    navBarTitleLabel.SetHeight(5_u); 
+   navBarTitleLabel.SetText("SmartDrive");
+    navBarTitleLabel.SetHeight(100_perc); 
+    navBarTitleLabel.SetWidth(20_perc); 
     
+    navBarLeftSpacer.SetHeight(1_u);
+    navBarLeftSpacer.SetWidth(10_perc);
+
     btnDashboard.Text = "Dashboard"; 
     btnAINav.Text     = "AI Navigation";  
     btnModules.Text   = "Modules";        
     btnSettings.Text  = "Settings";
 
-    btnDashboard.SetWidth(8.5_u); btnDashboard.SetHeight(2.5_u);
-    btnAINav.SetWidth(8.5_u);     btnAINav.SetHeight(2.5_u);
-    btnModules.SetWidth(8.5_u);   btnModules.SetHeight(2.5_u);
-    btnSettings.SetWidth(8.5_u);  btnSettings.SetHeight(2.5_u);
-    
-    navBarLeftSpacer.SetWidth(15_perc); 
-    navBarLeftSpacer.SetHeight(1_u);
-    
+    btnDashboard.SetWidth(12_perc); btnDashboard.SetHeight(70_perc);
+    btnAINav.SetWidth(12_perc);     btnAINav.SetHeight(70_perc);
+    btnModules.SetWidth(12_perc);   btnModules.SetHeight(70_perc);
+    btnSettings.SetWidth(12_perc);  btnSettings.SetHeight(70_perc);
+
     navBarDisplay.SetHeight(100_perc);
+    navBarDisplay.SetWidth(12_perc); 
     navBarDisplay.GetLayer().Add(navBarLayer);
+
     
     topNavBarOrganizer << navBarTitleLabel 
                        << navBarLeftSpacer
-                       << btnDashboard << btnAINav << btnModules << btnSettings 
+                       << btnDashboard <<  btnAINav << btnModules << btnSettings 
                        << navBarDisplay;
 
     profilePic.Import("profile.png"); 
@@ -161,24 +158,24 @@ void Application::buildHUD() {
     bottomContentPanel.Add(btnGearN); bottomContentPanel.Add(btnGearD);
     bottomContentPanel.Add(btnPickUp); bottomContentPanel.Add(btnLights);
     bottomContentPanel.Add(btnEmergencyStop);
+    
 }
 
 void Application::updateHUDGraphics() {
     hudOverlayLayer.Clear();
     Gorgon::Graphics::RGBAf hudColor(0.2f, 0.2f, 0.2f, 0.6f); 
 
-    int canvasWidth = bottomContentPanel.GetInteriorSize().Width;
+    int canvasWidth = mainPanel.GetInteriorSize().Width;
     int canvasHeight = bottomContentPanel.GetInteriorSize().Height;
+    
+    if (canvasHeight < 50) canvasHeight = mainPanel.GetInteriorSize().Height - 150; 
 
-    // LEFT THUMB: Steering Track (Pinned to the middle-left edge)
     auto steeringTrack = Gorgon::Graphics::BlankImage({60, 200}, hudColor);
     steeringTrack.Draw(hudOverlayLayer, 40, (canvasHeight / 2) - 100);
 
-    // RIGHT THUMB: Throttle Track (Pinned to the right, next to gears)
     auto throttleTrack = Gorgon::Graphics::BlankImage({60, 260}, hudColor);
     throttleTrack.Draw(hudOverlayLayer, canvasWidth - 160, 40);
 }
-
 bool Application::Quit() {
     return true;
 }
