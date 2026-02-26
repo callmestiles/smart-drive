@@ -25,10 +25,7 @@ Application::Application(UI::Window &window) : window(window) {
         navBarDisplay.SetWidth(topNavBarPanel.GetInteriorSize().Width - 250); 
         updateNavBarGraphics();
 
-        // ── NEW: Keep HUD overlay buttons pinned to the right edge ──
-        int rightEdgeX = mainPanel.GetInteriorSize().Width - 60; // 60px padding from the right
-        
-        // Move(X, Y) places them relative to the bottomContentPanel!
+        int rightEdgeX = mainPanel.GetInteriorSize().Width - 60;
         btnGearP.Move(rightEdgeX, 30);
         btnGearR.Move(rightEdgeX, 180);
         btnGearN.Move(rightEdgeX, 330);
@@ -120,13 +117,16 @@ void Application::buildTelemetry() {
 
 
 void Application::buildHUD() {
-    // 1. Setup the Camera Background
     cameraFeed.SetWidth(100_perc);
     cameraFeed.SetHeight(100_perc);
     cameraFeed.GetLayer().Add(cameraLayer);
     bottomContentPanel.Add(cameraFeed); 
-
-    // 2. Setup the Gear Buttons
+    hudOverlayDisplay.SetWidth(100_perc);
+    hudOverlayDisplay.SetHeight(100_perc);
+    hudOverlayDisplay.GetLayer().Add(hudOverlayLayer);
+    bottomContentPanel.Add(hudOverlayDisplay); 
+    
+    updateHUDGraphics();
     btnGearP.Text = "P";
     btnGearR.Text = "R";
     btnGearN.Text = "N";
@@ -141,19 +141,29 @@ void Application::buildHUD() {
     btnGearD.SetWidth(3_u);
     btnGearD.SetHeight(3_u);
 
-    // ── NEW: Set their initial positions immediately! ──
-    // On a 1024px wide screen, X=930 pins them nicely to the right edge.
-    // The Y spacing is tightened to 80px apart so they don't fall off the screen.
     btnGearP.Move(6_u, 0);
     btnGearR.Move(6_u, 3);
     btnGearN.Move(6_u, 6);
     btnGearD.Move(6_u, 9);
 
-    // Add them to the panel AFTER moving them
+    
     bottomContentPanel.Add(btnGearP);
     bottomContentPanel.Add(btnGearR);
     bottomContentPanel.Add(btnGearN);
     bottomContentPanel.Add(btnGearD);
+}
+
+void Application::updateHUDGraphics() {
+    hudOverlayLayer.Clear();
+
+    Gorgon::Graphics::RGBAf hudColor(0.2f, 0.2f, 0.2f, 0.6f); 
+    auto steeringTrack = Gorgon::Graphics::BlankImage({400, 40}, hudColor);
+    steeringTrack.Draw(hudOverlayLayer, 50, 400);
+
+    auto throttleTrack = Gorgon::Graphics::BlankImage({60, 300}, hudColor);
+    
+    throttleTrack.Draw(hudOverlayLayer, 840, 50);
+
 }
 bool Application::Quit() {
     return true;

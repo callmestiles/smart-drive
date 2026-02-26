@@ -64,6 +64,9 @@ private:
     // ── NEW: Tactical HUD Elements ────────────────────────────
     Widgets::Layerbox        cameraFeed;
     Gorgon::Graphics::Layer  cameraLayer;
+    Widgets::Layerbox        hudOverlayDisplay;
+    Gorgon::Graphics::Layer  hudOverlayLayer;
+    void updateHUDGraphics();
     Widgets::Button          btnGearP, btnGearR, btnGearN, btnGearD;
     // ──────────────────────────────────────────────────────────
 
