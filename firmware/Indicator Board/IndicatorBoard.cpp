@@ -29,31 +29,71 @@ void IndicatorBoard::update()
     }
 }
 
-// THE PARSER: This will handle the 16-byte packets from STM32
-// MIGHT CHANGE LOGIC LATER - THIS IS JUST A START
+// MIGHT CHANGE LOGIC LATER
 void IndicatorBoard::handleSerial()
 {
-    if (Serial.available() >= 16)
+    static uint8_t rxBuffer[ProtocolConstants::MAX_FRAME_SIZE];
+    static uint8_t index = 0;
+    static bool waitingForFrame = true;
+
+    while (Serial.available())
     {
-        uint8_t buffer[16];
-        Serial.readBytes(buffer, 16);
+        uint8_t byte = Serial.read();
 
-        if (buffer[0] == 0xAA)
-        { // Header check
-            uint8_t cmd = buffer[1];
-            Color565 color = (buffer[2] << 8) | buffer[3];
-
-            switch (cmd)
+        if (waitingForFrame)
+        {
+            if (ProtocolConstants::isValidHeader(byte))
             {
-            case 0x01:
-                setFCLEDBlock(color);
-                break;
-            case 0x02:
-                beep(buffer[4] * 10);
-                break; // Byte 4 as duration
-            case 0x03:
-                reset(buffer[5]);
-                break;
+                rxBuffer[0] = byte;
+                index = 1;
+                waitingForFrame = false;
+            }
+            continue;
+        }
+
+        if (index < ProtocolConstants::MAX_FRAME_SIZE)
+        {
+            rxBuffer[index++] = byte;
+        }
+        else
+        {
+            waitingForFrame = true;
+            index = 0;
+            continue;
+        }
+
+        if (index >= 2)
+        {
+            uint8_t payloadLength = rxBuffer[1];
+            uint8_t expectedFrameSize = ProtocolConstants::PROTOCOL_OVERHEAD + payloadLength;
+
+            if (expectedFrameSize > ProtocolConstants::MAX_FRAME_SIZE)
+            {
+                waitingForFrame = true;
+                index = 0;
+                continue;
+            }
+
+            if (index == expectedFrameSize)
+            {
+                RawData rawData;
+                rawData.data = rxBuffer;
+                rawData.size = index;
+
+                Command cmd;
+                if (encoder.deserializeCommand(rawData, cmd))
+                {
+                    executeCommand(cmd);
+                }
+                else
+                {
+                    // CRC check failed - send NACK
+                    Serial.println("CRC check failed");
+                    sendNack(0xFFFF, "CRC error");
+                }
+
+                waitingForFrame = true;
+                index = 0;
             }
         }
     }
@@ -193,4 +233,113 @@ void IndicatorBoard::reset(uint8_t mode)
         resetFunc();
 #endif
     }
+}
+
+void IndicatorBoard::executeCommand(const Command &cmd)
+{
+
+    Serial.println("=== COMMAND RECEIVED ===");
+
+    Serial.print("Command Type: 0x");
+    Serial.println(cmd.commandType, HEX);
+
+    // Print all non-empty parameters
+    for (int i = 0; i < 3; i++)
+    {
+        if (cmd.params[i].getType() != ValueType::EMPTY)
+        {
+            Serial.print("Param[");
+            Serial.print(i);
+            Serial.print("]: ");
+
+            switch (cmd.params[i].getType())
+            {
+            case ValueType::UINT8:
+                Serial.print(static_cast<uint8_t>(cmd.params[i]));
+                Serial.println(" (UINT8)");
+                break;
+            case ValueType::INT8:
+                Serial.print(static_cast<int8_t>(cmd.params[i]));
+                Serial.println(" (INT8)");
+                break;
+            case ValueType::UINT16:
+                Serial.print(static_cast<uint16_t>(cmd.params[i]));
+                Serial.println(" (UINT16)");
+                break;
+            case ValueType::INT16:
+                Serial.print(static_cast<int16_t>(cmd.params[i]));
+                Serial.println(" (INT16)");
+                break;
+            case ValueType::UINT32:
+                Serial.print(static_cast<uint32_t>(cmd.params[i]));
+                Serial.println(" (UINT32)");
+                break;
+            case ValueType::INT32:
+                Serial.print(static_cast<int32_t>(cmd.params[i]));
+                Serial.println(" (INT32)");
+                break;
+            case ValueType::FLOAT:
+                Serial.print(static_cast<float>(cmd.params[i]), 4);
+                Serial.println(" (FLOAT)");
+                break;
+            case ValueType::STRING:
+                Serial.print("\"");
+                Serial.print(static_cast<const char *>(cmd.params[i]));
+                Serial.println("\" (STRING)");
+                break;
+            default:
+                Serial.println("Unknown type");
+                break;
+            }
+        }
+    }
+
+    Serial.println("========================\n");
+
+    // Optional: blink LED to show command received
+    pinMode(LED_BUILTIN, OUTPUT);
+    digitalWrite(LED_BUILTIN, HIGH);
+    delay(50);
+    digitalWrite(LED_BUILTIN, LOW);
+}
+
+void IndicatorBoard::sendResponse(uint16_t commandType, bool success, const char *message)
+{
+
+    Command response;
+
+    // define response command types
+    // 0x8000 + original command type for success ACK
+    // 0x8001 + original command type for error NACK
+    if (success)
+    {
+        response.commandType = 0x8000 | commandType; // ACK bit set
+    }
+    else
+    {
+        response.commandType = 0x8001 | commandType; // NACK bit set
+    }
+
+    // Add response message if provided
+    if (message && strlen(message) > 0)
+    {
+        response.params[0] = message;
+    }
+
+    // Serialize and send
+    SerializedData data = encoder.serializeCommand(response);
+    if (data.size > 0)
+    {
+        Serial.write(data.data, data.size);
+    }
+}
+
+void IndicatorBoard::sendAck(uint16_t commandType)
+{
+    sendResponse(commandType, true, "OK");
+}
+
+void IndicatorBoard::sendNack(uint16_t commandType, const char *reason)
+{
+    sendResponse(commandType, false, reason);
 }

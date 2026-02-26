@@ -32,46 +32,41 @@ private:
     void buildSidebar();
     void buildMainContent();
     void buildTelemetry();
-    void buildManualControls();
-    void buildMediaFeeds();
     void buildNavBar();
     void updateNavBarGraphics();
+    void buildHUD();
 
     Widgets::Panel           sidebarPanel;
     Widgets::Panel           mainPanel;
     Widgets::Panel           topTelemetryPanel;
     Widgets::Panel           bottomContentPanel;
-    Widgets::Panel           controlsPanel;
-    Widgets::Panel           mediaPanel;
     Widgets::Panel           topNavBarPanel;
 
     UI::Organizers::Flow     topNavBarOrganizer;
     UI::Organizers::Flow     sidebarOrganizer;
     UI::Organizers::Flow     mainOrganizer;
     UI::Organizers::Flow     topTelemetryOrganizer;
-    UI::Organizers::Flow     bottomContentOrganizer;
-    UI::Organizers::Flow     controlsOrganizer;
-    UI::Organizers::Flow     mediaOrganizer;
+    // (Notice I removed bottomContentOrganizer here!)
 
-    // ── NATIVE LABELS FOR TEXT (Safe & Reliable) ──────────────
+    // Native Labels for Text
     Widgets::Label           sidebarLogoLabel;
     Widgets::Label           navBarTitleLabel;
     Widgets::Label           lblSpeed, lblBattery, lblIMU, lblGPS;
-    // ──────────────────────────────────────────────────────────
 
+    // Sidebar Buttons
     Widgets::Button          btnDashboard, btnAINav, btnModules, btnSettings;
-    Widgets::Button          btnPickUp, btnScan, btnLights, btnProbe;
-    Widgets::Button          btnEmergencyStop;
 
+    // NavBar Graphics
     Widgets::Layerbox        navBarDisplay;
     Gorgon::Graphics::Layer  navBarLayer;
     Gorgon::Graphics::Bitmap profilePic;
 
+    // ── NEW: Tactical HUD Elements ────────────────────────────
     Widgets::Layerbox        cameraFeed;
     Gorgon::Graphics::Layer  cameraLayer;
+    Widgets::Button          btnGearP, btnGearR, btnGearN, btnGearD;
+    // ──────────────────────────────────────────────────────────
 
-    Widgets::Layerbox        vehicleModel;
-    Gorgon::Graphics::Layer  vehicleLayer;
     Widgets::Layerbox        gap1, gap2, gap3;
 
     UI::Window              &window;

@@ -5,6 +5,7 @@
 #include <U8g2lib.h>
 #include <Encoder.h>
 #include <FastLED.h>
+#include <SmartDrive.h>
 
 // Define a structure for 565 color to make it readable
 typedef uint16_t Color565;
@@ -25,6 +26,9 @@ private:
 
     CRGB _unpack565(Color565 color);
 
+    BinaryEncoder encoder;
+    uint8_t txBuffer[ProtocolConstants::MAX_FRAME_SIZE];
+
 public:
     // Constructor: Takes pointers to hardware objects
     IndicatorBoard(U8G2 *u8g2, Encoder *encoder, CRGB *ledArray, uint8_t numLeds, uint8_t buzzerPin, uint8_t tempPin);
@@ -32,6 +36,10 @@ public:
     void begin();
     void update(); // Call this in the main loop to handle updates (e.g., buzzer timing)
     void handleSerial();
+    void executeCommand(const Command &cmd);
+    void sendResponse(uint16_t commandType, bool success, const char *message = "");
+    void sendAck(uint16_t commandType);
+    void sendNack(uint16_t commandType, const char *reason);
 
     // OLED Functions
     void setFont(const uint8_t *font); // U8g2 uses specific font pointers
