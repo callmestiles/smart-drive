@@ -12,25 +12,12 @@ Application::Application(UI::Window &window) : window(window) {
     buildMainContent();
 
     window.ResizedEvent.Register([this] {
-        // Let the panels resize themselves! We only move the floating buttons.
-        int canvasWidth = this->window.GetInteriorSize().Width;
-        int canvasHeight = bottomContentPanel.GetInteriorSize().Height;
-        
-        // Safety clamp just in case the engine is catching up
-        if (canvasHeight < 50) canvasHeight = this->window.GetInteriorSize().Height - 150;
+        int winW = this->window.GetInteriorSize().Width;
+        int winH = this->window.GetInteriorSize().Height;
 
-        int rightEdgeX = canvasWidth - 80;
-        btnGearP.Move(rightEdgeX, 40);
-        btnGearR.Move(rightEdgeX, 120);
-        btnGearN.Move(rightEdgeX, 200);
-        btnGearD.Move(rightEdgeX, 280);
+        mainPanel.SetWidth(winW);
+        mainPanel.SetHeight(winH);
 
-        int centerX = (canvasWidth / 2) - 150; 
-        btnPickUp.Move(centerX, canvasHeight - 60);
-        btnLights.Move(centerX + 110, canvasHeight - 60);
-        btnEmergencyStop.Move(centerX + 220, canvasHeight - 60);
-
-        updateHUDGraphics();
         updateNavBarGraphics();
     });
 }
@@ -61,7 +48,7 @@ void Application::buildMainContent() {
 }
 
 void Application::buildNavBar() {
-   navBarTitleLabel.SetText("SmartDrive");
+    navBarTitleLabel.SetText("SmartDrive");
     navBarTitleLabel.SetHeight(100_perc); 
     navBarTitleLabel.SetWidth(20_perc); 
     
@@ -81,7 +68,6 @@ void Application::buildNavBar() {
     navBarDisplay.SetHeight(100_perc);
     navBarDisplay.SetWidth(12_perc); 
     navBarDisplay.GetLayer().Add(navBarLayer);
-
     
     topNavBarOrganizer << navBarTitleLabel 
                        << navBarLeftSpacer
@@ -97,24 +83,20 @@ void Application::buildNavBar() {
 void Application::updateNavBarGraphics() {
     navBarLayer.Clear();
     if (profilePic.HasData()) {
-        // Use mainPanel to safely get a primitive integer for the screen width!
         int rightAlignX = mainPanel.GetInteriorSize().Width - 60; 
         profilePic.Draw(navBarLayer, rightAlignX, 5); 
     }
 }
 
 void Application::buildTelemetry() {
-    // Spacer pushes the telemetry text towards the center
     telemetrySpacer.SetWidth(15_u); 
     telemetrySpacer.SetHeight(1_u);
 
-    // Bolder, slightly larger labels
     lblSpeed.SetText("SPEED: 0 km/h   ");
     lblBattery.SetText("|   BATT: 95%   ");
     lblIMU.SetText("|   IMU: 45.0   ");
     lblGPS.SetText("|   GPS: 35.1503");
 
-    // Making the widgets taller often scales the text up in Gorgon
     lblSpeed.SetHeight(4_u);
     lblBattery.SetHeight(4_u);
     lblIMU.SetHeight(4_u);
@@ -125,57 +107,60 @@ void Application::buildTelemetry() {
 
 void Application::buildHUD() {
     // 1. Full Screen Camera Background
-    cameraFeed.SetWidth(100_perc);
-    cameraFeed.SetHeight(100_perc);
-    cameraFeed.GetLayer().Add(cameraLayer);
-    bottomContentPanel.Add(cameraFeed); 
+    // cameraFeed.SetWidth(100_perc);
+    // cameraFeed.SetHeight(100_perc);
+    // cameraFeed.GetLayer().Add(cameraLayer);
+    // bottomContentPanel.Add(cameraFeed); 
 
-    // 2. Setup HUD Overlay (for Sliders)
-    hudOverlayDisplay.SetWidth(100_perc);
-    hudOverlayDisplay.SetHeight(100_perc);
-    hudOverlayDisplay.GetLayer().Add(hudOverlayLayer);
-    bottomContentPanel.Add(hudOverlayDisplay); 
-    updateHUDGraphics();
+    // 2. Setup Labels
+    lblMoveControl.SetText("Movement Control");
+    lblArmControl.SetText("Arm Control");
 
-    // 3. Right Thumb Gear Buttons
-    btnGearP.Text = "P"; btnGearR.Text = "R"; btnGearN.Text = "N"; btnGearD.Text = "D";
-    btnGearP.SetWidth(3_u); btnGearP.SetHeight(3_u);
-    btnGearR.SetWidth(3_u); btnGearR.SetHeight(3_u);
-    btnGearN.SetWidth(3_u); btnGearN.SetHeight(3_u);
-    btnGearD.SetWidth(3_u); btnGearD.SetHeight(3_u);
+    // Give labels enough width/height so the text doesn't crop!
+    lblMoveControl.SetWidth(15_u); lblMoveControl.SetHeight(3_u);
+    lblArmControl.SetWidth(15_u);  lblArmControl.SetHeight(3_u);
 
-    // 4. Center Bottom Action Buttons
-    btnPickUp.Text = "Pick Up"; 
-    btnLights.Text = "Lights"; 
-    btnEmergencyStop.Text = "E-STOP";
+    // 3. Setup D-Pad Buttons
+    btnMoveUp.Text = "^"; btnMoveDown.Text = "v"; 
+    btnMoveLeft.Text = "<"; btnMoveRight.Text = ">";
     
-    btnPickUp.SetWidth(8_u); btnPickUp.SetHeight(3_u);
-    btnLights.SetWidth(8_u); btnLights.SetHeight(3_u);
-    btnEmergencyStop.SetWidth(8_u); btnEmergencyStop.SetHeight(3_u);
+    btnArmUp.Text = "^"; btnArmDown.Text = "v"; 
+    btnArmLeft.Text = "<"; btnArmRight.Text = ">";
 
-    // We rely on the ResizedEvent to move these exactly into place!
-    bottomContentPanel.Add(btnGearP); bottomContentPanel.Add(btnGearR);
-    bottomContentPanel.Add(btnGearN); bottomContentPanel.Add(btnGearD);
-    bottomContentPanel.Add(btnPickUp); bottomContentPanel.Add(btnLights);
-    bottomContentPanel.Add(btnEmergencyStop);
+    // 4. Square buttons
+    btnMoveUp.SetWidth(4_u); btnMoveUp.SetHeight(4_u);
+    btnMoveDown.SetWidth(4_u); btnMoveDown.SetHeight(4_u);
+    btnMoveLeft.SetWidth(4_u); btnMoveLeft.SetHeight(4_u);
+    btnMoveRight.SetWidth(4_u); btnMoveRight.SetHeight(4_u);
+
+    btnArmUp.SetWidth(4_u); btnArmUp.SetHeight(4_u);
+    btnArmDown.SetWidth(4_u); btnArmDown.SetHeight(4_u);
+    btnArmLeft.SetWidth(4_u); btnArmLeft.SetHeight(4_u);
+    btnArmRight.SetWidth(4_u); btnArmRight.SetHeight(4_u);
+
+    // 5. Add EVERYTHING to the bottom panel AFTER the camera
+    bottomContentPanel.Add(lblMoveControl);
+    bottomContentPanel.Add(btnMoveUp); bottomContentPanel.Add(btnMoveDown); 
+    bottomContentPanel.Add(btnMoveLeft); bottomContentPanel.Add(btnMoveRight);
+
+    bottomContentPanel.Add(lblArmControl);
+    bottomContentPanel.Add(btnArmUp); bottomContentPanel.Add(btnArmDown); 
+    bottomContentPanel.Add(btnArmLeft); bottomContentPanel.Add(btnArmRight);
     
+   lblMoveControl.Move(5_perc, 5_perc);
+    btnMoveUp.Move(15_perc, 20_perc);
+    btnMoveDown.Move(15_perc, 60_perc);
+    btnMoveLeft.Move(5_perc, 40_perc);
+    btnMoveRight.Move(25_perc, 40_perc);
+
+    // Right D-Pad (Anchored around X = 80%, Y = 40%)
+    lblArmControl.Move(70_perc, 5_perc);
+    btnArmUp.Move(80_perc, 20_perc);
+    btnArmDown.Move(80_perc, 60_perc);
+    btnArmLeft.Move(70_perc, 40_perc);
+    btnArmRight.Move(90_perc, 40_perc);
 }
 
-void Application::updateHUDGraphics() {
-    hudOverlayLayer.Clear();
-    Gorgon::Graphics::RGBAf hudColor(0.2f, 0.2f, 0.2f, 0.6f); 
-
-    int canvasWidth = mainPanel.GetInteriorSize().Width;
-    int canvasHeight = bottomContentPanel.GetInteriorSize().Height;
-    
-    if (canvasHeight < 50) canvasHeight = mainPanel.GetInteriorSize().Height - 150; 
-
-    auto steeringTrack = Gorgon::Graphics::BlankImage({60, 200}, hudColor);
-    steeringTrack.Draw(hudOverlayLayer, 40, (canvasHeight / 2) - 100);
-
-    auto throttleTrack = Gorgon::Graphics::BlankImage({60, 260}, hudColor);
-    throttleTrack.Draw(hudOverlayLayer, canvasWidth - 160, 40);
-}
 bool Application::Quit() {
     return true;
 }

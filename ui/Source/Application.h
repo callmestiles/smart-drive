@@ -34,7 +34,6 @@ private:
     void buildNavBar();
     void updateNavBarGraphics();
     void buildHUD();
-    void updateHUDGraphics(); 
 
     // ── NO MORE SIDEBAR! Just the main canvas. ──
     Widgets::Panel           mainPanel;
@@ -61,14 +60,14 @@ private:
     // HUD Elements
     Widgets::Layerbox        cameraFeed;
     Gorgon::Graphics::Layer  cameraLayer;
-    Widgets::Layerbox        hudOverlayDisplay;
-    Gorgon::Graphics::Layer  hudOverlayLayer;
     
-    // Thumb Controls
-    Widgets::Button          btnGearP, btnGearR, btnGearN, btnGearD;
-    
-    // Center Action Buttons
-    Widgets::Button          btnPickUp, btnLights, btnEmergencyStop;
+    // ── LEFT D-PAD (Movement) ──
+    Widgets::Label           lblMoveControl;
+    Widgets::Button          btnMoveUp, btnMoveDown, btnMoveLeft, btnMoveRight;
+
+    // ── RIGHT D-PAD (Arm Control) ──
+    Widgets::Label           lblArmControl;
+    Widgets::Button          btnArmUp, btnArmDown, btnArmLeft, btnArmRight;
 
     UI::Window              &window;
 };
