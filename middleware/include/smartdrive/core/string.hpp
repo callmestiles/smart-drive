@@ -393,18 +393,18 @@ class string : public string_view {
         }
 };
 
-string to_string(int num) {
+inline string to_string(int num) {
     char num_str[12];
     snprintf(num_str, sizeof(num_str), "%d", num);
     return string(num_str);
 }
-string to_string(float num) {
+inline string to_string(float num) {
     char num_str[32];
     snprintf(num_str, sizeof(num_str), "%.2f", num); 
     return string(num_str); 
 }
-string to_string(const char* str) { return string(str); }
-string to_string(const char c) { char str[2] = {c, '\0'}; return string(str); }
+inline string to_string(const char* str) { return string(str); }
+inline string to_string(const char c) { char str[2] = {c, '\0'}; return string(str); }
 
 template <size_t N>
 class FixedString : public string {
