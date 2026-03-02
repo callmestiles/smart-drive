@@ -1,103 +1,77 @@
 #include "IndicatorBoard.h"
+#include <smartdrive/transport/ArduinoSerialTransport.h>
+#include <smartdrive/core/CommunicationManager.h>
+#include <smartdrive/types/ProtocolTypes.h>
+#include <smartdrive/core/ValueSource.h>
 
-IndicatorBoard::IndicatorBoard(U8G2 *u8g2, Encoder *encoder, CRGB *ledArray, uint8_t numLeds, uint8_t buzzerPin, uint8_t tempPin)
+// Font mapping
+static const uint8_t *fontMap[] = {
+    u8g2_font_ncenB08_tr, // 0: small
+    u8g2_font_ncenB10_tr, // 1: medium
+    // u8g2_font_ncenB12_tr,  // 2: large
+    // u8g2_font_ncenB14_tr,  // 3: x-large
+    // u8g2_font_profont15_tf // 4: mono
+};
+
+IndicatorBoard::IndicatorBoard(
+    U8G2 *u8g2,
+    Encoder *encoder,
+    CRGB *ledArray,
+    uint8_t numLeds,
+    uint8_t buzzerPin,
+    uint8_t tempPin)
+    : _u8g2(u8g2), _encoder(encoder), _leds(ledArray), _numLeds(numLeds), _buzzerPin(buzzerPin), _tempPin(tempPin), _buzzerEndTime(0), _isBuzzing(false), _binaryEncoder(), _transport(Serial, 115200), _commManager(_binaryEncoder, _transport)
 {
-    _u8g2 = u8g2;
-    _encoder = encoder;
-    _leds = ledArray;
-    _numLeds = numLeds;
-    _buzzerPin = buzzerPin;
-    _tempPin = tempPin;
-    _isBuzzing = false;
-    _buzzerEndTime = 0;
 }
 
 void IndicatorBoard::begin()
 {
+    // Initialize hardware
+    if (_u8g2)
+    {
+        _u8g2->begin();
+        _u8g2->setFont(u8g2_font_ncenB08_tr);
+
+        _u8g2->firstPage();
+        do
+        {
+            _u8g2->drawStr(10, 30, "HELLO");
+        } while (_u8g2->nextPage());
+
+        delay(1000);
+    }
+
     pinMode(_buzzerPin, OUTPUT);
     digitalWrite(_buzzerPin, LOW);
-    // Note: We assume u8g2.begin() and FastLED.addLeds are called in the main .ino
-    // to keep the library flexible for different pin setups.
+
+    // Create objects dynamically
+    _binaryEncoder = new BinaryEncoder();
+    _transport = new ArduinoSerialTransport(Serial, 115200);
+    _transport->begin();
+    _commManager = new CommunicationManager(_binaryEncoder, _transport);
+    _commManager->onCommandReceived(_onCommandReceived, this);
 }
 
 void IndicatorBoard::update()
 {
+    if (Serial.available() > 0)
+    {
+        digitalWrite(BUILTIN_LED, LOW);
+        delay(50);
+        digitalWrite(BUILTIN_LED, HIGH);
+    }
+
     if (_isBuzzing && millis() >= _buzzerEndTime)
     {
         digitalWrite(_buzzerPin, LOW);
         _isBuzzing = false;
     }
+
+    // Process incoming commands
+    _commManager->listen();
 }
 
-// MIGHT CHANGE LOGIC LATER
-void IndicatorBoard::handleSerial()
-{
-    static uint8_t rxBuffer[ProtocolConstants::MAX_FRAME_SIZE];
-    static uint8_t index = 0;
-    static bool waitingForFrame = true;
-
-    while (Serial.available())
-    {
-        uint8_t byte = Serial.read();
-
-        if (waitingForFrame)
-        {
-            if (ProtocolConstants::isValidHeader(byte))
-            {
-                rxBuffer[0] = byte;
-                index = 1;
-                waitingForFrame = false;
-            }
-            continue;
-        }
-
-        if (index < ProtocolConstants::MAX_FRAME_SIZE)
-        {
-            rxBuffer[index++] = byte;
-        }
-        else
-        {
-            waitingForFrame = true;
-            index = 0;
-            continue;
-        }
-
-        if (index >= 2)
-        {
-            uint8_t payloadLength = rxBuffer[1];
-            uint8_t expectedFrameSize = ProtocolConstants::PROTOCOL_OVERHEAD + payloadLength;
-
-            if (expectedFrameSize > ProtocolConstants::MAX_FRAME_SIZE)
-            {
-                waitingForFrame = true;
-                index = 0;
-                continue;
-            }
-
-            if (index == expectedFrameSize)
-            {
-                RawData rawData;
-                rawData.data = rxBuffer;
-                rawData.size = index;
-
-                Command cmd;
-                if (encoder.deserializeCommand(rawData, cmd))
-                {
-                    executeCommand(cmd);
-                }
-                else
-                {
-                    // CRC check failed - send NACK
-                    Serial.println("CRC check failed");
-                    sendNack(0xFFFF, "CRC error");
-                }
-
-                waitingForFrame = true;
-                index = 0;
-            }
-        }
-    }
-}
+// ============= PRIVATE METHODS =============
 
 // Private Helper: The 5-6-5 Unpacker
 CRGB IndicatorBoard::_unpack565(Color565 color)
@@ -114,58 +88,44 @@ CRGB IndicatorBoard::_unpack565(Color565 color)
     return CRGB(r, g, b);
 }
 
-// OLED Implementation
+// // LED color conversion
+// CRGB IndicatorBoard::_unpack565(Color565 color)
+// {
+//     uint8_t r = (color >> 11) & 0x1F;
+//     uint8_t g = (color >> 5) & 0x3F;
+//     uint8_t b = color & 0x1F;
+
+//     r = (r * 255) / 31;
+//     g = (g * 255) / 63;
+//     b = (b * 255) / 31;
+
+//     return CRGB(r, g, b);
+// }
+
+void IndicatorBoard::_onCommandReceived(const Command &cmd, void *context)
+{
+    if (context)
+    {
+        static_cast<IndicatorBoard *>(context)->_handleCommand(cmd);
+    }
+}
+
+// ============= PUBLIC CORE FUNCTIONS =============
 void IndicatorBoard::setBrightness(uint8_t brightness)
 {
     FastLED.setBrightness(brightness);
     FastLED.show();
 }
 
-void IndicatorBoard::setFont(const uint8_t *font)
-{
-    _u8g2->setFont(font);
-}
-
-void IndicatorBoard::setCursor(uint16_t x, uint16_t y)
-{
-    _u8g2->setCursor(x, y);
-}
-
-void IndicatorBoard::drawFrame(uint16_t x, uint16_t y, uint16_t w, uint16_t h)
-{
-    _u8g2->firstPage();
-    do
-    {
-        _u8g2->drawFrame(x, y, w, h);
-    } while (_u8g2->nextPage());
-}
-
-void IndicatorBoard::printStr(uint16_t x, uint16_t y, const char *text)
-{
-    _u8g2->firstPage();
-    do
-    {
-        _u8g2->drawUTF8(x, y, text);
-    } while (_u8g2->nextPage());
-}
-
-void IndicatorBoard::drawBar(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t percent)
-{
-    int fill = (w * percent) / 100;
-    _u8g2->firstPage();
-    do
-    {
-        _u8g2->drawFrame(x, y, w, h);
-        _u8g2->drawBox(x, y, fill, h);
-    } while (_u8g2->nextPage());
-}
-
 void IndicatorBoard::refresh()
 {
-    _u8g2->sendBuffer();
+    _u8g2->firstPage();
+    do
+    {
+        // redraw whatever state your UI holds
+    } while (_u8g2->nextPage());
 }
 
-// LED Implementation
 void IndicatorBoard::setFCLEDBlock(Color565 color)
 {
     CRGB pixel = _unpack565(color);
@@ -182,17 +142,6 @@ void IndicatorBoard::setFCLED(uint16_t index, Color565 color)
     }
 }
 
-void IndicatorBoard::clearDisplay()
-{
-    _u8g2->firstPage();
-    do
-    {
-        _u8g2->clearBuffer();
-        _u8g2->sendBuffer();
-    } while (_u8g2->nextPage());
-}
-
-// System Implementation
 float IndicatorBoard::getTemp(bool fahrenheit)
 {
     int raw = 0;
@@ -210,136 +159,193 @@ void IndicatorBoard::beep(uint32_t durationMs)
     _isBuzzing = true;
 }
 
-void IndicatorBoard::reset(uint8_t mode)
+void IndicatorBoard::_handleCommand(const Command &cmd)
 {
-    if (mode == 0 || mode == 3)
+    switch (cmd.commandType)
     {
-        _u8g2->clearBuffer();
-        _u8g2->sendBuffer();
-    }
-    if (mode == 1 || mode == 3)
-    {
-        fill_solid(_leds, _numLeds, CRGB::Black);
-        FastLED.show();
-    }
-    if (mode == 2)
-    {
-// This is a "Soft Reset" for most MCUs
-#ifdef ESP32
-        ESP.restart();
-#else
-        // Standard AVR/Arduino reset
-        void (*resetFunc)(void) = 0;
-        resetFunc();
-#endif
-    }
-}
-
-void IndicatorBoard::executeCommand(const Command &cmd)
-{
-
-    Serial.println("=== COMMAND RECEIVED ===");
-
-    Serial.print("Command Type: 0x");
-    Serial.println(cmd.commandType, HEX);
-
-    // Print all non-empty parameters
-    for (int i = 0; i < 3; i++)
-    {
-        if (cmd.params[i].getType() != ValueType::EMPTY)
+    case CommandType::OLED_PRINT_STR:
+        if (!cmd.params[0].isEmpty() && !cmd.params[1].isEmpty() && !cmd.params[2].isEmpty())
         {
-            Serial.print("Param[");
-            Serial.print(i);
-            Serial.print("]: ");
+            uint16_t x = static_cast<uint16_t>(cmd.params[0]);
+            uint16_t y = static_cast<uint16_t>(cmd.params[1]);
+            const char *text = static_cast<const char *>(cmd.params[2]);
 
-            switch (cmd.params[i].getType())
+            // DIRECT OLED IMPLEMENTATION - no separate function
+            _u8g2->firstPage();
+            do
             {
-            case ValueType::UINT8:
-                Serial.print(static_cast<uint8_t>(cmd.params[i]));
-                Serial.println(" (UINT8)");
-                break;
-            case ValueType::INT8:
-                Serial.print(static_cast<int8_t>(cmd.params[i]));
-                Serial.println(" (INT8)");
-                break;
-            case ValueType::UINT16:
-                Serial.print(static_cast<uint16_t>(cmd.params[i]));
-                Serial.println(" (UINT16)");
-                break;
-            case ValueType::INT16:
-                Serial.print(static_cast<int16_t>(cmd.params[i]));
-                Serial.println(" (INT16)");
-                break;
-            case ValueType::UINT32:
-                Serial.print(static_cast<uint32_t>(cmd.params[i]));
-                Serial.println(" (UINT32)");
-                break;
-            case ValueType::INT32:
-                Serial.print(static_cast<int32_t>(cmd.params[i]));
-                Serial.println(" (INT32)");
-                break;
-            case ValueType::FLOAT:
-                Serial.print(static_cast<float>(cmd.params[i]), 4);
-                Serial.println(" (FLOAT)");
-                break;
-            case ValueType::STRING:
-                Serial.print("\"");
-                Serial.print(static_cast<const char *>(cmd.params[i]));
-                Serial.println("\" (STRING)");
-                break;
-            default:
-                Serial.println("Unknown type");
-                break;
+                _u8g2->drawUTF8(x, y, text);
+            } while (_u8g2->nextPage());
+
+            _sendResponse(cmd.commandType, true);
+        }
+        break;
+
+    case CommandType::OLED_DRAW_FRAME:
+        if (!cmd.params[0].isEmpty() && !cmd.params[1].isEmpty() &&
+            !cmd.params[2].isEmpty() && !cmd.params[3].isEmpty())
+        {
+            uint16_t x = static_cast<uint16_t>(cmd.params[0]);
+            uint16_t y = static_cast<uint16_t>(cmd.params[1]);
+            uint16_t w = static_cast<uint16_t>(cmd.params[2]);
+            uint16_t h = static_cast<uint16_t>(cmd.params[3]);
+
+            // DIRECT OLED IMPLEMENTATION
+            _u8g2->firstPage();
+            do
+            {
+                _u8g2->drawFrame(x, y, w, h);
+            } while (_u8g2->nextPage());
+
+            _sendResponse(cmd.commandType, true);
+        }
+        break;
+
+    case CommandType::OLED_DRAW_BAR:
+        if (!cmd.params[0].isEmpty() && !cmd.params[1].isEmpty() && !cmd.params[2].isEmpty())
+        {
+            uint16_t x = static_cast<uint16_t>(cmd.params[0]);
+            uint16_t y = static_cast<uint16_t>(cmd.params[1]);
+            uint8_t percent = static_cast<uint8_t>(cmd.params[2]);
+            int fill = (100 * percent) / 100; // w=100, h=10 fixed
+
+            // DIRECT OLED IMPLEMENTATION
+            _u8g2->firstPage();
+            do
+            {
+                _u8g2->drawFrame(x, y, 100, 10);
+                _u8g2->drawBox(x, y, fill, 10);
+            } while (_u8g2->nextPage());
+
+            _sendResponse(cmd.commandType, true);
+        }
+        break;
+
+    case CommandType::OLED_CLEAR:
+        // DIRECT OLED IMPLEMENTATION
+        _u8g2->firstPage();
+        do
+        {
+            // intentionally empty
+        } while (_u8g2->nextPage());
+
+        _sendResponse(cmd.commandType, true);
+        break;
+
+    case CommandType::OLED_SET_BRIGHTNESS:
+        if (!cmd.params[0].isEmpty())
+        {
+            setBrightness(static_cast<uint8_t>(cmd.params[0]));
+            _sendResponse(cmd.commandType, true);
+        }
+        break;
+
+    case CommandType::LED_SET_BLOCK:
+        if (!cmd.params[0].isEmpty())
+        {
+            setFCLEDBlock(static_cast<uint16_t>(cmd.params[0]));
+            _sendResponse(cmd.commandType, true);
+        }
+        break;
+
+    case CommandType::LED_SET_SINGLE:
+        if (!cmd.params[0].isEmpty() && !cmd.params[1].isEmpty())
+        {
+            uint16_t index = static_cast<uint16_t>(cmd.params[0]);
+            if (index < _numLeds)
+            {
+                setFCLED(index, static_cast<uint16_t>(cmd.params[1]));
+                _sendResponse(cmd.commandType, true);
+            }
+            else
+            {
+                _sendResponse(cmd.commandType, false, "Invalid LED index");
             }
         }
+        break;
+
+    case CommandType::BEEP:
+        if (!cmd.params[0].isEmpty())
+        {
+            beep(static_cast<uint32_t>(cmd.params[0]));
+            _sendResponse(cmd.commandType, true);
+        }
+        break;
+
+    case CommandType::GET_TEMP:
+    {
+        bool fahrenheit = !cmd.params[0].isEmpty() &&
+                          (static_cast<uint8_t>(cmd.params[0]) != 0);
+        float temp = getTemp(fahrenheit);
+
+        Command response;
+        response.commandType = CommandType::SEND_ACK;
+        response.params[0] = cmd.commandType;
+        response.params[1] = temp;
+        _commManager->dispatch(response);
     }
+    break;
 
-    Serial.println("========================\n");
+    case CommandType::RESET:
+        if (!cmd.params[0].isEmpty())
+        {
+            uint8_t mode = static_cast<uint8_t>(cmd.params[0]);
+            if (mode == 0 || mode == 3)
+            {
+                // Clear display directly
+                _u8g2->firstPage();
+                do
+                {
+                    _u8g2->clearBuffer();
+                    _u8g2->sendBuffer();
+                } while (_u8g2->nextPage());
+            }
+            if (mode == 1 || mode == 3)
+            {
+                fill_solid(_leds, _numLeds, CRGB::Black);
+                FastLED.show();
+            }
+            if (mode == 2)
+            {
+                void (*resetFunc)(void) = 0;
+                resetFunc();
+            }
+            _sendResponse(cmd.commandType, true);
+        }
+        break;
 
-    // Optional: blink LED to show command received
-    pinMode(LED_BUILTIN, OUTPUT);
-    digitalWrite(LED_BUILTIN, HIGH);
-    delay(50);
-    digitalWrite(LED_BUILTIN, LOW);
+    case CommandType::OLED_SET_FONT:
+        if (!cmd.params[0].isEmpty())
+        {
+            uint8_t fontId = static_cast<uint8_t>(cmd.params[0]);
+            if (fontId < 2 && _u8g2)
+            {
+                _u8g2->setFont(fontMap[fontId]);
+                _sendResponse(cmd.commandType, true);
+            }
+            else
+            {
+                _sendResponse(cmd.commandType, false, "Invalid font ID");
+            }
+        }
+        break;
+
+    default:
+        _sendResponse(cmd.commandType, false, "Unknown command");
+        break;
+    }
 }
 
-void IndicatorBoard::sendResponse(uint16_t commandType, bool success, const char *message)
+void IndicatorBoard::_sendResponse(uint16_t originalCommand, bool success, const char *message)
 {
-
     Command response;
+    response.commandType = success ? CommandType::SEND_ACK : CommandType::SEND_NACK;
+    response.params[0] = originalCommand;
 
-    // define response command types
-    // 0x8000 + original command type for success ACK
-    // 0x8001 + original command type for error NACK
-    if (success)
-    {
-        response.commandType = 0x8000 | commandType; // ACK bit set
-    }
-    else
-    {
-        response.commandType = 0x8001 | commandType; // NACK bit set
-    }
-
-    // Add response message if provided
     if (message && strlen(message) > 0)
     {
-        response.params[0] = message;
+        response.params[1] = message;
     }
 
-    // Serialize and send
-    SerializedData data = encoder.serializeCommand(response);
-    if (data.size > 0)
-    {
-        Serial.write(data.data, data.size);
-    }
-}
-
-void IndicatorBoard::sendAck(uint16_t commandType)
-{
-    sendResponse(commandType, true, "OK");
-}
-
-void IndicatorBoard::sendNack(uint16_t commandType, const char *reason)
-{
-    sendResponse(commandType, false, reason);
+    _commManager->dispatch(response);
 }
