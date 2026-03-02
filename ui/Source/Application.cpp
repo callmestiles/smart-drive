@@ -147,14 +147,14 @@ void Application::buildHUD() {
     bottomContentPanel.Add(btnArmUp); bottomContentPanel.Add(btnArmDown); 
     bottomContentPanel.Add(btnArmLeft); bottomContentPanel.Add(btnArmRight);
     
-   lblMoveControl.Move(5_perc, 5_perc);
+   lblMoveControl.Move(9_perc, 31_perc);
     btnMoveUp.Move(9_perc, 42_perc);
     btnMoveDown.Move(9_perc, 81_perc);
     btnMoveLeft.Move(2_perc, 60_perc);
     btnMoveRight.Move(16_perc, 60_perc);
 
     // Right D-Pad (Anchored around X = 80%, Y = 40%)
-    lblArmControl.Move(70_perc, 5_perc);
+    lblArmControl.Move(86_perc, 31_perc);
     btnArmUp.Move(85_perc, 42_perc);
     btnArmDown.Move(85_perc, 81_perc);
     btnArmLeft.Move(78_perc, 60_perc);
