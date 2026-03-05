@@ -68,6 +68,13 @@ private:
     // ── RIGHT D-PAD (Arm Control) ──
     Widgets::Label           lblArmControl;
     Widgets::Button          btnArmUp, btnArmDown, btnArmLeft, btnArmRight;
+    // ── CENTER ACTION BUTTONS ──
+    Widgets::Button          btnEStop, btnBoost, btnLights;
+    
+    // ── 3D VIEWER TOGGLE ──
+    Widgets::Button          btnToggleView;
+    Gorgon::Graphics::Layer  modelLayer; // The new layer for the 3D model
+    bool                     is3DViewActive = false; // Tracks which view is on screen
 
     UI::Window              &window;
 };

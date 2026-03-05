@@ -11,6 +11,32 @@ Application::Application(UI::Window &window) : window(window) {
     
     buildMainContent();
 
+    // Using the exact EventChain name: ClickEvent
+    btnToggleView.ClickEvent.Register([this]() {
+        
+        // 1. Flip the boolean state
+        this->is3DViewActive = !this->is3DViewActive;
+        
+        // 2. Clear your raw Graphics Layers directly!
+        this->cameraLayer.Clear();
+        this->modelLayer.Clear();
+
+        // 3. Update the UI based on the new state
+        if (this->is3DViewActive) {
+            this->btnToggleView.Text = "VIEW: CAM";
+            
+            // Draw a placeholder blue background to the model layer
+            Gorgon::Graphics::RGBAf modelBgColor(0.1f, 0.2f, 0.3f, 1.0f); 
+            auto placeholder3D = Gorgon::Graphics::BlankImage({1024, 600}, modelBgColor);
+            placeholder3D.Draw(this->modelLayer, 0, 0);
+            
+            std::cout << "Switched to 3D Model View\n";
+        } else {
+            this->btnToggleView.Text = "VIEW: 3D";
+            std::cout << "Switched to Camera Feed\n";
+        }
+    });
+
     window.ResizedEvent.Register([this] {
         int winW = this->window.GetInteriorSize().Width;
         int winH = this->window.GetInteriorSize().Height;
@@ -107,10 +133,14 @@ void Application::buildTelemetry() {
 
 void Application::buildHUD() {
     // 1. Full Screen Camera Background
-    // cameraFeed.SetWidth(100_perc);
-    // cameraFeed.SetHeight(100_perc);
-    // cameraFeed.GetLayer().Add(cameraLayer);
-    // bottomContentPanel.Add(cameraFeed); 
+    cameraFeed.SetWidth(100_perc);
+    cameraFeed.SetHeight(100_perc);
+    
+    // Add BOTH of our custom layers to the widget so we can draw to either one!
+    cameraFeed.GetLayer().Add(cameraLayer);
+    cameraFeed.GetLayer().Add(modelLayer); 
+    
+    bottomContentPanel.Add(cameraFeed);
 
     // 2. Setup Labels
     lblMoveControl.SetText("Movement Control");
@@ -147,18 +177,48 @@ void Application::buildHUD() {
     bottomContentPanel.Add(btnArmUp); bottomContentPanel.Add(btnArmDown); 
     bottomContentPanel.Add(btnArmLeft); bottomContentPanel.Add(btnArmRight);
     
-   lblMoveControl.Move(5_perc, 5_perc);
+   lblMoveControl.Move(9_perc, 31_perc);
     btnMoveUp.Move(9_perc, 42_perc);
     btnMoveDown.Move(9_perc, 81_perc);
     btnMoveLeft.Move(2_perc, 60_perc);
     btnMoveRight.Move(16_perc, 60_perc);
 
     // Right D-Pad (Anchored around X = 80%, Y = 40%)
-    lblArmControl.Move(70_perc, 5_perc);
+    lblArmControl.Move(86_perc, 31_perc);
     btnArmUp.Move(85_perc, 42_perc);
     btnArmDown.Move(85_perc, 81_perc);
     btnArmLeft.Move(78_perc, 60_perc);
     btnArmRight.Move(92_perc, 60_perc);
+
+    btnBoost.Text = "BOOST";
+    btnEStop.Text = "E-STOP";
+    btnLights.Text = "LIGHTS";
+    btnToggleView.Text = "VIEW: 3D"; 
+
+    // Make them wide and rectangular (12% width each)
+    btnBoost.SetWidth(12_perc); btnBoost.SetHeight(4_u);
+    btnEStop.SetWidth(12_perc); btnEStop.SetHeight(4_u);
+    btnLights.SetWidth(12_perc); btnLights.SetHeight(4_u);
+    btnToggleView.SetWidth(12_perc); btnToggleView.SetHeight(4_u);
+
+    // Add them to the panel
+    bottomContentPanel.Add(btnBoost);
+    bottomContentPanel.Add(btnEStop);
+    bottomContentPanel.Add(btnLights);
+    bottomContentPanel.Add(btnToggleView);
+
+    // Position them in a perfectly centered row (22, 38, 54, 70)
+    btnBoost.Move(20_perc, 82_perc);
+    btnEStop.Move(36_perc, 82_perc);
+    btnLights.Move(52_perc, 82_perc);
+    btnToggleView.Move(68_perc, 82_perc);
+
+    // ── 8. PLACEHOLDER 3D BACKGROUND ──
+    // We draw a dark blue background to the modelLayer so you can visually confirm
+    // the toggle is working before you actually start rendering 3D mesh math!
+    Gorgon::Graphics::RGBAf modelBgColor(0.1f, 0.2f, 0.3f, 1.0f); 
+    auto placeholder3D = Gorgon::Graphics::BlankImage({1024, 600}, modelBgColor);
+    placeholder3D.Draw(modelLayer, 600, 0);
 }
 
 bool Application::Quit() {
