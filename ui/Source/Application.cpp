@@ -132,32 +132,26 @@ void Application::buildTelemetry() {
 }
 
 void Application::buildHUD() {
-    // 1. Full Screen Camera Background
     cameraFeed.SetWidth(100_perc);
     cameraFeed.SetHeight(100_perc);
-    
-    // Add BOTH of our custom layers to the widget so we can draw to either one!
+
     cameraFeed.GetLayer().Add(cameraLayer);
     cameraFeed.GetLayer().Add(modelLayer); 
     
     bottomContentPanel.Add(cameraFeed);
 
-    // 2. Setup Labels
     lblMoveControl.SetText("Movement Control");
     lblArmControl.SetText("Arm Control");
 
-    // Give labels enough width/height so the text doesn't crop!
     lblMoveControl.SetWidth(15_u); lblMoveControl.SetHeight(3_u);
     lblArmControl.SetWidth(15_u);  lblArmControl.SetHeight(3_u);
 
-    // 3. Setup D-Pad Buttons
     btnMoveUp.Text = "^"; btnMoveDown.Text = "v"; 
     btnMoveLeft.Text = "<"; btnMoveRight.Text = ">";
     
     btnArmUp.Text = "^"; btnArmDown.Text = "v"; 
     btnArmLeft.Text = "<"; btnArmRight.Text = ">";
 
-    // 4. Square buttons
     btnMoveUp.SetWidth(4_u); btnMoveUp.SetHeight(4_u);
     btnMoveDown.SetWidth(4_u); btnMoveDown.SetHeight(4_u);
     btnMoveLeft.SetWidth(4_u); btnMoveLeft.SetHeight(4_u);
@@ -168,7 +162,6 @@ void Application::buildHUD() {
     btnArmLeft.SetWidth(4_u); btnArmLeft.SetHeight(4_u);
     btnArmRight.SetWidth(4_u); btnArmRight.SetHeight(4_u);
 
-    // 5. Add EVERYTHING to the bottom panel AFTER the camera
     bottomContentPanel.Add(lblMoveControl);
     bottomContentPanel.Add(btnMoveUp); bottomContentPanel.Add(btnMoveDown); 
     bottomContentPanel.Add(btnMoveLeft); bottomContentPanel.Add(btnMoveRight);
@@ -183,7 +176,6 @@ void Application::buildHUD() {
     btnMoveLeft.Move(2_perc, 60_perc);
     btnMoveRight.Move(16_perc, 60_perc);
 
-    // Right D-Pad (Anchored around X = 80%, Y = 40%)
     lblArmControl.Move(86_perc, 31_perc);
     btnArmUp.Move(85_perc, 42_perc);
     btnArmDown.Move(85_perc, 81_perc);
@@ -195,7 +187,6 @@ void Application::buildHUD() {
     btnLights.Text = "LIGHTS";
     btnToggleView.Text = "VIEW: 3D"; 
 
-    // Make them wide and rectangular (12% width each)
     btnBoost.SetWidth(12_perc); btnBoost.SetHeight(4_u);
     btnEStop.SetWidth(12_perc); btnEStop.SetHeight(4_u);
     btnLights.SetWidth(12_perc); btnLights.SetHeight(4_u);
@@ -207,7 +198,6 @@ void Application::buildHUD() {
     bottomContentPanel.Add(btnLights);
     bottomContentPanel.Add(btnToggleView);
 
-    // Position them in a perfectly centered row (22, 38, 54, 70)
     btnBoost.Move(20_perc, 82_perc);
     btnEStop.Move(36_perc, 82_perc);
     btnLights.Move(52_perc, 82_perc);
