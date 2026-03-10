@@ -1,76 +1,80 @@
+//
+// IndicatorBoard.h
+// Slave-side driver for the SmartDrive indicator board.
+//
+// Owns all hardware peripherals (OLED, LEDs, buzzer, temp sensor)
+// and the full CDnC comms stack internally. The .ino only needs:
+//
+//   indicatorBoard.begin();
+//   // in loop():
+//   indicatorBoard.update();
+//
+// The transport changed from UART → CDnC but the public API is identical.
+//
+
 #ifndef INDICATOR_BOARD_H
 #define INDICATOR_BOARD_H
 
 #include <Arduino.h>
 #include <U8g2lib.h>
-#include <Encoder.h>
 #include <FastLED.h>
+#include <SmartDrive.h>
 
-// SmartDrive necessary includes
-#include <smartdrive/protocol/BinaryEncoder.h>
-#include <smartdrive/constants/ProtocolConstants.h>
-#include <smartdrive/generated/CommandTypes.h>
-
-
-// Forward declarations for types used only in implementation
-struct Command;
-class ArduinoSerialTransport;
-class CommunicationManager;  
-
-// Define a structure for 565 color to make it readable
 typedef uint16_t Color565;
 
 class IndicatorBoard
 {
-private:
-    U8G2 *_u8g2;
-    Encoder *_encoder;
-    CRGB *_leds;
+public:
+    // Construction
+    // Pass in the hardware objects that live in the .ino (OLED, LED array).
+    // CDnC pins are passed here too so the transport is fully self-contained.
+    IndicatorBoard(
+        U8G2 *u8g2,
+        CRGB *ledArray,
+        uint8_t numLeds,
+        uint8_t dataPin,
+        uint8_t clkPin,
+        uint8_t csPin,
+        uint8_t buzzerPin,
+        uint8_t tempPin);
 
+    //  Lifecycle
+    void begin();  // init hardware, register callback, show splash screen
+    void update(); // call every loop() — handles buzzer timeout + CDnC listen
+
+    //  Direct hardware API (callable locally on the Uno if ever needed) ─
+    void setFCLEDBlock(Color565 color);
+    void setFCLED(uint16_t index, Color565 color);
+    void setBrightness(uint8_t brightness);
+    void clearDisplay();
+    float readTemp(bool fahrenheit = false);
+
+private:
+    //  Hardware peripherals
+    U8G2 *_u8g2;
+    CRGB *_leds;
     uint8_t _numLeds;
     uint8_t _buzzerPin;
     uint8_t _tempPin;
 
-    uint32_t _buzzerEndTime;
-    bool _isBuzzing;
+    //  Non-blocking buzzer state
+    uint32_t _buzzerEndTime = 0;
+    bool _isBuzzing = false;
 
+    //  SmartDrive comms stack (no heap — direct members)
+    BinaryEncoder _encoder;
+    ArduinoCDnCTransport _transport;
+    CommunicationManager _comms;
 
-    // SmartDrive components - use pointers to delay construction
-    BinaryEncoder _binaryEncoder;
-    ArduinoSerialTransport _transport;
-    CommunicationManager _commManager;
+    //  Internal helpers
+    static CRGB _unpack565(Color565 color);
+    void _handleCommand(const Command &cmd);
+    void _sendAck(uint16_t originalCmd);
+    void _sendNack(uint16_t originalCmd, const char *reason = "Error");
 
-    CRGB _unpack565(Color565 color);
-    static void _onCommandReceived(const Command& cmd, void* context);
-    void _handleCommand(const Command& cmd);    
-     void _sendResponse(uint16_t originalCommand, bool success, const char* message = "");
-
-public:
-    // Constructor: Takes pointers to hardware objects
-    IndicatorBoard(U8G2 *u8g2, Encoder *encoder, CRGB *ledArray, uint8_t numLeds, uint8_t buzzerPin, uint8_t tempPin);
-
-    void begin();
-    void update();
-    
-    //Core Functions
-    void setFCLEDBlock(Color565 color);
-    void setFCLED(uint16_t index, Color565 color);
-    float getTemp(bool fahrenheit = false);
-    void beep(uint32_t durationMs);
-    void setBrightness(uint8_t brightness);
-    void refresh(); // Send buffer to display
-
-    // // (COMMENTED OUT TO SAVE SPACE)
-    // // OLED Functions 
-    // void setFont(const uint8_t *font); // U8g2 uses specific font pointers
-    // void setCursor(uint16_t x, uint16_t y);
-    // void printStr(uint16_t x, uint16_t y, const char *text);
-    // void drawFrame(uint16_t x, uint16_t y, uint16_t w, uint16_t h);
-    // void drawBar(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t percent);
-    // void clearDisplay();
-
-    // // System Functions
-    // void reset(uint8_t mode); // 0: OLED, 1: LEDs, 2: Both
+    // Static trampoline — CommunicationManager callback must be a free function
+    // or static method. Recovers the IndicatorBoard instance via context pointer.
+    static void _commandRouter(const Command &cmd, void *context);
 };
 
-#endif
+#endif // INDICATOR_BOARD_H

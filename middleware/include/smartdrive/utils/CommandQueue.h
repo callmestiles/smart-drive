@@ -5,24 +5,56 @@
 #ifndef SMARTDRIVE_COMMANDQUEUE_H
 #define SMARTDRIVE_COMMANDQUEUE_H
 
-#include "../core/platform.h"
+#include "../generated/GeneratedConfig.h"
 #include "../types/ProtocolTypes.h"
 #include "Logger.h"
 
+#if !defined(ARDUINO) && !defined(ESP_PLATFORM)
+#include <mutex>
+#endif
+
+struct PackedCommand {
+    uint8_t paramBytes[MAX_PACKED_PARAM_SIZE];;
+    uint8_t paramSize;
+};
+
 class CommandQueue {
 public:
-    static constexpr uint8_t CAPACITY = 8;
+    static constexpr uint8_t CAPACITY = COMMAND_QUEUE_CAPACITY;
 
 private:
-    Command buffer[CAPACITY];
+    PackedCommand buffer[CAPACITY];
     uint8_t head = 0;
     uint8_t tail = 0;
     uint8_t count = 0;
 
+#if defined(ARDUINO)
+#if defined(ESP32) || defined(ESP8266)
+    portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+    void lock() {taskENTER_CRITICAL(&mux);}
+    void unlock() {taskEXIT_CRITICAL(&mux);}
+#elif defined(__AVR__)
+    uint8_t savedSREG = 0;
+    void lock() {
+        savedSREG = SREG;
+        cli();
+    }
+    void unlock() {SREG = savedSREG;}
+#else
+    void lock() {noInterrupts();}
+    void unlock(){interrupts();}
+#endif
+#else
+    std::mutex mtx;
+    void lock() {mtx.lock();}
+    void unlock() {mtx.unlock();}
+#endif
+
 public:
     CommandQueue() = default;
 
-    void push(const Command& cmd) {
+    void push(const PackedCommand& cmd) {
+        lock();
         if (count == CAPACITY) {
             LOG(LogLevel::WARNING, "CommandQueue is full, dropping oldest command.");
             head = (head + 1) % CAPACITY;
@@ -31,14 +63,20 @@ public:
         buffer[tail] = cmd;
         tail = (tail + 1) % CAPACITY;
         count++;
+        unlock();
     }
 
-    bool pop(Command& cmdOut) {
-        if (count == 0) return false;
+    bool pop(PackedCommand& cmdOut) {
+        lock();
+        if (count == 0) {
+            unlock();
+            return false;
+        }
 
         cmdOut = buffer[head];
         head = (head + 1) % CAPACITY;
         count--;
+        unlock();
         return true;
     }
 
@@ -48,7 +86,11 @@ public:
 
     uint8_t size() const { return count; }
 
-    void clear() { head = tail = count = 0; }
+    void clear() {
+        lock();
+        head = tail = count = 0;
+        unlock();
+    }
 };
 
 #endif //SMARTDRIVE_COMMANDQUEUE_H

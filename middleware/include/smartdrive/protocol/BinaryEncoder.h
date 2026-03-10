@@ -5,35 +5,16 @@
 #ifndef SMARTDRIVE_BINARYENCODER_H
 #define SMARTDRIVE_BINARYENCODER_H
 
-#ifndef __AVR__
-#include <array>
-#endif
 #include "../interfaces/IEncoder.h"
 #include "../types/ProtocolTypes.h"
 #include "../types/RobotData.h"
 #include "../utils/Logger.h"
 #include "../core/Config.h"
 #include "../generated/CommandPacker.h"
-
-#if DEBUG_ENABLED
-#define BUFFER_ACCESS(buf, idx) (buf).at(idx)
-#else
-#define BUFFER_ACCESS(buf, idx) (buf)[idx]
-#endif
-#ifdef __AVR__
-#define BUFFER_ACCESS(buf, idx) buf[idx]
-#endif
-
+#include "smartdrive/utils/CRC8.h"
 
 class BinaryEncoder : public IEncoder {
 private:
-#ifndef __AVR__
-    std::array<uint8_t, ProtocolConstants::MAX_FRAME_SIZE> frameBuffer;
-#endif
-#ifdef __AVR__
-    uint8_t frameBuffer[ProtocolConstants::MAX_FRAME_SIZE];
-#endif
-
     struct FrameParseResult {
         bool valid;
         size_t payloadStart;
@@ -70,29 +51,12 @@ private:
         return result;
     };
 
-    static uint8_t calculateCRC8(const RawData &rawData) {
-        uint8_t crc = 0x00;
-
-        for (size_t i = 0; i < rawData.size; ++i) {
-            crc ^= rawData.data[i];
-
-            for (uint8_t bit = 0; bit < 8; ++bit) {
-                if (crc & 0x80) {
-                    crc = (crc << 1) ^ 0x07;  // CRC8-CCITT polynomial
-                } else {
-                    crc <<= 1;
-                }
-            }
-        }
-        return crc;
-    }
-
     bool verifyCRC(const RawData &rawData, size_t crcOffset) const {
         const uint8_t receivedCrc = rawData.data[crcOffset];
 
         const RawData crcData = {rawData.data, crcOffset};
 
-        if (const uint8_t calculatedCRC = calculateCRC8(crcData);
+        if (const uint8_t calculatedCRC = CRC8::compute(crcData);
             receivedCrc != calculatedCRC) {
             LOG(LogLevel::ERROR, "CRC mismatch");
             return false;
@@ -125,47 +89,34 @@ private:
                (static_cast<uint32_t>(src[3]) << 24);
     }
 
-    size_t buildFrame(const ProtocolConstants::FrameType type,
+    bool buildFrame(const ProtocolConstants::FrameType type,
                       const void *payload,
-                      const size_t payloadSize
+                      const size_t payloadSize,
+                      SerializedData& out
     ) {
+        if (payloadSize + ProtocolConstants::PROTOCOL_OVERHEAD > ProtocolConstants::MAX_FRAME_SIZE) {
+            LOG(LogLevel::ERROR, "Payload too large for frame");
+            return false;
+        }
+
         size_t offset = 0;
 
-        BUFFER_ACCESS(frameBuffer, offset) = ProtocolConstants::encodeHeader(type);
-        offset++;
+        out.data[offset++] = ProtocolConstants::encodeHeader(type);
+        out.data[offset++] = static_cast<uint8_t>(payloadSize);
 
-        BUFFER_ACCESS(frameBuffer, offset) = static_cast<uint8_t>(payloadSize);
-        offset++;
-
-        memcpy(&BUFFER_ACCESS(frameBuffer, offset), payload, payloadSize);
+        memcpy(&out.data[offset], payload, payloadSize);
         offset += payloadSize;
 
-        RawData rawData{};
-#ifdef __AVR__
-        rawData.data = frameBuffer;
-#else
-        rawData.data = frameBuffer.data();
-#endif
+        RawData rawData{out.data, offset};
+        out.data[offset] = CRC8::compute(rawData);
 
-        rawData.size = offset;
-
-        const uint8_t crc = calculateCRC8(rawData);
-        BUFFER_ACCESS(frameBuffer, offset) = crc;
         offset += ProtocolConstants::CRC_SIZE;
+        out.size = offset;
 
-        return offset;
+        return true;
     }
 
 public:
-    BinaryEncoder() {
-#ifdef __AVR__
-        memset(frameBuffer, 0, sizeof(frameBuffer));
-#else
-         frameBuffer.fill(0);
-#endif
-
-    }
-
     SerializedData serializeCommand(const Command &cmd) override {
         uint8_t payload[ProtocolConstants::MAX_FRAME_SIZE];
         size_t payloadSize = CommandPacker::pack(cmd, payload);
@@ -175,17 +126,11 @@ public:
             return SerializedData{};
         }
 
-        SerializedData result;
-        result.size = buildFrame(ProtocolConstants::FrameType::COMMAND,
-                                 payload, payloadSize);
-        if (result.size > 0) {
-#ifdef __AVR__
-            memcpy(result.data, frameBuffer, result.size);
-#else
-            memcpy(result.data, frameBuffer.data(), result.size);
-#endif
+        if (SerializedData result; buildFrame(ProtocolConstants::FrameType::COMMAND, payload, payloadSize, result)) {
+            return result;
         }
-        return result;
+
+        return SerializedData{};
     }
 
     bool deserializeCommand(const RawData &rawData, Command &cmdOut) override {
@@ -197,10 +142,61 @@ public:
             return false;
         }
 
-        size_t crcOffset = frameInfo.payloadStart + frameInfo.payloadLength;
+        return CommandPacker::unpack(&rawData.data[frameInfo.payloadStart], frameInfo.payloadLength, cmdOut);
+    }
+
+    bool extractCommandPayload(const RawData &frame, uint8_t *payloadOut, uint8_t &payloadSizeOut) override {
+        auto frameInfo = validateFrameHeader(frame, ProtocolConstants::FrameType::COMMAND);
+        if (!frameInfo.valid) return false;
+
+        if (frame.size != frameInfo.payloadStart + frameInfo.payloadLength + ProtocolConstants::CRC_SIZE) {
+            LOG(LogLevel::ERROR, "Invalid frame size");
+            return false;
+        }
+
+        const size_t crcOffset = frameInfo.payloadStart + frameInfo.payloadLength;
+        if (!verifyCRC(frame, crcOffset)) return false;
+
+        payloadSizeOut = frameInfo.payloadLength;
+        memcpy(payloadOut, &frame.data[frameInfo.payloadStart], payloadSizeOut);
+        return true;
+    }
+
+    SerializedData serializeResponse(const CommandResponse &response) override {
+        uint8_t payload[sizeof(CommandResponse)];
+        payload[0] = response.seqNum;
+        writeUint16LE(&payload[1], response.commandType);
+        payload[3] = static_cast<uint8_t>(response.status);
+
+        if (SerializedData result; buildFrame(ProtocolConstants::FrameType::RESPONSE, payload, sizeof(CommandResponse), result)) {
+            return result;
+        }
+        return SerializedData{};
+    }
+
+    bool deserializeResponse(const RawData &rawData, CommandResponse &responseOut) override {
+        auto frameInfo = validateFrameHeader(rawData, ProtocolConstants::FrameType::RESPONSE);
+        if (!frameInfo.valid){return false;}
+
+        if (frameInfo.payloadLength != sizeof(CommandResponse)) {
+            LOG(LogLevel::ERROR, "Invalid response payload size");
+            return false;
+        }
+
+        if (rawData.size != frameInfo.payloadStart + frameInfo.payloadLength + ProtocolConstants::CRC_SIZE) {
+            LOG(LogLevel::ERROR, "Invalid frame size");
+            return false;
+        }
+
+        const size_t crcOffset = frameInfo.payloadStart + frameInfo.payloadLength;
         if (!verifyCRC(rawData, crcOffset)) {return false;}
 
-        return CommandPacker::unpack(&rawData.data[frameInfo.payloadStart], frameInfo.payloadLength, cmdOut);
+        const uint8_t* p = &rawData.data[frameInfo.payloadStart];
+        responseOut.seqNum = p[0];
+        responseOut.commandType = readUint16LE(&p[1]);
+        responseOut.status = static_cast<ProtocolConstants::ResponseStatus>(p[3]);
+
+        return true;
     }
 
     SerializedData serializeDiscovery(const DiscoveryResponse &resp) override {
@@ -210,16 +206,11 @@ public:
         payload[0] = resp.moduleCount;
         memcpy(&payload[1], resp.modules, resp.moduleCount * sizeof(ModuleInfo));
 
-        SerializedData result;
-        result.size = buildFrame(ProtocolConstants::FrameType::DISCOVERY, payload, actualSize);
-        if (result.size > 0) {
-#ifdef __AVR__
-            memcpy(result.data, frameBuffer, result.size);
-#else
-            memcpy(result.data, frameBuffer.data(), result.size);
-#endif
+        if (SerializedData result; buildFrame(ProtocolConstants::FrameType::DISCOVERY, payload, actualSize, result)) {
+            return result;
         }
-        return result;
+
+        return SerializedData{};
     }
 
     bool deserializeDiscovery(const RawData &rawData, DiscoveryResponse &respOut) override {
@@ -261,16 +252,11 @@ public:
         compactPayload[0] = value.getTypeAndSize();
         memcpy(&compactPayload[1], value.getData(), value.getDataSize());
 
-        SerializedData result;
-        result.size = buildFrame(ProtocolConstants::FrameType::VALUE_SOURCE, compactPayload, actualSize);
-        if (result.size > 0) {
-#ifdef __AVR__
-            memcpy(result.data, frameBuffer, result.size);
-#else
-            memcpy(result.data, frameBuffer.data(), result.size);
-#endif
+        if (SerializedData result; buildFrame(ProtocolConstants::FrameType::VALUE_SOURCE, compactPayload, actualSize, result)) {
+            return result;
         }
-        return result;
+
+        return SerializedData{};
     }
 
     bool deserializeValue(const RawData &rawData, ValueSource &valueOut) override {
@@ -325,18 +311,11 @@ public:
         payload[offset++] = telemetry.getTypeAndSize();
         memcpy(&payload[offset], telemetry.getData(), telemetry.getDataSize());
 
-        SerializedData result;
-        result.size = buildFrame(ProtocolConstants::FrameType::TELEMETRY, payload, totalSize);
-
-        if (result.size > 0) {
-#ifdef __AVR__
-            memcpy(result.data, frameBuffer, result.size);
-#else
-            memcpy(result.data, frameBuffer.data(), result.size);
-#endif
+        if (SerializedData result; buildFrame(ProtocolConstants::FrameType::TELEMETRY, payload, totalSize, result)) {
+            return result;
         }
 
-        return result;
+        return SerializedData{};
     }
 
     bool deserializeTelemetry(const RawData &rawData, TelemetryData &telemetryOut) override {
@@ -399,18 +378,11 @@ public:
         payload[offset++] = settings.getTypeAndSize();
         memcpy(&payload[offset], settings.getData(), settings.getDataSize());
 
-        SerializedData result;
-        result.size = buildFrame(ProtocolConstants::FrameType::SETTINGS, payload, totalSize);
-
-        if (result.size > 0) {
-#ifdef __AVR__
-            memcpy(result.data, frameBuffer, result.size);
-#else
-            memcpy(result.data, frameBuffer.data(), result.size);
-#endif
+        if (SerializedData result; buildFrame(ProtocolConstants::FrameType::SETTINGS, payload, totalSize, result)) {
+            return result;
         }
 
-        return result;
+        return  SerializedData{};
     }
 
     bool deserializeSettings(const RawData &rawData, SettingsData &settingsOut) override {
@@ -456,7 +428,7 @@ public:
     }
 
     uint8_t computeIntegrityCode(const RawData &rawData) override {
-        return calculateCRC8(rawData);
+        return CRC8::compute(rawData);
     }
 };
 
