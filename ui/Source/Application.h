@@ -17,7 +17,9 @@
 #include <Gorgon/Widgets/Window.h>
 #include <Gorgon/UI/Organizers/List.h>
 #include <Gorgon/Widgets/Textbox.h>
+#include <Gorgon/Input/Layer.h>
 #include <vector>
+#include <cmath>    
 
 namespace UI      = Gorgon::UI;
 namespace Widgets = Gorgon::Widgets;
@@ -35,7 +37,10 @@ private:
     void updateNavBarGraphics();
     void buildHUD();
 
-    // ── NO MORE SIDEBAR! Just the main canvas. ──
+    // Helper Functions for Joystick and Controls
+    void applyControlMode(); 
+    void drawJoystick(Gorgon::Graphics::Layer& layer, float knobOffsetX, float knobOffsetY);
+
     Widgets::Panel           mainPanel;
     Widgets::Panel           topNavBarPanel;
     Widgets::Panel           topTelemetryPanel;
@@ -45,7 +50,7 @@ private:
     UI::Organizers::Flow     mainOrganizer;
     UI::Organizers::Flow     topTelemetryOrganizer;
 
-    // NavBar Elements
+    // ── NAVBAR ELEMENTS ──
     Widgets::Label           navBarTitleLabel;
     Widgets::Layerbox        navBarLeftSpacer;
     Widgets::Button          btnDashboard, btnAINav, btnModules, btnSettings;
@@ -53,28 +58,41 @@ private:
     Gorgon::Graphics::Layer  navBarLayer;
     Gorgon::Graphics::Bitmap profilePic;
 
-    // Telemetry
+    // ── TELEMETRY ──
     Widgets::Label           lblSpeed, lblBattery, lblIMU, lblGPS;
-    Widgets::Layerbox        telemetrySpacer; // Used to push text to the center
+    Widgets::Layerbox        telemetrySpacer; 
 
-    // HUD Elements
+    // ── HUD BACKGROUNDS ──
     Widgets::Layerbox        cameraFeed;
     Gorgon::Graphics::Layer  cameraLayer;
-    
-    // ── LEFT D-PAD (Movement) ──
-    Widgets::Label           lblMoveControl;
-    Widgets::Button          btnMoveUp, btnMoveDown, btnMoveLeft, btnMoveRight;
+    Gorgon::Graphics::Layer  modelLayer; 
+    bool                     is3DViewActive = false; 
 
-    // ── RIGHT D-PAD (Arm Control) ──
-    Widgets::Label           lblArmControl;
-    Widgets::Button          btnArmUp, btnArmDown, btnArmLeft, btnArmRight;
-    // ── CENTER ACTION BUTTONS ──
-    Widgets::Button          btnEStop, btnBoost, btnLights;
+    // ── HUD: VIRTUAL JOYSTICKS ──
+    Widgets::Label           lblMoveControl, lblArmControl;
+    Widgets::Layerbox        leftJoyBox, rightJoyBox;
+    Gorgon::Graphics::Layer  leftJoyLayer, rightJoyLayer;
+    Gorgon::Graphics::Bitmap joyBaseTx, joyKnobTx;
+    Gorgon::Input::Layer mouseInputLayer;
     
-    // ── 3D VIEWER TOGGLE ──
+    bool  isLeftDragging = false;
+    float leftKnobX = 0.0f, leftKnobY = 0.0f;
+    
+    bool  isRightDragging = false;
+    float rightKnobX = 0.0f, rightKnobY = 0.0f;
+
+    // ── HUD: DISCRETE D-PADS (16 Buttons) ──
+    Widgets::Button          btnMoveUpFine, btnMoveDownFine, btnMoveLeftFine, btnMoveRightFine;
+    Widgets::Button          btnMoveUpCoarse, btnMoveDownCoarse, btnMoveLeftCoarse, btnMoveRightCoarse;
+
+    Widgets::Button          btnArmUpFine, btnArmDownFine, btnArmLeftFine, btnArmRightFine;
+    Widgets::Button          btnArmUpCoarse, btnArmDownCoarse, btnArmLeftCoarse, btnArmRightCoarse;
+
+    // ── ACTION & TOGGLE BUTTONS ──
+    Widgets::Button          btnEStop, btnBoost, btnLights;
     Widgets::Button          btnToggleView;
-    Gorgon::Graphics::Layer  modelLayer; // The new layer for the 3D model
-    bool                     is3DViewActive = false; // Tracks which view is on screen
+    Widgets::Button          btnToggleMode;
+    bool                     isJoystickMode = false; // Tracks D-Pad vs Joystick mode
 
     UI::Window              &window;
 };

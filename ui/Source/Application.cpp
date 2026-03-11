@@ -1,9 +1,10 @@
 #include "Application.h"
 #include <Gorgon/Graphics/BlankImage.h>
+#include <iostream>
+#include <cmath> // Added for std::sqrt
 
 Application::Application(UI::Window &window) : window(window) {
 
-    // Main Panel now takes up the entire window!
     window.Add(mainPanel);
     mainPanel.SetWidth(100_perc);
     mainPanel.SetHeight(100_perc);
@@ -11,25 +12,21 @@ Application::Application(UI::Window &window) : window(window) {
     
     buildMainContent();
 
-    // Using the exact EventChain name: ClickEvent
+    // ── LOAD GRAPHICS ASSETS ──
+    joyBaseTx.Import("/mobile-controls-1/joystick_circle_pad_a.png"); joyBaseTx.Prepare();
+    joyKnobTx.Import("/mobile-controls-1/button_circle.png"); joyKnobTx.Prepare();
+
+    // ── VIEW TOGGLE EVENT ──
     btnToggleView.ClickEvent.Register([this]() {
-        
-        // 1. Flip the boolean state
         this->is3DViewActive = !this->is3DViewActive;
-        
-        // 2. Clear your raw Graphics Layers directly!
         this->cameraLayer.Clear();
         this->modelLayer.Clear();
 
-        // 3. Update the UI based on the new state
         if (this->is3DViewActive) {
             this->btnToggleView.Text = "VIEW: CAM";
-            
-            // Draw a placeholder blue background to the model layer
             Gorgon::Graphics::RGBAf modelBgColor(0.1f, 0.2f, 0.3f, 1.0f); 
             auto placeholder3D = Gorgon::Graphics::BlankImage({1024, 600}, modelBgColor);
             placeholder3D.Draw(this->modelLayer, 0, 0);
-            
             std::cout << "Switched to 3D Model View\n";
         } else {
             this->btnToggleView.Text = "VIEW: 3D";
@@ -37,74 +34,131 @@ Application::Application(UI::Window &window) : window(window) {
         }
     });
 
+    // ── CONTROL MODE TOGGLE EVENT ──
+    btnToggleMode.ClickEvent.Register([this]() {
+        this->isJoystickMode = !this->isJoystickMode;
+        this->applyControlMode();
+        std::cout << "Control Mode Switched!\n";
+    });
+
+    // ── GLOBAL MOUSE TRACKING FOR JOYSTICKS ──
+    // We add the input layer to the window so it can catch raw mouse data
+    window.Add(mouseInputLayer);
+
+    mouseInputLayer.SetClick([this](auto& layer, auto pos, auto btn) {
+        if (!this->isJoystickMode) return; 
+        
+        // Split the screen in half to determine which joystick to grab
+        int halfScreen = this->mainPanel.GetInteriorSize().Width / 2;
+        if (pos.X < halfScreen) {
+            this->isLeftDragging = true;
+        } else {
+            this->isRightDragging = true;
+        }
+    });
+
+    mouseInputLayer.SetMove([this](auto& layer, auto pos) {
+        if (!this->isJoystickMode) return;
+
+        // Get the evaluated screen dimensions in pure standard integers
+        int screenW = this->mainPanel.GetInteriorSize().Width;
+        int screenH = this->mainPanel.GetInteriorSize().Height;
+
+        // -- LEFT JOYSTICK MATH --
+        if (this->isLeftDragging) {
+            // We placed the left joy at X: 7%, Y: 30%. The box is 150px wide, so center is +75px.
+            int leftCenterX = (screenW * 7 / 100) + 75;
+            int leftCenterY = (screenH * 30 / 100) + 75;
+            
+            float dx = pos.X - leftCenterX;
+            float dy = pos.Y - leftCenterY;
+            float distance = std::sqrt((dx * dx) + (dy * dy));
+
+            int maxRadius = 50;
+            if (distance > maxRadius) {
+                dx = (dx / distance) * maxRadius;
+                dy = (dy / distance) * maxRadius;
+            }
+
+            this->drawJoystick(this->leftJoyLayer, dx, dy);
+            int step = static_cast<int>((distance / maxRadius) * 10.0f);
+            if (step > 0) std::cout << "Left Joy Step Power: " << step << "\n";
+        }
+
+        // -- RIGHT JOYSTICK MATH --
+        if (this->isRightDragging) {
+            // We placed the right joy at X: 75%, Y: 30%. The box is 150px wide, so center is +75px.
+            int rightCenterX = (screenW * 75 / 100) + 75;
+            int rightCenterY = (screenH * 30 / 100) + 75;
+            
+            float dx = pos.X - rightCenterX;
+            float dy = pos.Y - rightCenterY;
+            float distance = std::sqrt((dx * dx) + (dy * dy));
+
+            int maxRadius = 50;
+            if (distance > maxRadius) {
+                dx = (dx / distance) * maxRadius;
+                dy = (dy / distance) * maxRadius;
+            }
+
+            this->drawJoystick(this->rightJoyLayer, dx, dy);
+        }
+    });
+
+    // 4. Handle Mouse Release (Snapping back to center)
+    mouseInputLayer.SetDown([this](auto& layer, auto pos, auto btn) {
+        if (this->isLeftDragging) {
+            this->isLeftDragging = false;
+            this->drawJoystick(this->leftJoyLayer, 0, 0); // Snap back to center
+            std::cout << "Left Movement Stopped (Step: 0)\n";
+        }
+        if (this->isRightDragging) {
+            this->isRightDragging = false;
+            this->drawJoystick(this->rightJoyLayer, 0, 0); // Snap back to center
+            std::cout << "Right Movement Stopped (Step: 0)\n";
+        }
+    });
     window.ResizedEvent.Register([this] {
         int winW = this->window.GetInteriorSize().Width;
         int winH = this->window.GetInteriorSize().Height;
-
         mainPanel.SetWidth(winW);
         mainPanel.SetHeight(winH);
-
         updateNavBarGraphics();
     });
 }
 
 void Application::buildMainContent() {
-    // 1. NavBar takes the top 12% of the screen
-    topNavBarPanel.SetWidth(100_perc);
-    topNavBarPanel.SetHeight(12_perc); 
+    topNavBarPanel.SetWidth(100_perc); topNavBarPanel.SetHeight(12_perc); 
     topNavBarPanel.AttachOrganizer(topNavBarOrganizer);
     buildNavBar();
 
-    // 2. Telemetry takes the next 13%
-    topTelemetryPanel.SetWidth(100_perc);
-    topTelemetryPanel.SetHeight(13_perc); 
+    topTelemetryPanel.SetWidth(100_perc); topTelemetryPanel.SetHeight(13_perc); 
     topTelemetryPanel.AttachOrganizer(topTelemetryOrganizer);
     buildTelemetry();
     
-    // 3. The HUD Canvas takes the remaining 75%
-    bottomContentPanel.SetWidth(100_perc);
-    bottomContentPanel.SetHeight(75_perc);
+    bottomContentPanel.SetWidth(100_perc); bottomContentPanel.SetHeight(75_perc);
     buildHUD(); 
     
-    mainOrganizer << topNavBarPanel 
-                  << mainOrganizer.Break
-                  << topTelemetryPanel 
-                  << mainOrganizer.Break
-                  << bottomContentPanel;
+    mainOrganizer << topNavBarPanel << mainOrganizer.Break << topTelemetryPanel << mainOrganizer.Break << bottomContentPanel;
 }
 
 void Application::buildNavBar() {
-    navBarTitleLabel.SetText("SmartDrive");
-    navBarTitleLabel.SetHeight(100_perc); 
-    navBarTitleLabel.SetWidth(20_perc); 
-    
-    navBarLeftSpacer.SetHeight(1_u);
-    navBarLeftSpacer.SetWidth(10_perc);
+    navBarTitleLabel.SetText("SmartDrive"); navBarTitleLabel.SetHeight(100_perc); navBarTitleLabel.SetWidth(20_perc); 
+    navBarLeftSpacer.SetHeight(1_u); navBarLeftSpacer.SetWidth(10_perc);
 
-    btnDashboard.Text = "Dashboard"; 
-    btnAINav.Text     = "AI Navigation";  
-    btnModules.Text   = "Modules";        
-    btnSettings.Text  = "Settings";
+    btnDashboard.Text = "Dashboard"; btnAINav.Text = "AI Navigation";  
+    btnModules.Text   = "Modules";   btnSettings.Text = "Settings";
 
     btnDashboard.SetWidth(12_perc); btnDashboard.SetHeight(70_perc);
     btnAINav.SetWidth(12_perc);     btnAINav.SetHeight(70_perc);
     btnModules.SetWidth(12_perc);   btnModules.SetHeight(70_perc);
     btnSettings.SetWidth(12_perc);  btnSettings.SetHeight(70_perc);
 
-    navBarDisplay.SetHeight(100_perc);
-    navBarDisplay.SetWidth(12_perc); 
+    navBarDisplay.SetHeight(100_perc); navBarDisplay.SetWidth(12_perc); 
     navBarDisplay.GetLayer().Add(navBarLayer);
     
-    topNavBarOrganizer << navBarTitleLabel 
-                       << navBarLeftSpacer
-                       << btnDashboard <<  btnAINav << btnModules << btnSettings 
-                       << navBarDisplay;
-
-    profilePic.Import("profile.png"); 
-    profilePic.Prepare(); 
-    updateNavBarGraphics();
+    topNavBarOrganizer << navBarTitleLabel << navBarLeftSpacer << btnDashboard <<  btnAINav << btnModules << btnSettings << navBarDisplay;
 }
-
 
 void Application::updateNavBarGraphics() {
     navBarLayer.Clear();
@@ -115,100 +169,142 @@ void Application::updateNavBarGraphics() {
 }
 
 void Application::buildTelemetry() {
-    telemetrySpacer.SetWidth(15_u); 
-    telemetrySpacer.SetHeight(1_u);
+    telemetrySpacer.SetWidth(15_u); telemetrySpacer.SetHeight(1_u);
 
-    lblSpeed.SetText("SPEED: 0 km/h   ");
-    lblBattery.SetText("|   BATT: 95%   ");
-    lblIMU.SetText("|   IMU: 45.0   ");
-    lblGPS.SetText("|   GPS: 35.1503");
+    lblSpeed.SetText("SPEED: 0 km/h   "); lblBattery.SetText("|   BATT: 95%   ");
+    lblIMU.SetText("|   IMU: 45.0   ");     lblGPS.SetText("|   GPS: 35.1503");
 
-    lblSpeed.SetHeight(4_u);
-    lblBattery.SetHeight(4_u);
-    lblIMU.SetHeight(4_u);
-    lblGPS.SetHeight(4_u);
+    lblSpeed.SetHeight(4_u); lblBattery.SetHeight(4_u); lblIMU.SetHeight(4_u); lblGPS.SetHeight(4_u);
     
     topTelemetryOrganizer << telemetrySpacer << lblSpeed << lblBattery << lblIMU << lblGPS;
 }
 
 void Application::buildHUD() {
-    cameraFeed.SetWidth(100_perc);
-    cameraFeed.SetHeight(100_perc);
+    cameraFeed.SetWidth(100_perc); cameraFeed.SetHeight(100_perc);
+    cameraFeed.GetLayer().Add(cameraLayer); cameraFeed.GetLayer().Add(modelLayer); 
+    bottomContentPanel.Add(cameraFeed); 
 
-    cameraFeed.GetLayer().Add(cameraLayer);
-    cameraFeed.GetLayer().Add(modelLayer); 
+    lblMoveControl.SetText("Movement Control"); lblMoveControl.SetWidth(15_u); lblMoveControl.SetHeight(3_u);
+    lblArmControl.SetText("Arm Control");       lblArmControl.SetWidth(15_u);  lblArmControl.SetHeight(3_u);
     
-    bottomContentPanel.Add(cameraFeed);
-
-    lblMoveControl.SetText("Movement Control");
-    lblArmControl.SetText("Arm Control");
-
-    lblMoveControl.SetWidth(15_u); lblMoveControl.SetHeight(3_u);
-    lblArmControl.SetWidth(15_u);  lblArmControl.SetHeight(3_u);
-
-    btnMoveUp.Text = "^"; btnMoveDown.Text = "v"; 
-    btnMoveLeft.Text = "<"; btnMoveRight.Text = ">";
+    // Joystick setup
+    leftJoyBox.SetWidth(150_u); leftJoyBox.SetHeight(150_u); leftJoyBox.GetLayer().Add(leftJoyLayer);
+    rightJoyBox.SetWidth(150_u); rightJoyBox.SetHeight(150_u); rightJoyBox.GetLayer().Add(rightJoyLayer);
     
-    btnArmUp.Text = "^"; btnArmDown.Text = "v"; 
-    btnArmLeft.Text = "<"; btnArmRight.Text = ">";
+    bottomContentPanel.Add(lblMoveControl); bottomContentPanel.Add(leftJoyBox);
+    bottomContentPanel.Add(lblArmControl);  bottomContentPanel.Add(rightJoyBox);
 
-    btnMoveUp.SetWidth(4_u); btnMoveUp.SetHeight(4_u);
-    btnMoveDown.SetWidth(4_u); btnMoveDown.SetHeight(4_u);
-    btnMoveLeft.SetWidth(4_u); btnMoveLeft.SetHeight(4_u);
-    btnMoveRight.SetWidth(4_u); btnMoveRight.SetHeight(4_u);
+    // 16 D-Pad Buttons setup
+    btnMoveUpFine.Text = "^"; btnMoveUpCoarse.Text = "^^";
+    btnMoveDownFine.Text = "v"; btnMoveDownCoarse.Text = "vv";
+    btnMoveLeftFine.Text = "<"; btnMoveLeftCoarse.Text = "<<";
+    btnMoveRightFine.Text = ">"; btnMoveRightCoarse.Text = ">>";
 
-    btnArmUp.SetWidth(4_u); btnArmUp.SetHeight(4_u);
-    btnArmDown.SetWidth(4_u); btnArmDown.SetHeight(4_u);
-    btnArmLeft.SetWidth(4_u); btnArmLeft.SetHeight(4_u);
-    btnArmRight.SetWidth(4_u); btnArmRight.SetHeight(4_u);
+    btnArmUpFine.Text = "^"; btnArmUpCoarse.Text = "^^";
+    btnArmDownFine.Text = "v"; btnArmDownCoarse.Text = "vv";
+    btnArmLeftFine.Text = "<"; btnArmLeftCoarse.Text = "<<";
+    btnArmRightFine.Text = ">"; btnArmRightCoarse.Text = ">>";
 
-    bottomContentPanel.Add(lblMoveControl);
-    bottomContentPanel.Add(btnMoveUp); bottomContentPanel.Add(btnMoveDown); 
-    bottomContentPanel.Add(btnMoveLeft); bottomContentPanel.Add(btnMoveRight);
+    auto ds = 4_u; 
+    btnMoveUpFine.SetWidth(ds); btnMoveUpFine.SetHeight(ds); btnMoveUpCoarse.SetWidth(ds); btnMoveUpCoarse.SetHeight(ds);
+    btnMoveDownFine.SetWidth(ds); btnMoveDownFine.SetHeight(ds); btnMoveDownCoarse.SetWidth(ds); btnMoveDownCoarse.SetHeight(ds);
+    btnMoveLeftFine.SetWidth(ds); btnMoveLeftFine.SetHeight(ds); btnMoveLeftCoarse.SetWidth(ds); btnMoveLeftCoarse.SetHeight(ds);
+    btnMoveRightFine.SetWidth(ds); btnMoveRightFine.SetHeight(ds); btnMoveRightCoarse.SetWidth(ds); btnMoveRightCoarse.SetHeight(ds);
 
-    bottomContentPanel.Add(lblArmControl);
-    bottomContentPanel.Add(btnArmUp); bottomContentPanel.Add(btnArmDown); 
-    bottomContentPanel.Add(btnArmLeft); bottomContentPanel.Add(btnArmRight);
+    btnArmUpFine.SetWidth(ds); btnArmUpFine.SetHeight(ds); btnArmUpCoarse.SetWidth(ds); btnArmUpCoarse.SetHeight(ds);
+    btnArmDownFine.SetWidth(ds); btnArmDownFine.SetHeight(ds); btnArmDownCoarse.SetWidth(ds); btnArmDownCoarse.SetHeight(ds);
+    btnArmLeftFine.SetWidth(ds); btnArmLeftFine.SetHeight(ds); btnArmLeftCoarse.SetWidth(ds); btnArmLeftCoarse.SetHeight(ds);
+    btnArmRightFine.SetWidth(ds); btnArmRightFine.SetHeight(ds); btnArmRightCoarse.SetWidth(ds); btnArmRightCoarse.SetHeight(ds);
+
+    bottomContentPanel.Add(btnMoveUpFine); bottomContentPanel.Add(btnMoveUpCoarse);
+    bottomContentPanel.Add(btnMoveDownFine); bottomContentPanel.Add(btnMoveDownCoarse);
+    bottomContentPanel.Add(btnMoveLeftFine); bottomContentPanel.Add(btnMoveLeftCoarse);
+    bottomContentPanel.Add(btnMoveRightFine); bottomContentPanel.Add(btnMoveRightCoarse);
     
-   lblMoveControl.Move(9_perc, 31_perc);
-    btnMoveUp.Move(9_perc, 42_perc);
-    btnMoveDown.Move(9_perc, 81_perc);
-    btnMoveLeft.Move(2_perc, 60_perc);
-    btnMoveRight.Move(16_perc, 60_perc);
+    bottomContentPanel.Add(btnArmUpFine); bottomContentPanel.Add(btnArmUpCoarse);
+    bottomContentPanel.Add(btnArmDownFine); bottomContentPanel.Add(btnArmDownCoarse);
+    bottomContentPanel.Add(btnArmLeftFine); bottomContentPanel.Add(btnArmLeftCoarse);
+    bottomContentPanel.Add(btnArmRightFine); bottomContentPanel.Add(btnArmRightCoarse);
 
-    lblArmControl.Move(86_perc, 31_perc);
-    btnArmUp.Move(85_perc, 42_perc);
-    btnArmDown.Move(85_perc, 81_perc);
-    btnArmLeft.Move(78_perc, 60_perc);
-    btnArmRight.Move(92_perc, 60_perc);
+    // Bottom Row Action Buttons
+    btnBoost.Text = "BOOST"; btnEStop.Text = "E-STOP"; btnLights.Text = "LIGHTS";
+    btnToggleView.Text = "VIEW: 3D"; btnToggleMode.Text = "MODE: D-PAD";
 
-    btnBoost.Text = "BOOST";
-    btnEStop.Text = "E-STOP";
-    btnLights.Text = "LIGHTS";
-    btnToggleView.Text = "VIEW: 3D"; 
+    auto bw = 12_perc, bh = 4_u;
+    btnBoost.SetWidth(bw); btnBoost.SetHeight(bh); btnEStop.SetWidth(bw); btnEStop.SetHeight(bh);
+    btnLights.SetWidth(bw); btnLights.SetHeight(bh); btnToggleView.SetWidth(bw); btnToggleView.SetHeight(bh);
+    btnToggleMode.SetWidth(bw); btnToggleMode.SetHeight(bh);
 
-    btnBoost.SetWidth(12_perc); btnBoost.SetHeight(4_u);
-    btnEStop.SetWidth(12_perc); btnEStop.SetHeight(4_u);
-    btnLights.SetWidth(12_perc); btnLights.SetHeight(4_u);
-    btnToggleView.SetWidth(12_perc); btnToggleView.SetHeight(4_u);
+    bottomContentPanel.Add(btnBoost); bottomContentPanel.Add(btnEStop); bottomContentPanel.Add(btnLights);
+    bottomContentPanel.Add(btnToggleView); bottomContentPanel.Add(btnToggleMode);
 
-    // Add them to the panel
-    bottomContentPanel.Add(btnBoost);
-    bottomContentPanel.Add(btnEStop);
-    bottomContentPanel.Add(btnLights);
-    bottomContentPanel.Add(btnToggleView);
+    btnBoost.Move(12_perc, 82_perc);
+    btnEStop.Move(28_perc, 82_perc);
+    btnLights.Move(44_perc, 82_perc);
+    btnToggleView.Move(60_perc, 82_perc);
+    btnToggleMode.Move(76_perc, 82_perc);
 
-    btnBoost.Move(20_perc, 82_perc);
-    btnEStop.Move(36_perc, 82_perc);
-    btnLights.Move(52_perc, 82_perc);
-    btnToggleView.Move(68_perc, 82_perc);
+    // Initial label placements
+    lblMoveControl.Move(9_perc, 25_perc);
+    lblArmControl.Move(75_perc, 25_perc);
+    
+    drawJoystick(leftJoyLayer, 0, 0);
+    drawJoystick(rightJoyLayer, 0, 0);
 
-    // ── 8. PLACEHOLDER 3D BACKGROUND ──
-    // We draw a dark blue background to the modelLayer so you can visually confirm
-    // the toggle is working before you actually start rendering 3D mesh math!
-    Gorgon::Graphics::RGBAf modelBgColor(0.1f, 0.2f, 0.3f, 1.0f); 
-    auto placeholder3D = Gorgon::Graphics::BlankImage({1024, 600}, modelBgColor);
-    placeholder3D.Draw(modelLayer, 600, 0);
+    applyControlMode(); 
+}
+
+void Application::applyControlMode() {
+    if (isJoystickMode) {
+        btnToggleMode.Text = "MODE: JOY";
+        
+        // Hide D-Pads off screen
+        btnMoveUpFine.Move(200_perc, 200_perc); btnMoveUpCoarse.Move(200_perc, 200_perc);
+        btnMoveDownFine.Move(200_perc, 200_perc); btnMoveDownCoarse.Move(200_perc, 200_perc);
+        btnMoveLeftFine.Move(200_perc, 200_perc); btnMoveLeftCoarse.Move(200_perc, 200_perc);
+        btnMoveRightFine.Move(200_perc, 200_perc); btnMoveRightCoarse.Move(200_perc, 200_perc);
+        
+        btnArmUpFine.Move(200_perc, 200_perc); btnArmUpCoarse.Move(200_perc, 200_perc);
+        btnArmDownFine.Move(200_perc, 200_perc); btnArmDownCoarse.Move(200_perc, 200_perc);
+        btnArmLeftFine.Move(200_perc, 200_perc); btnArmLeftCoarse.Move(200_perc, 200_perc);
+        btnArmRightFine.Move(200_perc, 200_perc); btnArmRightCoarse.Move(200_perc, 200_perc);
+
+        // Show Joysticks
+        leftJoyBox.Move(7_perc, 30_perc);
+        rightJoyBox.Move(75_perc, 30_perc);
+    } else {
+        btnToggleMode.Text = "MODE: D-PAD";
+        
+        // Hide Joysticks off screen
+        leftJoyBox.Move(200_perc, 200_perc);
+        rightJoyBox.Move(200_perc, 200_perc);
+
+        // Show D-Pads
+        btnMoveUpFine.Move(13_perc, 36_perc);     btnMoveUpCoarse.Move(13_perc, 28_perc);
+        btnMoveDownFine.Move(13_perc, 52_perc);   btnMoveDownCoarse.Move(13_perc, 60_perc);
+        btnMoveLeftFine.Move(9_perc, 44_perc);    btnMoveLeftCoarse.Move(5_perc, 44_perc);
+        btnMoveRightFine.Move(17_perc, 44_perc);  btnMoveRightCoarse.Move(21_perc, 44_perc);
+
+        btnArmUpFine.Move(81_perc, 36_perc);      btnArmUpCoarse.Move(81_perc, 28_perc);
+        btnArmDownFine.Move(81_perc, 52_perc);    btnArmDownCoarse.Move(81_perc, 60_perc);
+        btnArmLeftFine.Move(77_perc, 44_perc);    btnArmLeftCoarse.Move(73_perc, 44_perc);
+        btnArmRightFine.Move(85_perc, 44_perc);   btnArmRightCoarse.Move(89_perc, 44_perc);
+    }
+}
+
+void Application::drawJoystick(Gorgon::Graphics::Layer& layer, float knobOffsetX, float knobOffsetY) {
+    layer.Clear();
+    if (joyBaseTx.HasData()) joyBaseTx.Draw(layer, 0, 0); 
+    if (joyKnobTx.HasData()) {
+        // Explicitly defining the integer bounds to fix the Dimension-to-int error!
+        int knobWidth = 50;  
+        int knobHeight = 50; 
+        
+        int centerX = (150 / 2) - (knobWidth / 2);
+        int centerY = (150 / 2) - (knobHeight / 2);
+        
+        joyKnobTx.Draw(layer, centerX + static_cast<int>(knobOffsetX), centerY + static_cast<int>(knobOffsetY));
+    }
 }
 
 bool Application::Quit() {
