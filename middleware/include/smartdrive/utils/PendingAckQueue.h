@@ -63,7 +63,7 @@ public:
         return true;
     }
 
-    bool resolve(const uint8_t seqNum, const uint8_t commandType) {
+    bool resolve(const uint8_t seqNum, const uint16_t commandType) {
         lock();
         for (uint8_t i=0; i<count; i++) {
             uint8_t idx = (head + i) % CAPACITY;
