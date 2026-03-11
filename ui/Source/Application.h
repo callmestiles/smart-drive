@@ -39,7 +39,7 @@ private:
 
     // Helper Functions for Joystick and Controls
     void applyControlMode(); 
-    void drawJoystick(Gorgon::Graphics::Layer& layer, float knobOffsetX, float knobOffsetY);
+    void drawJoystick(Gorgon::Graphics::Layer& layer, int centerX, int centerY, float knobOffsetX, float knobOffsetY);
 
     Widgets::Panel           mainPanel;
     Widgets::Panel           topNavBarPanel;
@@ -70,7 +70,6 @@ private:
 
     // ── HUD: VIRTUAL JOYSTICKS ──
     Widgets::Label           lblMoveControl, lblArmControl;
-    Widgets::Layerbox        leftJoyBox, rightJoyBox;
     Gorgon::Graphics::Layer  leftJoyLayer, rightJoyLayer;
     Gorgon::Graphics::Bitmap joyBaseTx, joyKnobTx;
     Gorgon::Input::Layer mouseInputLayer;
