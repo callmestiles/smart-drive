@@ -264,8 +264,8 @@ void Application::buildHUD() {
     btnToggleMode.Move(76_perc, 82_perc);
 
     // Initial label placements
-    lblMoveControl.Move(9_perc, 25_perc);
-    lblArmControl.Move(75_perc, 25_perc);
+    lblMoveControl.Move(6_perc, 30_perc);
+    lblArmControl.Move(75_perc, 30_perc);
 
     applyControlMode(); 
 }
