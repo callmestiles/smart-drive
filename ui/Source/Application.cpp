@@ -1,7 +1,7 @@
 #include "Application.h"
 #include <Gorgon/Graphics/BlankImage.h>
 #include <iostream>
-#include <cmath> // Required for std::sqrt
+#include <cmath> 
 
 Application::Application(UI::Window &window) : window(window) {
 
@@ -13,7 +13,6 @@ Application::Application(UI::Window &window) : window(window) {
     buildMainContent();
 
     // ── LOAD GRAPHICS ASSETS ──
-    // Note: Make sure these .png files are in your BUILD folder where the .exe runs!
     profilePic.Import("profile.png"); 
     profilePic.Prepare(); 
     
@@ -54,7 +53,6 @@ Application::Application(UI::Window &window) : window(window) {
     mouseInputLayer.SetClick([this](auto& layer, auto pos, auto btn) {
         if (!this->isJoystickMode) return; 
         
-        // Split the screen in half to determine which joystick to grab
         int halfScreen = this->mainPanel.GetInteriorSize().Width / 2;
         if (pos.X < halfScreen) {
             this->isLeftDragging = true;
@@ -66,18 +64,19 @@ Application::Application(UI::Window &window) : window(window) {
     mouseInputLayer.SetMove([this](auto& layer, auto pos) {
         if (!this->isJoystickMode) return;
 
-        // Get the evaluated screen dimensions in pure standard integers (NO Dimensions!)
-        int screenW = this->mainPanel.GetInteriorSize().Width;
-        int screenH = this->mainPanel.GetInteriorSize().Height;
+        int winW = this->mainPanel.GetInteriorSize().Width;
+        int winH = this->mainPanel.GetInteriorSize().Height;
+        if (winW == 0 || winH == 0) return;
+
+        // Dynamically calculate absolute pixel centers safely!
+        int leftCenterX = (winW * 15) / 100;     // 15% from the left edge
+        int rightCenterX = (winW * 85) / 100;    // 85% from the left edge
+        int centerY = (winH * 62) / 100;         // Vertical center of the bottom panel area
 
         // -- LEFT JOYSTICK MATH --
         if (this->isLeftDragging) {
-            // Calculate absolute center using pure integer math
-            int leftCenterX = (screenW * 7 / 100) + 75;
-            int leftCenterY = (screenH * 30 / 100) + 75;
-            
             float dx = pos.X - leftCenterX;
-            float dy = pos.Y - leftCenterY;
+            float dy = pos.Y - centerY; 
             float distance = std::sqrt((dx * dx) + (dy * dy));
 
             int maxRadius = 50;
@@ -86,18 +85,15 @@ Application::Application(UI::Window &window) : window(window) {
                 dy = (dy / distance) * maxRadius;
             }
 
-            this->drawJoystick(this->leftJoyLayer, leftCenterX, leftCenterY, dx, dy);
+            this->drawJoystick(this->leftJoyLayer, leftCenterX, centerY, dx, dy);
             int step = static_cast<int>((distance / maxRadius) * 10.0f);
             if (step > 0) std::cout << "Left Joy Step Power: " << step << "\n";
         }
 
         // -- RIGHT JOYSTICK MATH --
         if (this->isRightDragging) {
-            int rightCenterX = (screenW * 75 / 100) + 75;
-            int rightCenterY = (screenH * 30 / 100) + 75;
-            
             float dx = pos.X - rightCenterX;
-            float dy = pos.Y - rightCenterY;
+            float dy = pos.Y - centerY;
             float distance = std::sqrt((dx * dx) + (dy * dy));
 
             int maxRadius = 50;
@@ -106,41 +102,38 @@ Application::Application(UI::Window &window) : window(window) {
                 dy = (dy / distance) * maxRadius;
             }
 
-            this->drawJoystick(this->rightJoyLayer, rightCenterX, rightCenterY, dx, dy);
+            this->drawJoystick(this->rightJoyLayer, rightCenterX, centerY, dx, dy);
         }
     });
 
-    // 4. Handle Mouse Release (Snapping back to center)
-    // NOTE: If SetUp causes a compiler error, change it to SetUnclick or SetDragStop
     mouseInputLayer.SetUp([this](auto& layer, auto pos, auto btn) {
-        int screenW = this->mainPanel.GetInteriorSize().Width;
-        int screenH = this->mainPanel.GetInteriorSize().Height;
+        int winW = this->mainPanel.GetInteriorSize().Width;
+        int winH = this->mainPanel.GetInteriorSize().Height;
+        if (winW == 0 || winH == 0) return;
+
+        int leftCenterX = (winW * 15) / 100;
+        int rightCenterX = (winW * 85) / 100;
+        int centerY = (winH * 62) / 100;
 
         if (this->isLeftDragging) {
             this->isLeftDragging = false;
-            int leftCenterX = (screenW * 7 / 100) + 75;
-            int leftCenterY = (screenH * 30 / 100) + 75;
-            this->drawJoystick(this->leftJoyLayer, leftCenterX, leftCenterY, 0, 0); 
+            this->drawJoystick(this->leftJoyLayer, leftCenterX, centerY, 0, 0); 
             std::cout << "Left Movement Stopped (Step: 0)\n";
         }
         if (this->isRightDragging) {
             this->isRightDragging = false;
-            int rightCenterX = (screenW * 75 / 100) + 75;
-            int rightCenterY = (screenH * 30 / 100) + 75;
-            this->drawJoystick(this->rightJoyLayer, rightCenterX, rightCenterY, 0, 0); 
+            this->drawJoystick(this->rightJoyLayer, rightCenterX, centerY, 0, 0); 
             std::cout << "Right Movement Stopped (Step: 0)\n";
         }
     });
 
     window.ResizedEvent.Register([this] {
-        int winW = this->window.GetInteriorSize().Width;
-        int winH = this->window.GetInteriorSize().Height;
-        mainPanel.SetWidth(winW);
-        mainPanel.SetHeight(winH);
+        // BUG FIX: Do NOT override mainPanel.SetWidth() with raw integers!
+        // It is already initialized to 100_perc in the constructor. It will resize itself!
         updateNavBarGraphics();
         
-        // Instantly snap joysticks to new positions if the window is resized
-        if (this->isJoystickMode) applyControlMode();
+        // This ensures the joysticks/D-pads cleanly snap to their new % positions
+        applyControlMode();
     });
 }
 
@@ -201,7 +194,6 @@ void Application::buildHUD() {
     cameraFeed.GetLayer().Add(cameraLayer); 
     cameraFeed.GetLayer().Add(modelLayer); 
     
-    // ── VITAL FIX: Add joystick layers directly to the camera feed! ──
     cameraFeed.GetLayer().Add(leftJoyLayer);
     cameraFeed.GetLayer().Add(rightJoyLayer);
 
@@ -224,6 +216,7 @@ void Application::buildHUD() {
     btnArmLeftFine.Text = "<"; btnArmLeftCoarse.Text = "<<";
     btnArmRightFine.Text = ">"; btnArmRightCoarse.Text = ">>";
 
+    // RESTORED: Your original Dimension metrics layout
     auto ds = 4_u; 
     btnMoveUpFine.SetWidth(ds); btnMoveUpFine.SetHeight(ds); btnMoveUpCoarse.SetWidth(ds); btnMoveUpCoarse.SetHeight(ds);
     btnMoveDownFine.SetWidth(ds); btnMoveDownFine.SetHeight(ds); btnMoveDownCoarse.SetWidth(ds); btnMoveDownCoarse.SetHeight(ds);
@@ -249,6 +242,7 @@ void Application::buildHUD() {
     btnBoost.Text = "BOOST"; btnEStop.Text = "E-STOP"; btnLights.Text = "LIGHTS";
     btnToggleView.Text = "VIEW: 3D"; btnToggleMode.Text = "MODE: D-PAD";
 
+    // RESTORED: Your original bottom layout
     auto bw = 12_perc, bh = 4_u;
     btnBoost.SetWidth(bw); btnBoost.SetHeight(bh); btnEStop.SetWidth(bw); btnEStop.SetHeight(bh);
     btnLights.SetWidth(bw); btnLights.SetHeight(bh); btnToggleView.SetWidth(bw); btnToggleView.SetHeight(bh);
@@ -263,7 +257,6 @@ void Application::buildHUD() {
     btnToggleView.Move(60_perc, 82_perc);
     btnToggleMode.Move(76_perc, 82_perc);
 
-    // Initial label placements
     lblMoveControl.Move(6_perc, 30_perc);
     lblArmControl.Move(75_perc, 30_perc);
 
@@ -274,7 +267,7 @@ void Application::applyControlMode() {
     if (isJoystickMode) {
         btnToggleMode.Text = "MODE: JOY";
         
-        // Hide D-Pads off screen
+        // Hide D-Pads off screen (Using safe _perc dimensions!)
         btnMoveUpFine.Move(200_perc, 200_perc); btnMoveUpCoarse.Move(200_perc, 200_perc);
         btnMoveDownFine.Move(200_perc, 200_perc); btnMoveDownCoarse.Move(200_perc, 200_perc);
         btnMoveLeftFine.Move(200_perc, 200_perc); btnMoveLeftCoarse.Move(200_perc, 200_perc);
@@ -285,26 +278,24 @@ void Application::applyControlMode() {
         btnArmLeftFine.Move(200_perc, 200_perc); btnArmLeftCoarse.Move(200_perc, 200_perc);
         btnArmRightFine.Move(200_perc, 200_perc); btnArmRightCoarse.Move(200_perc, 200_perc);
 
-        // Calculate exact pixel centers and draw joysticks immediately
-        int screenW = this->mainPanel.GetInteriorSize().Width;
-        int screenH = this->mainPanel.GetInteriorSize().Height;
+        // Dynamically plot joysticks on screen
+        int winW = this->mainPanel.GetInteriorSize().Width;
+        int winH = this->mainPanel.GetInteriorSize().Height;
 
-        int leftCenterX = (screenW * 7 / 100) + 75;
-        int leftCenterY = (screenH * 30 / 100) + 75;
-        int rightCenterX = (screenW * 75 / 100) + 75;
-        int rightCenterY = (screenH * 30 / 100) + 75;
+        int leftCenterX = (winW * 15) / 100;
+        int rightCenterX = (winW * 85) / 100;
+        int centerY = (winH * 45) / 100;
 
-        drawJoystick(leftJoyLayer, leftCenterX, leftCenterY, 0, 0);
-        drawJoystick(rightJoyLayer, rightCenterX, rightCenterY, 0, 0);
+        drawJoystick(leftJoyLayer, leftCenterX, centerY, 0, 0);
+        drawJoystick(rightJoyLayer, rightCenterX, centerY, 0, 0);
 
     } else {
         btnToggleMode.Text = "MODE: D-PAD";
         
-        // Hide Joysticks off screen by clearing their visual layers completely!
         leftJoyLayer.Clear();
         rightJoyLayer.Clear();
 
-        // Show D-Pads
+        // RESTORED: Show D-Pads at your original anchor percentages
         btnMoveUpFine.Move(13_perc, 36_perc);     btnMoveUpCoarse.Move(13_perc, 28_perc);
         btnMoveDownFine.Move(13_perc, 52_perc);   btnMoveDownCoarse.Move(13_perc, 60_perc);
         btnMoveLeftFine.Move(9_perc, 44_perc);    btnMoveLeftCoarse.Move(5_perc, 44_perc);
@@ -323,14 +314,12 @@ void Application::drawJoystick(Gorgon::Graphics::Layer& layer, int centerX, int 
     if (joyBaseTx.HasData()) {
         int baseWidth = 150;
         int baseHeight = 150;
-        // CORRECT: The Bitmap draws itself onto the layer!
         joyBaseTx.Draw(layer, centerX - (baseWidth / 2), centerY - (baseHeight / 2)); 
     }
     
     if (joyKnobTx.HasData()) {
         int knobWidth = 50;  
         int knobHeight = 50; 
-        // CORRECT: The Bitmap draws itself onto the layer!
         joyKnobTx.Draw(layer, 
                        centerX - (knobWidth / 2) + static_cast<int>(knobOffsetX), 
                        centerY - (knobHeight / 2) + static_cast<int>(knobOffsetY));
