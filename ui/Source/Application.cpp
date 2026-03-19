@@ -79,7 +79,7 @@ Application::Application(UI::Window &window) : window(window) {
             float dy = pos.Y - centerY; 
             float distance = std::sqrt((dx * dx) + (dy * dy));
 
-            int maxRadius = 50;
+            int maxRadius = 60;
             if (distance > maxRadius) {
                 dx = (dx / distance) * maxRadius;
                 dy = (dy / distance) * maxRadius;
@@ -96,7 +96,7 @@ Application::Application(UI::Window &window) : window(window) {
             float dy = pos.Y - centerY;
             float distance = std::sqrt((dx * dx) + (dy * dy));
 
-            int maxRadius = 50;
+            int maxRadius = 60;
             if (distance > maxRadius) {
                 dx = (dx / distance) * maxRadius;
                 dy = (dy / distance) * maxRadius;
@@ -312,14 +312,14 @@ void Application::drawJoystick(Gorgon::Graphics::Layer& layer, int centerX, int 
     layer.Clear();
     
     if (joyBaseTx.HasData()) {
-        int baseWidth = 150;
-        int baseHeight = 150;
+        int baseWidth = 180;
+        int baseHeight = 180;
         joyBaseTx.Draw(layer, centerX - (baseWidth / 2), centerY - (baseHeight / 2)); 
     }
     
     if (joyKnobTx.HasData()) {
-        int knobWidth = 50;  
-        int knobHeight = 50; 
+        int knobWidth = 60;  
+        int knobHeight = 60; 
         joyKnobTx.Draw(layer, 
                        centerX - (knobWidth / 2) + static_cast<int>(knobOffsetX), 
                        centerY - (knobHeight / 2) + static_cast<int>(knobOffsetY));
