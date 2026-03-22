@@ -31,8 +31,8 @@ Application::Application(UI::Window &window) : window(window) {
         if (this->is3DViewActive) {
             this->btnToggleView.Text = "VIEW: CAM";
             Gorgon::Graphics::RGBAf modelBgColor(0.1f, 0.2f, 0.3f, 1.0f); 
-            auto placeholder3D = Gorgon::Graphics::BlankImage({1024, 600}, modelBgColor);
-            placeholder3D.Draw(this->modelLayer, 0, 0);
+            auto placeholder3D = Gorgon::Graphics::BlankImage({853, 500}, modelBgColor);
+            placeholder3D.Draw(this->modelLayer, 690, 0);
             std::cout << "Switched to 3D Model View\n";
         } else {
             this->btnToggleView.Text = "VIEW: 3D";
@@ -242,7 +242,6 @@ void Application::buildHUD() {
     btnBoost.Text = "BOOST"; btnEStop.Text = "E-STOP"; btnLights.Text = "LIGHTS";
     btnToggleView.Text = "VIEW: 3D"; btnToggleMode.Text = "MODE: D-PAD";
 
-    // RESTORED: Your original bottom layout
     auto bw = 12_perc, bh = 4_u;
     btnBoost.SetWidth(bw); btnBoost.SetHeight(bh); btnEStop.SetWidth(bw); btnEStop.SetHeight(bh);
     btnLights.SetWidth(bw); btnLights.SetHeight(bh); btnToggleView.SetWidth(bw); btnToggleView.SetHeight(bh);
