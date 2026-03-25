@@ -47,17 +47,21 @@ Application::Application(UI::Window &window) : window(window) {
         std::cout << "Control Mode Switched!\n";
     });
 
-    // ── GLOBAL MOUSE TRACKING FOR JOYSTICKS ──
+   // ── GLOBAL MOUSE TRACKING FOR JOYSTICKS ──
     window.Add(mouseInputLayer);
 
     mouseInputLayer.SetClick([this](auto& layer, auto pos, auto btn) {
-        if (!this->isJoystickMode) return; 
-        
+        if (!this->isJoystickMode) return;
+
+        std::cout << "---- MOUSE CLICK DETECTED! ---- X: " << pos.X << " Y: " << pos.Y << "\n";
+
         int halfScreen = this->mainPanel.GetInteriorSize().Width / 2;
         if (pos.X < halfScreen) {
             this->isLeftDragging = true;
+            std::cout << "-> Left Joystick GRABBED!\n";
         } else {
             this->isRightDragging = true;
+            std::cout << "-> Right Joystick GRABBED!\n";
         }
     });
 
@@ -68,35 +72,34 @@ Application::Application(UI::Window &window) : window(window) {
         int winH = this->mainPanel.GetInteriorSize().Height;
         if (winW == 0 || winH == 0) return;
 
-        // Dynamically calculate absolute pixel centers safely!
-        int leftCenterX = (winW * 15) / 100;     // 15% from the left edge
-        int rightCenterX = (winW * 85) / 100;    // 85% from the left edge
-        int centerY = (winH * 62) / 100;         // Vertical center of the bottom panel area
+        int leftCenterX = (winW * 15) / 100;
+        int rightCenterX = (winW * 85) / 100;
+        int centerY = (winH * 50) / 100; // <--- MAKE SURE THIS MATCHES THE HEIGHT YOU CHOSE
 
         // -- LEFT JOYSTICK MATH --
         if (this->isLeftDragging) {
             float dx = pos.X - leftCenterX;
             float dy = pos.Y - centerY; 
-            float distance = std::sqrt((dx * dx) + (dy * dy));
+            
+            std::cout << "-> MOVING LEFT JOYSTICK! dx: " << dx << " dy: " << dy << "\n";
 
-            int maxRadius = 60;
+            float distance = std::sqrt((dx * dx) + (dy * dy));
+            int maxRadius = 50; // Change to 60 later when you resize the images
             if (distance > maxRadius) {
                 dx = (dx / distance) * maxRadius;
                 dy = (dy / distance) * maxRadius;
             }
 
             this->drawJoystick(this->leftJoyLayer, leftCenterX, centerY, dx, dy);
-            int step = static_cast<int>((distance / maxRadius) * 10.0f);
-            if (step > 0) std::cout << "Left Joy Step Power: " << step << "\n";
         }
 
         // -- RIGHT JOYSTICK MATH --
         if (this->isRightDragging) {
             float dx = pos.X - rightCenterX;
-            float dy = pos.Y - centerY;
+            float dy = pos.Y - centerY; 
             float distance = std::sqrt((dx * dx) + (dy * dy));
 
-            int maxRadius = 60;
+            int maxRadius = 50; // Change to 60 later when you resize the images
             if (distance > maxRadius) {
                 dx = (dx / distance) * maxRadius;
                 dy = (dy / distance) * maxRadius;
@@ -106,24 +109,24 @@ Application::Application(UI::Window &window) : window(window) {
         }
     });
 
-    mouseInputLayer.SetUp([this](auto& layer, auto pos, auto btn) {
+    mouseInputLayer.SetDown([this](auto& layer, auto pos, auto btn) {
+        std::cout << "---- MOUSE DOWN DETECTED! ---- X: " << pos.X << " Y: " << pos.Y << "\n";
+
         int winW = this->mainPanel.GetInteriorSize().Width;
         int winH = this->mainPanel.GetInteriorSize().Height;
         if (winW == 0 || winH == 0) return;
 
         int leftCenterX = (winW * 15) / 100;
         int rightCenterX = (winW * 85) / 100;
-        int centerY = (winH * 62) / 100;
+        int centerY = (winH * 50) / 100; // <--- MAKE SURE THIS MATCHES THE HEIGHT YOU CHOSE
 
         if (this->isLeftDragging) {
             this->isLeftDragging = false;
             this->drawJoystick(this->leftJoyLayer, leftCenterX, centerY, 0, 0); 
-            std::cout << "Left Movement Stopped (Step: 0)\n";
         }
         if (this->isRightDragging) {
             this->isRightDragging = false;
             this->drawJoystick(this->rightJoyLayer, rightCenterX, centerY, 0, 0); 
-            std::cout << "Right Movement Stopped (Step: 0)\n";
         }
     });
 
@@ -267,16 +270,15 @@ void Application::applyControlMode() {
         btnToggleMode.Text = "MODE: JOY";
         
         // Hide D-Pads off screen (Using safe _perc dimensions!)
-        btnMoveUpFine.Move(200_perc, 200_perc); btnMoveUpCoarse.Move(200_perc, 200_perc);
-        btnMoveDownFine.Move(200_perc, 200_perc); btnMoveDownCoarse.Move(200_perc, 200_perc);
-        btnMoveLeftFine.Move(200_perc, 200_perc); btnMoveLeftCoarse.Move(200_perc, 200_perc);
-        btnMoveRightFine.Move(200_perc, 200_perc); btnMoveRightCoarse.Move(200_perc, 200_perc);
+        btnMoveUpFine.Move(-1000, -1000); btnMoveUpCoarse.Move(-1000, -1000);
+        btnMoveDownFine.Move(-1000, -1000); btnMoveDownCoarse.Move(-1000, -1000);
+        btnMoveLeftFine.Move(-1000, -1000); btnMoveLeftCoarse.Move(-1000, -1000);
+        btnMoveRightFine.Move(-1000, -1000); btnMoveRightCoarse.Move(-1000, -1000);
         
-        btnArmUpFine.Move(200_perc, 200_perc); btnArmUpCoarse.Move(200_perc, 200_perc);
-        btnArmDownFine.Move(200_perc, 200_perc); btnArmDownCoarse.Move(200_perc, 200_perc);
-        btnArmLeftFine.Move(200_perc, 200_perc); btnArmLeftCoarse.Move(200_perc, 200_perc);
-        btnArmRightFine.Move(200_perc, 200_perc); btnArmRightCoarse.Move(200_perc, 200_perc);
-
+        btnArmUpFine.Move(-1000, -1000); btnArmUpCoarse.Move(-1000, -1000);
+        btnArmDownFine.Move(-1000, -1000); btnArmDownCoarse.Move(-1000, -1000);
+        btnArmLeftFine.Move(-1000, -1000); btnArmLeftCoarse.Move(-1000, -1000);
+        btnArmRightFine.Move(-1000, -1000); btnArmRightCoarse.Move(-1000, -1000);
         // Dynamically plot joysticks on screen
         int winW = this->mainPanel.GetInteriorSize().Width;
         int winH = this->mainPanel.GetInteriorSize().Height;
