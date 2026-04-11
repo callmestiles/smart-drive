@@ -5746,6 +5746,16 @@
 		)
 		(uuid "05240bf9-b02e-4822-9088-02523f315fba")
 	)
+	(label "safe_vcc"
+		(at 68.58 116.84 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "09d87280-b6b2-4dd1-b887-20e074fcf63e")
+	)
 	(label "B1_2"
 		(at 227.33 140.97 0)
 		(effects
@@ -5775,6 +5785,26 @@
 			(justify left bottom)
 		)
 		(uuid "0c57b84b-fdbf-4b0b-9090-2536ba8034a8")
+	)
+	(label "safe_vcc"
+		(at 25.4 163.83 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0d5ea7cd-3161-4b88-a3cd-a4cb993af755")
+	)
+	(label "safe_vcc"
+		(at 182.88 29.21 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0f590aab-cee4-4650-85b3-52ba43b017bd")
 	)
 	(label "B2_2"
 		(at 88.9 132.08 0)
@@ -5846,6 +5876,16 @@
 		)
 		(uuid "192cf240-431d-402a-b80e-58bbda0fefbb")
 	)
+	(label "safe_vcc"
+		(at 248.92 31.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1a329287-6341-4161-89b7-9869b7f1adeb")
+	)
 	(label "M2_1"
 		(at 25.4 138.43 180)
 		(effects
@@ -5906,6 +5946,16 @@
 		)
 		(uuid "265d28e5-6f2e-449b-990e-cce6148c31b3")
 	)
+	(label "safe_vcc"
+		(at 248.92 66.04 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "26f952fd-53d1-4c36-99a5-62a20ca5fa84")
+	)
 	(label "B2_3"
 		(at 248.92 143.51 0)
 		(effects
@@ -5936,7 +5986,7 @@
 		)
 		(uuid "33666320-37ef-49fe-8384-31b548fd5f71")
 	)
-	(label "mcu_vcc"
+	(label "safe_vcc"
 		(at 74.93 55.88 90)
 		(effects
 			(font
@@ -5965,6 +6015,16 @@
 			(justify right bottom)
 		)
 		(uuid "3608e3f1-3ef3-40ea-9459-d60fef364203")
+	)
+	(label "safe_vcc"
+		(at 209.55 29.21 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "36a17647-f5e6-4708-a32f-6bba88b102e7")
 	)
 	(label "B1_4"
 		(at 90.17 176.53 0)
@@ -6056,7 +6116,17 @@
 		)
 		(uuid "472a9c17-d3f7-4263-bfc0-238ecb91c1b0")
 	)
-	(label "mcu_vcc"
+	(label "safe_vcc"
+		(at 182.88 34.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "48395844-8dbd-45c6-9319-7aa36d6beffe")
+	)
+	(label "safe_vcc"
 		(at 218.44 71.12 0)
 		(effects
 			(font
@@ -6115,6 +6185,16 @@
 			(justify left bottom)
 		)
 		(uuid "59929d28-7494-4dd7-bf62-d776279b80c1")
+	)
+	(label "safe_vcc"
+		(at 222.25 31.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5cddc1f9-509a-4902-93d0-406c80b5c625")
 	)
 	(label "9"
 		(at 25.4 125.73 180)
@@ -6186,6 +6266,26 @@
 		)
 		(uuid "72356f69-ba6c-4e71-8a4c-5b3c7423b1e5")
 	)
+	(label "safe_vcc"
+		(at 69.85 166.37 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "72898ee1-bc48-40a3-a6c7-bc725b263c6c")
+	)
+	(label "safe_vcc"
+		(at 264.16 34.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "757190cb-8930-4b8a-8114-1dee068e8c81")
+	)
 	(label "A2_4"
 		(at 90.17 171.45 0)
 		(effects
@@ -6256,7 +6356,17 @@
 		)
 		(uuid "86f6cc1c-bfa9-4b38-b310-6503849d473c")
 	)
-	(label "mcu_vcc"
+	(label "safe_vcc"
+		(at 264.16 29.21 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8bfe221e-55a9-488d-9dc2-58a7d86a5d4c")
+	)
+	(label "safe_vcc"
 		(at 196.85 55.88 90)
 		(effects
 			(font
@@ -6286,6 +6396,16 @@
 		)
 		(uuid "94466bc7-3674-4f6b-b7f4-55dc9794ddaa")
 	)
+	(label "safe_vcc"
+		(at 127 31.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9552a32e-0ad3-40b9-8574-dacaab381c7d")
+	)
 	(label "M1_4"
 		(at 276.86 29.21 0)
 		(effects
@@ -6306,6 +6426,16 @@
 		)
 		(uuid "96199a03-1511-4ef7-8470-065948aafc42")
 	)
+	(label "safe_vcc"
+		(at 236.22 29.21 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "97c1caab-b878-4aa1-bc57-b1e9a593d0f6")
+	)
 	(label "M2_4"
 		(at 276.86 34.29 0)
 		(effects
@@ -6315,6 +6445,16 @@
 			(justify left bottom)
 		)
 		(uuid "98034d1f-d7ed-4b21-95fe-15b4434d6832")
+	)
+	(label "safe_vcc"
+		(at 25.4 118.11 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9b225346-cc07-41ea-bdb8-61e4bab7186c")
 	)
 	(label "8"
 		(at 68.58 127 180)
@@ -6366,6 +6506,16 @@
 		)
 		(uuid "a50f3804-95fa-4f33-8c54-9e08f9eca27d")
 	)
+	(label "safe_vcc"
+		(at 209.55 34.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a6c8c75b-9915-4329-8f37-734de3cb2802")
+	)
 	(label "A1_2"
 		(at 227.33 138.43 0)
 		(effects
@@ -6406,6 +6556,16 @@
 		)
 		(uuid "af1fb4a8-efdf-49f7-9f64-2605fd2d0a2b")
 	)
+	(label "safe_vcc"
+		(at 68.58 119.38 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b058e1c6-6f11-4fae-a183-fd088135d979")
+	)
 	(label "A1_4"
 		(at 90.17 168.91 0)
 		(effects
@@ -6425,6 +6585,26 @@
 			(justify right bottom)
 		)
 		(uuid "b25fd217-8902-4ce6-8ef8-77aa3844026f")
+	)
+	(label "safe_vcc"
+		(at 195.58 31.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b3d715eb-8fb9-4846-973d-a9d7e3391b33")
+	)
+	(label "safe_vcc"
+		(at 236.22 34.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b4bafc63-50f4-4bff-a43e-fd8360ef898c")
 	)
 	(label "A2_1"
 		(at 45.72 123.19 0)
@@ -6485,6 +6665,26 @@
 			(justify left bottom)
 		)
 		(uuid "cb1d572e-3fb9-4c34-b9fd-3d10c97cf226")
+	)
+	(label "safe_vcc"
+		(at 25.4 166.37 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "cf9e9474-61c0-4e23-8989-d40425a73dc2")
+	)
+	(label "safe_vcc"
+		(at 69.85 163.83 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d34e7c50-5187-4141-8583-a3b024191462")
 	)
 	(label "A1_4"
 		(at 270.51 138.43 0)
@@ -6576,6 +6776,16 @@
 		)
 		(uuid "e40921aa-0312-43de-a7b8-97ffff4a7023")
 	)
+	(label "safe_vcc"
+		(at 25.4 115.57 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e6a67be1-1ac1-4a2a-aa5d-7aa3ffb38329")
+	)
 	(label "DATA"
 		(at 207.01 81.28 0)
 		(effects
@@ -6646,94 +6856,15 @@
 		)
 		(uuid "f6d12d97-26fb-4a81-b3f0-bb42e81726fc")
 	)
-	(label "mcu_vcc"
-		(at 127 31.75 0)
+	(label "safe_vcc"
+		(at 276.86 31.75 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "f9a47f3e-665b-4b8f-9484-6d78bbc3981d")
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 25.4 118.11 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "02cb2c2c-880f-4430-83a3-9837073db133")
-		(property "Reference" "#PWR08"
-			(at 29.21 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 21.59 118.1099 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 25.4 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 25.4 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 25.4 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "73fd0dec-17f0-4f4d-9773-9c17868b69ce")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR08")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "fd07e199-d8d7-41da-88c3-f40676f5dd27")
 	)
 	(symbol
 		(lib_id "power:+12V")
@@ -7756,83 +7887,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 182.88 34.29 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "204890cb-f4cf-4b38-afa3-366ab207d4d7")
-		(property "Reference" "#PWR045"
-			(at 186.69 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 177.8 34.036 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 182.88 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 182.88 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 182.88 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "bb03bd78-7da7-4417-8d28-3d2c8e5eb6c7")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR045")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector:Conn_01x04_Pin")
 		(at 243.84 138.43 0)
 		(unit 1)
@@ -8338,85 +8392,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 68.58 116.84 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "2c8fc58b-8759-4d50-94be-e8635cf9a378")
-		(property "Reference" "#PWR09"
-			(at 72.39 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 64.77 116.8399 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 68.58 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 68.58 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 68.58 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "1a479560-4da0-49fc-94f5-b47fe70770da")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR09")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 72.39 153.67 270)
 		(unit 1)
@@ -8734,85 +8709,6 @@
 			(project "Step Motor Control Board"
 				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
 					(reference "#PWR031")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 276.86 31.75 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "3a5d5d20-e8ca-4f0d-a058-cbb05a18af32")
-		(property "Reference" "#PWR053"
-			(at 273.05 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 280.67 31.7499 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 276.86 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 276.86 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 276.86 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3e33a898-155f-4f5d-9713-2ed43727ffe4")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR053")
 					(unit 1)
 				)
 			)
@@ -9788,83 +9684,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 195.58 31.75 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "5397399a-96c3-4264-acd6-4edb2827bc3a")
-		(property "Reference" "#PWR043"
-			(at 191.77 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 199.898 31.496 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 195.58 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 195.58 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 195.58 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "5d596032-154c-4f1d-8066-9fe902d0e6e5")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR043")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 260.35 66.04 90)
 		(unit 1)
@@ -10018,322 +9837,6 @@
 			(project "Step Motor Control Board"
 				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
 					(reference "#PWR032")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 236.22 29.21 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "5d5c016f-90c1-444b-8036-a755cf70d4c1")
-		(property "Reference" "#PWR051"
-			(at 240.03 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 232.41 29.2101 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 236.22 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 236.22 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 236.22 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "6c2f7f62-4bfd-45ce-81d7-6d55d8c53c40")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR051")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 209.55 29.21 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "6110099a-31aa-444d-ae9e-ef86c5b6a226")
-		(property "Reference" "#PWR048"
-			(at 213.36 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 205.74 29.2101 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 209.55 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 209.55 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 209.55 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a5d39644-867c-4b8e-9274-4292d32a0b70")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR048")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 248.92 66.04 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "614314aa-ad3d-4bd9-b633-617f571cc750")
-		(property "Reference" "#PWR024"
-			(at 252.73 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 245.11 66.0399 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 248.92 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 248.92 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 248.92 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3e84033a-89b5-4757-893b-609444dd4726")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR024")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 69.85 163.83 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "62725e70-9e3c-4168-8cd5-3c1500b28680")
-		(property "Reference" "#PWR014"
-			(at 73.66 163.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 66.04 163.8299 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 69.85 163.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 69.85 163.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 69.85 163.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "500d3fad-9931-499e-bfd5-3ebb3ceab5d1")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR014")
 					(unit 1)
 				)
 			)
@@ -10770,164 +10273,6 @@
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 25.4 115.57 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "68465e4d-1399-4eac-9cd5-dd93232adf2c")
-		(property "Reference" "#PWR05"
-			(at 29.21 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 21.59 115.5699 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 25.4 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 25.4 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 25.4 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "fceb2a50-6175-4714-ac9f-7d8ff08fb233")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR05")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 222.25 31.75 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "6b08f921-5ce2-4479-9ced-c0aa0d834a63")
-		(property "Reference" "#PWR047"
-			(at 218.44 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 226.06 31.7499 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 222.25 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 222.25 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 222.25 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "5db11126-194d-461f-88ca-e785f3120c40")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR047")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
 		(at 60.96 19.05 0)
 		(unit 1)
 		(body_style 1)
@@ -11000,85 +10345,6 @@
 			(project "Step Motor Control Board"
 				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
 					(reference "#PWR011")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 209.55 34.29 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "7195ec31-d0b1-4f7f-a3e2-86bc066b6345")
-		(property "Reference" "#PWR046"
-			(at 213.36 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 205.74 34.2901 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 209.55 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 209.55 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 209.55 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "451ff70d-7e01-4c52-9ca2-e9d2f4465958")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR046")
 					(unit 1)
 				)
 			)
@@ -11699,164 +10965,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 264.16 34.29 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "82ac59f7-d374-4e87-97de-18aabdd05f5a")
-		(property "Reference" "#PWR052"
-			(at 267.97 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 260.35 34.2901 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 264.16 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 264.16 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 264.16 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "33644cbf-11da-4c3e-b9ff-21ebbceb32c0")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR052")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 69.85 166.37 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "84242707-7e0a-43d4-8073-49ee944d0217")
-		(property "Reference" "#PWR018"
-			(at 73.66 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 66.04 166.3699 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 69.85 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 69.85 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 69.85 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "85cbc778-13e4-4cb8-af0f-5dd80e95f408")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR018")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 264.16 90.17 90)
 		(unit 1)
@@ -12173,164 +11281,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 68.58 119.38 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "90bfad9b-ad7e-4fb3-9eff-f8cb3ea78c3c")
-		(property "Reference" "#PWR013"
-			(at 72.39 119.38 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 64.77 119.3799 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 68.58 119.38 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 68.58 119.38 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 68.58 119.38 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "147e5642-2a74-494e-87d4-58f788201478")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR013")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 25.4 166.37 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "94bc0f43-0de7-4de9-8273-7bfc2ca6b5ed")
-		(property "Reference" "#PWR023"
-			(at 29.21 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 21.59 166.3699 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 25.4 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 25.4 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 25.4 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d3e12051-6fdd-4c25-8cfd-35350ae9ec95")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR023")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector_Generic:Conn_02x03_Counter_Clockwise")
 		(at 217.17 31.75 180)
 		(unit 1)
@@ -12417,85 +11367,6 @@
 			(project "Step Motor Control Board"
 				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
 					(reference "J8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 236.22 34.29 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "9af0a428-5442-45a7-8961-5f3536b1e366")
-		(property "Reference" "#PWR049"
-			(at 240.03 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 232.41 34.2901 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 236.22 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 236.22 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 236.22 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e15fada5-5d04-436f-8196-0a5809080c07")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR049")
 					(unit 1)
 				)
 			)
@@ -13265,85 +12136,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 248.92 31.75 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "be8d0d1c-3340-4c2a-ad8f-3a96d727b5b1")
-		(property "Reference" "#PWR050"
-			(at 245.11 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 252.73 31.7499 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 248.92 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 248.92 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 248.92 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "6f621145-7c0e-4757-8b6f-8a2b24719025")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR050")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 39.37 26.67 90)
 		(unit 1)
@@ -13674,85 +12466,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 25.4 163.83 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "d5461511-9ccf-48dd-b3f7-cb911658e6a4")
-		(property "Reference" "#PWR019"
-			(at 29.21 163.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 21.59 163.8299 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 25.4 163.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 25.4 163.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 25.4 163.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "05693a54-6753-4951-9b70-ab779291893d")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR019")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector:Conn_01x04_Pin")
 		(at 200.66 138.43 0)
 		(unit 1)
@@ -13833,85 +12546,6 @@
 			(project "Step Motor Control Board"
 				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
 					(reference "J1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 264.16 29.21 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "da8674ca-5c65-4e72-8cf6-7d079976e423")
-		(property "Reference" "#PWR054"
-			(at 267.97 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 260.35 29.2101 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 264.16 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 264.16 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 264.16 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "10122590-3551-41a4-bbb3-6ad3baf3d88b")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR054")
 					(unit 1)
 				)
 			)
@@ -15185,83 +13819,6 @@
 			(project "Step Motor Control Board"
 				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
 					(reference "C1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 182.88 29.21 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "fefbe6f4-1909-455d-99ce-59182d8ad773")
-		(property "Reference" "#PWR044"
-			(at 186.69 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 177.546 28.956 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 182.88 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 182.88 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 182.88 29.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3cc717b5-c6af-4afc-82a6-fb2223778e9e")
-		)
-		(instances
-			(project "Step Motor Control Board"
-				(path "/52caf19f-b5f2-4868-8b7e-e150071a571b"
-					(reference "#PWR044")
 					(unit 1)
 				)
 			)
