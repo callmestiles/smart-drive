@@ -30,101 +30,36 @@ IndicatorBoard::IndicatorBoard(
 //
 // begin() — hardware init, callback registration, splash screen
 //
-// void IndicatorBoard::begin()
-// {
-//     // Buzzer
-//     pinMode(_buzzerPin, OUTPUT);
-//     digitalWrite(_buzzerPin, LOW);
-
-//     // LEDs — caller does FastLED.addLeds<>() before begin(), we just clear
-//     fill_solid(_leds, _numLeds, CRGB::Black);
-//     FastLED.show();
-
-//     // CDnC transport
-//     _transport.begin();
-
-//     // Register the static trampoline — passes 'this' as context so the
-//     // static method can call back into our instance methods
-//     _comms.onCommandReceived(_commandRouter, this);
-
-//     // OLED splash
-//     if (_u8g2)
-//     {
-//         _u8g2->begin();
-//         _u8g2->setFont(u8g2_font_ncenB08_tr);
-//         _u8g2->firstPage();
-//         do
-//         {
-//             _u8g2->drawStr(10, 30, "CDnC Ready");
-//         } while (_u8g2->nextPage());
-//     }
-// }
-
 void IndicatorBoard::begin()
 {
-    // Serial.println("--- [DEBUG] Entering IndicatorBoard::begin ---");
-    // Serial.flush();
-
-    // 1. Buzzer Setup
+    // Buzzer
     pinMode(_buzzerPin, OUTPUT);
     digitalWrite(_buzzerPin, LOW);
-    // Serial.println("--- [DEBUG] Buzzer Pin Configured ---");
-    // Serial.flush();
 
-    // 2. FastLED Initialization
-    // If it hangs here, check for 5V power drops or shorts on the LED data line
-    // Serial.println("--- [DEBUG] Attempting FastLED.show()... ---");
-    // Serial.flush();
+    // LEDs — caller does FastLED.addLeds<>() before begin(), we just clear
     fill_solid(_leds, _numLeds, CRGB::Black);
-    FastLED.show(); 
-    // Serial.println("--- [DEBUG] FastLED.show() Success ---");
-    // Serial.flush();
+    FastLED.show();
 
-    // 3. Transport Initialization
-    // Serial.println("--- [DEBUG] Starting Transport... ---");
-    // Serial.flush();
+    // CDnC transport
     _transport.begin();
-    // Serial.println("--- [DEBUG] Transport Started ---");
-    // Serial.flush();
 
-    // 4. Communication Manager
-    // Serial.println("--- [DEBUG] Registering Command Router... ---");
-    // Serial.flush();
+    // Register the static trampoline — passes 'this' as context so the
+    // static method can call back into our instance methods
     _comms.onCommandReceived(_commandRouter, this);
-    // Serial.println("--- [DEBUG] Router Registered ---");
-    // Serial.flush();
 
-    // 5. OLED / I2C Initialization
+    // OLED splash
     if (_u8g2)
     {
-        // Serial.println("--- [DEBUG] Starting OLED u8g2.begin()... ---");
-        // Serial.flush();
-        
-        //This is the most common place for a total system hang
-        // _u8g2->begin(); 
-        
-        // // Serial.println("--- [DEBUG] OLED Hardware Initialized ---");
-        // // Serial.flush();
-        
-        // _u8g2->setFont(u8g2_font_ncenB08_tr);
-        // _u8g2->firstPage();
-        // do
-        // {
-        //     _u8g2->drawStr(10, 30, "CDnC Ready");
-        // } while (_u8g2->nextPage());
-        
-        // Serial.println("--- [DEBUG] OLED Splash Drawn ---");
-        // Serial.flush();
+        _u8g2->begin();
+        _u8g2->setFont(u8g2_font_ncenB08_tr);
+        _u8g2->firstPage();
+        do
+        {
+            _u8g2->drawStr(10, 30, "CDnC Ready");
+        } while (_u8g2->nextPage());
     }
-    else 
-    {
-    //     Serial.println("--- [DEBUG] OLED Object was NULL, skipping ---");
-    //     Serial.flush();
-    }
-
-    // Serial.println("--- [DEBUG] Exiting IndicatorBoard::begin ---");
-    // Serial.flush();
 }
+
 
 //
 // update() — call every loop(), no delay()

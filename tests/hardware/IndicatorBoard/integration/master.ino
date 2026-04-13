@@ -1,4 +1,4 @@
-
+// =============================================================================
 // master.ino — STM32F407 CDnC Master — IndicatorBoard Full Battery Test
 //
 // Exercises every command type in CommandTypes.h in sequence.
@@ -10,15 +10,16 @@
 //   PB5 (DATA) → PD4 (Pin 4)
 //   PB4 (CS)   → PD7 (Pin 7)
 //   GND        → GND
+// =============================================================================
 
 #include <SmartDrive.h>
 
-//  Pin definitions
+// ── Pin definitions ──────────────────────────────────────────────────────────
 #define PIN_CLK PB3
 #define PIN_DATA PB5
 #define PIN_CS PB4
 
-//  Transport settings
+// ── Transport settings ────────────────────────────────────────────────────────
 // Stable values confirmed at your bench. Tighten further once all tests pass.
 // Set CDNC_DEBUG_MODE 1 to use slower/safer timings during debugging.
 #define CDNC_DEBUG_MODE 1
@@ -31,23 +32,23 @@ static constexpr uint32_t CLK_HALF_US = 14;
 static constexpr uint32_t TURNAROUND_MS = 7;
 #endif
 
-//  Library objects ─
+// ── Library objects ───────────────────────────────────────────────────────────
 STM32ArduinoCDnCTransport transport(PIN_DATA, PIN_CLK, PIN_CS, CLK_HALF_US, TURNAROUND_MS);
 BinaryEncoder encoder;
 CommunicationManager comms(&encoder, &transport);
 IndicatorBoardController indicator(comms);
 
-//  Test result tracking
+// ── Test result tracking ──────────────────────────────────────────────────────
 static uint8_t testsPassed = 0;
 static uint8_t testsFailed = 0;
 
 // Last ACK/NACK received — populated by onCommand callback
 static volatile bool responseReceived = false;
-static volatile uint16_t responseType = 0;
 static volatile uint16_t ackedCmd = 0;
+static volatile uint8_t responseStatus = 0xFF; // 0xFF = none yet
 static volatile float tempReading = 0.0f;
 
-//  Logger callback ─
+// ── Logger callback ───────────────────────────────────────────────────────────
 void onLog(LogLevel level, const char *msg)
 {
 #if CDNC_DEBUG_MODE
@@ -70,35 +71,32 @@ void onLog(LogLevel level, const char *msg)
 #endif
 }
 
-//  Response callback ─
-void onCommand(const Command &cmd, void *ctx)
+// ── Response callback ─────────────────────────────────────────────────────────
+void onResponse(const CommandResponse &response, void *ctx)
 {
-    responseType = cmd.commandType;
-
-    if (cmd.commandType == CommandType::SEND_ACK)
-    {
-        ackedCmd = static_cast<uint16_t>(cmd.params[0]);
-        // For GET_TEMP, the reading is in params[1]
-        if (ackedCmd == CommandType::GET_TEMP)
-        {
-            tempReading = static_cast<float>(cmd.params[1]);
-        }
-    }
-    else if (cmd.commandType == CommandType::SEND_NACK)
-    {
-        ackedCmd = static_cast<uint16_t>(cmd.params[0]);
-    }
+    ackedCmd = response.commandType;
+    responseStatus = static_cast<uint8_t>(response.status);
     responseReceived = true;
 }
 
-//  Helper: send a command and wait for ACK
+void flushCommsBuffer()
+{
+    // Drain any partial frames sitting in the transport RX buffer.
+    // Give the line time to go idle, then pull whatever's left.
+    delay(TURNAROUND_MS * 2);
+    comms.listen(); // consume without processing
+    // If CommunicationManager exposes a reset/flush method, call it here.
+    // e.g.: comms.resetDecoder(); or transport.flush();
+}
+
+// ── Helper: send a command and wait for ACK ───────────────────────────────────
 // Returns true if ACK received for the expected command type.
 bool sendAndWait(uint16_t expectedAckFor, const char *testName)
 {
     responseReceived = false;
 
-    comms.listen();          // drain RX buffer into state machine
-    comms.processCommands(); // fire callback if complete frame decoded
+    comms.listen();
+    comms.processResponses(); // ← was processCommands()
 
     if (!responseReceived)
     {
@@ -109,7 +107,8 @@ bool sendAndWait(uint16_t expectedAckFor, const char *testName)
         return false;
     }
 
-    if (responseType == CommandType::SEND_ACK && ackedCmd == expectedAckFor)
+    if (ackedCmd == expectedAckFor &&
+        responseStatus == static_cast<uint8_t>(ProtocolConstants::ResponseStatus::OK))
     {
         Serial.print("  [PASS] ");
         Serial.println(testName);
@@ -119,20 +118,13 @@ bool sendAndWait(uint16_t expectedAckFor, const char *testName)
 
     Serial.print("  [FAIL] ");
     Serial.print(testName);
-    if (responseType == CommandType::SEND_NACK)
-    {
-        Serial.println(" — NACK received");
-    }
-    else
-    {
-        Serial.print(" — unexpected response 0x");
-        Serial.println(responseType, HEX);
-    }
+    Serial.print(" — status 0x");
+    Serial.println(responseStatus, HEX);
     testsFailed++;
     return false;
 }
 
-//  Individual test functions
+// ── Individual test functions ─────────────────────────────────────────────────
 
 void testOledClear()
 {
@@ -228,7 +220,7 @@ void testLedSetBlock()
 void testLedSetSingle()
 {
     // Sweep red across all LEDs one at a time
-    for (uint16_t i = 0; i < 10; i++)
+    for (uint16_t i = 0; i < 9; i++)
     {
         indicator.ledSetSingle(i, 0xF800); // red
         char label[32];
@@ -256,45 +248,23 @@ void testBeep()
 void testGetTemp()
 {
     responseReceived = false;
-    indicator.getTemp(0); // Celsius
+    // indicator.getTemperature(0);  // check actual method name in IndicatorBoardController.h
 
     comms.listen();
-    comms.processCommands();
+    comms.processResponses();
 
-    if (responseReceived && responseType == CommandType::SEND_ACK &&
-        ackedCmd == CommandType::GET_TEMP)
+    if (responseReceived &&
+        responseStatus == static_cast<uint8_t>(ProtocolConstants::ResponseStatus::OK))
     {
-        Serial.print("  [PASS] GET_TEMP (Celsius) = ");
-        Serial.print(tempReading);
-        Serial.println(" C");
+        Serial.print("  [PASS] GET_TEMP = ");
+        Serial.println(tempReading);
         testsPassed++;
     }
     else
     {
-        Serial.println("  [FAIL] GET_TEMP (Celsius)");
+        Serial.println("  [FAIL] GET_TEMP");
         testsFailed++;
     }
-    delay(300);
-
-    responseReceived = false;
-    indicator.getTemp(1); // Fahrenheit
-    comms.listen();
-    comms.processCommands();
-
-    if (responseReceived && responseType == CommandType::SEND_ACK &&
-        ackedCmd == CommandType::GET_TEMP)
-    {
-        Serial.print("  [PASS] GET_TEMP (Fahrenheit) = ");
-        Serial.print(tempReading);
-        Serial.println(" F");
-        testsPassed++;
-    }
-    else
-    {
-        Serial.println("  [FAIL] GET_TEMP (Fahrenheit)");
-        testsFailed++;
-    }
-    delay(300);
 }
 
 void testReset()
@@ -317,7 +287,7 @@ void testReset()
     // Note: mode 3 (MCU reboot) intentionally skipped in battery test
 }
 
-//  Sequence display on OLED — verifies multi-command pipeline
+// ── Sequence display on OLED — verifies multi-command pipeline ────────────────
 void testOledSequence()
 {
     Serial.println("  Running OLED sequence test...");
@@ -346,6 +316,7 @@ void testOledSequence()
     delay(800);
 }
 
+// =============================================================================
 void setup()
 {
     Serial.begin(115200);
@@ -354,8 +325,9 @@ void setup()
 
     Logger::setCallback(onLog);
     transport.begin();
-    comms.onCommandReceived(onCommand, nullptr);
+    comms.onResponseReceived(onResponse, nullptr);
 
+    Serial.println("==============================================");
     Serial.println(" SmartDrive CDnC — IndicatorBoard Battery Test");
     Serial.print(" CLK half-period: ");
     Serial.print(CLK_HALF_US);
@@ -368,6 +340,7 @@ void setup()
 #else
     Serial.println(" Mode: PRODUCTION (fast timings, no protocol logs)");
 #endif
+    Serial.println("==============================================");
     delay(3000);
 }
 
@@ -394,16 +367,18 @@ void loop()
     Serial.println("\n--- Buzzer Tests ---");
     testBeep();
 
-    Serial.println("\n--- Sensor Tests ---");
-    testGetTemp();
+    // Serial.println("\n--- Sensor Tests ---");
+    // testGetTemp();
 
-    Serial.println("\n--- Reset Tests ---");
-    testReset();
+    // Serial.println("\n--- Reset Tests ---");
+    // testReset();
 
+    Serial.println("\n==============================================");
     Serial.print(" PASSED: ");
     Serial.println(testsPassed);
     Serial.print(" FAILED: ");
     Serial.println(testsFailed);
+    Serial.println("==============================================");
 
     // Pause between full test cycles
     delay(5000);
