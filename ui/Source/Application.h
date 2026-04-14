@@ -18,6 +18,8 @@
 #include <Gorgon/UI/Organizers/List.h>
 #include <Gorgon/Widgets/Textbox.h>
 #include <Gorgon/Input/Layer.h>
+#include <Gorgon/GL.h>
+#include <Gorgon/GL/OpenGL.h>
 #include <vector>
 #include <cmath>    
 
@@ -28,16 +30,31 @@ using namespace Gorgon::UI::literals;
 class Application {
 public:
     Application(UI::Window &window);
+    void Init3D();
+    void Update3DView();
     bool Quit();
 
 private:
+    unsigned int fbo3D = 0;
+    unsigned int colorTex3D = 0;
+    unsigned int depthRb3D = 0;
+    
+    unsigned int vao3D = 0;
+    unsigned int vbo3D = 0;
+    unsigned int shaderProgram3D = 0;
+    int vertexCount3D = 0;
+    float modelRotation = 0.0f;
+    
+    int renderW = 853;
+    int renderH = 500;
+    
+    Gorgon::Graphics::Bitmap model3DBitmap;
+
     void buildMainContent();
     void buildTelemetry();
     void buildNavBar();
     void updateNavBarGraphics();
     void buildHUD();
-
-    // Helper Functions for Joystick and Controls
     void applyControlMode(); 
     void drawJoystick(Gorgon::Graphics::Layer& layer, int centerX, int centerY, float knobOffsetX, float knobOffsetY);
 
@@ -49,26 +66,21 @@ private:
     UI::Organizers::Flow     topNavBarOrganizer;
     UI::Organizers::Flow     mainOrganizer;
     UI::Organizers::Flow     topTelemetryOrganizer;
-
-    // ── NAVBAR ELEMENTS ──
     Widgets::Label           navBarTitleLabel;
     Widgets::Layerbox        navBarLeftSpacer;
-    Widgets::Button          btnDashboard, btnAINav, btnModules, btnSettings;
+    Widgets::Button          btnDashboard, btnAINav, btnModules, btnSettings, btnLeftJoy, btnRightJoy;
     Widgets::Layerbox        navBarDisplay;
     Gorgon::Graphics::Layer  navBarLayer;
     Gorgon::Graphics::Bitmap profilePic;
 
-    // ── TELEMETRY ──
     Widgets::Label           lblSpeed, lblBattery, lblIMU, lblGPS;
     Widgets::Layerbox        telemetrySpacer; 
 
-    // ── HUD BACKGROUNDS ──
     Widgets::Layerbox        cameraFeed;
     Gorgon::Graphics::Layer  cameraLayer;
     Gorgon::Graphics::Layer  modelLayer; 
     bool                     is3DViewActive = false; 
 
-    // ── HUD: VIRTUAL JOYSTICKS ──
     Widgets::Label           lblMoveControl, lblArmControl;
     Gorgon::Graphics::Layer  leftJoyLayer, rightJoyLayer;
     Gorgon::Graphics::Bitmap joyBaseTx, joyKnobTx;
@@ -80,14 +92,12 @@ private:
     bool  isRightDragging = false;
     float rightKnobX = 0.0f, rightKnobY = 0.0f;
 
-    // ── HUD: DISCRETE D-PADS (16 Buttons) ──
     Widgets::Button          btnMoveUpFine, btnMoveDownFine, btnMoveLeftFine, btnMoveRightFine;
     Widgets::Button          btnMoveUpCoarse, btnMoveDownCoarse, btnMoveLeftCoarse, btnMoveRightCoarse;
 
     Widgets::Button          btnArmUpFine, btnArmDownFine, btnArmLeftFine, btnArmRightFine;
     Widgets::Button          btnArmUpCoarse, btnArmDownCoarse, btnArmLeftCoarse, btnArmRightCoarse;
 
-    // ── ACTION & TOGGLE BUTTONS ──
     Widgets::Button          btnEStop, btnBoost, btnLights;
     Widgets::Button          btnToggleView;
     Widgets::Button          btnToggleMode;

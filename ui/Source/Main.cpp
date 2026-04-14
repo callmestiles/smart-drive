@@ -60,7 +60,10 @@ int main() {
         allow = app.Quit();
     });
 
-    window.Run();
+    while (!window.IsClosed()) { 
+        app.Update3DView();
+        Gorgon::NextFrame(); 
+    }
 
     return 0;
 }
