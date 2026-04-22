@@ -1,6 +1,0 @@
-(version 1)
-(rule "No Top Layer TH"
-    (constraint clearance (min 3mm))
-    (condition "A.Type == 'Pad' && L == 'F.Cu' && A.Pad_Type == 'Through-hole' && B.Type == 'Track'")
-(severity error)
-)
