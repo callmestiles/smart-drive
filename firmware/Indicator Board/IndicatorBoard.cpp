@@ -18,12 +18,11 @@ IndicatorBoard::IndicatorBoard(
     uint8_t numLeds,
     uint8_t dataPin,
     uint8_t clkPin,
-    uint8_t csPin,
     uint8_t buzzerPin,
     uint8_t tempPin)
-    : _u8g2(u8g2), _leds(ledArray), _numLeds(numLeds), _buzzerPin(buzzerPin), _tempPin(tempPin), _transport(dataPin, clkPin, csPin) // CDnC transport — no Serial dependency
+    : _u8g2(u8g2), _leds(ledArray), _numLeds(numLeds), _buzzerPin(buzzerPin), _tempPin(tempPin), _transport(dataPin, clkPin) // CDnC transport — no Serial dependency
       ,
-      _comms(&_encoder, &_transport), _csPin(csPin) // takes addresses of sibling members — safe
+      _comms(&_encoder, &_transport) // takes addresses of sibling members — safe
 {
 }
 
@@ -60,7 +59,6 @@ void IndicatorBoard::begin()
     }
 }
 
-
 //
 // update() — call every loop(), no delay()
 //
@@ -84,20 +82,19 @@ void IndicatorBoard::update()
     }
 
     // Flush LEDs only when CS is not asserted (bus is idle)
-    if (_ledsDirty && digitalRead(_csPin) == HIGH) {
+    if (_ledsDirty && digitalRead(_csPin) == HIGH)
+    {
         FastLED.show();
         _ledsDirty = false;
     }
 
     // Wait for master — short timeout keeps the loop responsive for the buzzer
-    if (!_transport.waitForCS(100))
+    if (!_transport.waitForFrame())
         return;
 
     _comms.listen();          // receive frame → push to queue
     _comms.processCommands(); // unpack → _handleCommand → dispatch response
-    _transport.waitForCSRelease();
 }
-
 
 // Public hardware API
 // These can also be called directly on the Uno for local control.
@@ -106,7 +103,7 @@ void IndicatorBoard::update()
 void IndicatorBoard::setFCLEDBlock(Color565 color)
 {
     fill_solid(_leds, _numLeds, _unpack565(color));
-    _ledsDirty = true; 
+    _ledsDirty = true;
     // FastLED.show();
 }
 
@@ -115,11 +112,10 @@ void IndicatorBoard::setFCLED(uint16_t index, Color565 color)
     if (index < _numLeds)
     {
         _leds[index] = _unpack565(color);
-        _ledsDirty = true; 
+        _ledsDirty = true;
         // FastLED.show();
     }
 }
-
 
 void IndicatorBoard::setBrightness(uint8_t brightness)
 {
@@ -160,19 +156,23 @@ CRGB IndicatorBoard::_unpack565(Color565 color)
     return CRGB(r, g, b);
 }
 
-void IndicatorBoard::_sendAck(uint16_t originalCmd, const uint8_t seqNum) {
+void IndicatorBoard::_sendAck(uint16_t originalCmd, const uint8_t seqNum)
+{
     _comms.sendResponse(seqNum, originalCmd, ProtocolConstants::ResponseStatus::OK);
 }
 
-void IndicatorBoard::_sendNack(uint16_t originalCmd, const uint8_t seqNum, const char* reason) {
+void IndicatorBoard::_sendNack(uint16_t originalCmd, const uint8_t seqNum, const char *reason)
+{
     LOG(LogLevel::WARNING, reason);
     _comms.sendResponse(seqNum, originalCmd, ProtocolConstants::ResponseStatus::INVALID_PARAMS);
 }
 
 // Static trampoline — recovers the instance and delegates to _handleCommand
-void IndicatorBoard::_commandRouter(const Command& cmd, const uint8_t& seqNum, void* context) {
-    if (context) {
-        static_cast<IndicatorBoard*>(context)->_handleCommand(cmd, seqNum);
+void IndicatorBoard::_commandRouter(const Command &cmd, const uint8_t &seqNum, void *context)
+{
+    if (context)
+    {
+        static_cast<IndicatorBoard *>(context)->_handleCommand(cmd, seqNum);
     }
 }
 
@@ -365,14 +365,19 @@ void IndicatorBoard::_handleCommand(const Command &cmd, const uint8_t seqNum)
 
         // ── Buzzer ────────────────
 
-    case CommandType::BEEP: {
-        if (cmd.params[0].isEmpty()) { _sendNack(cmd.commandType, seqNum, "Missing param"); break; }
+    case CommandType::BEEP:
+    {
+        if (cmd.params[0].isEmpty())
+        {
+            _sendNack(cmd.commandType, seqNum, "Missing param");
+            break;
+        }
         uint16_t dur = static_cast<uint16_t>(cmd.params[0]);
         // Start the clock BEFORE dispatching ACK — dispatch takes ~30-50ms
         digitalWrite(_buzzerPin, HIGH);
         _buzzerEndTime = millis() + dur;
         _isBuzzing = true;
-        _sendAck(cmd.commandType, seqNum);   // now this can take as long as it wants
+        _sendAck(cmd.commandType, seqNum); // now this can take as long as it wants
         break;
     }
 
@@ -380,16 +385,16 @@ void IndicatorBoard::_handleCommand(const Command &cmd, const uint8_t seqNum)
         // GET_TEMP is different — the response carries data, not just status.
         // We read the sensor first (fast, ~1ms), then build a custom ACK.
 
-//     case CommandType::GET_TEMP: {
-//     bool fahrenheit = !cmd.params[0].isEmpty() &&
-//                       (static_cast<uint8_t>(cmd.params[0]) != 0);
-//     float temp = readTemp(fahrenheit);
-//     // GET_TEMP needs to carry data back — use a VALUE_SOURCE response
-//     // or encode temp in a second dispatch. For now, just ACK with status OK
-//     // and handle data return separately when you re-enable this test.
-//     _sendAck(cmd.commandType, seqNum);
-//     break;
-// }
+        //     case CommandType::GET_TEMP: {
+        //     bool fahrenheit = !cmd.params[0].isEmpty() &&
+        //                       (static_cast<uint8_t>(cmd.params[0]) != 0);
+        //     float temp = readTemp(fahrenheit);
+        //     // GET_TEMP needs to carry data back — use a VALUE_SOURCE response
+        //     // or encode temp in a second dispatch. For now, just ACK with status OK
+        //     // and handle data return separately when you re-enable this test.
+        //     _sendAck(cmd.commandType, seqNum);
+        //     break;
+        // }
 
         // ── System ────────────────
 
