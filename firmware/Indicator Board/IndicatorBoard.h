@@ -34,9 +34,10 @@ public:
         uint8_t numLeds,
         uint8_t dataPin,
         uint8_t clkPin,
-        uint8_t csPin,
         uint8_t buzzerPin,
-        uint8_t tempPin);
+        uint8_t tempPin
+
+    );
 
     //  Lifecycle
     void begin();  // init hardware, register callback, show splash screen
@@ -63,18 +64,19 @@ private:
 
     //  SmartDrive comms stack (no heap — direct members)
     BinaryEncoder _encoder;
-    ArduinoCDnCTransport _transport;
+    ArduinoParallelCDnCTransport _transport;
     CommunicationManager _comms;
 
     //  Internal helpers
     static CRGB _unpack565(Color565 color);
-    void _handleCommand(const Command &cmd);
-    void _sendAck(uint16_t originalCmd);
-    void _sendNack(uint16_t originalCmd, const char *reason = "Error");
+    bool _ledsDirty = false;
+    void _handleCommand(const Command &cmd, const uint8_t seqNum);
+    void _sendAck(uint16_t originalCmd, const uint8_t seqNum);
+    void _sendNack(uint16_t originalCmd, const uint8_t seqNum, const char *reason = "Error");
 
     // Static trampoline — CommunicationManager callback must be a free function
     // or static method. Recovers the IndicatorBoard instance via context pointer.
-    static void _commandRouter(const Command &cmd, void *context);
+    static void _commandRouter(const Command &cmd, const uint8_t &seqNum, void *context);
 };
 
 #endif // INDICATOR_BOARD_H
