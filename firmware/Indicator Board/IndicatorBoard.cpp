@@ -22,7 +22,7 @@ IndicatorBoard::IndicatorBoard(
     uint8_t tempPin)
     : _u8g2(u8g2), _leds(ledArray), _numLeds(numLeds), _buzzerPin(buzzerPin), _tempPin(tempPin), _transport(dataPin, clkPin) // CDnC transport — no Serial dependency
       ,
-      _comms(&_encoder, &_transport) // takes addresses of sibling members — safe
+      _comms(&_encoder, &_transport), _clkPin(clkPin) // takes addresses of sibling members — safe
 {
 }
 
@@ -81,21 +81,29 @@ void IndicatorBoard::update()
         _isBuzzing = false;
     }
 
-    // Flush LEDs only when CS is not asserted (bus is idle)
-    if (_ledsDirty && digitalRead(_csPin) == HIGH)
+    // Wait for master — short timeout keeps the loop responsive for the buzzer
+    if (!_transport.waitForFrame())
+    {
+
+        // Bus idle (timeout fired) — safe to flush now
+        if (_ledsDirty)
+        {
+            FastLED.show();
+            _ledsDirty = false;
+        }
+
+        return;
+    }
+    _comms.listen();          // receive frame → push to queue
+    _comms.processCommands(); // unpack → _handleCommand → dispatch response
+
+    // Transaction complete — CLK is LOW, master is processing our ACK
+    if (_ledsDirty)
     {
         FastLED.show();
         _ledsDirty = false;
     }
-
-    // Wait for master — short timeout keeps the loop responsive for the buzzer
-    if (!_transport.waitForFrame())
-        return;
-
-    _comms.listen();          // receive frame → push to queue
-    _comms.processCommands(); // unpack → _handleCommand → dispatch response
 }
-
 // Public hardware API
 // These can also be called directly on the Uno for local control.
 //
@@ -305,7 +313,7 @@ void IndicatorBoard::_handleCommand(const Command &cmd, const uint8_t seqNum)
         uint8_t fontId = static_cast<uint8_t>(cmd.params[0]);
         if (fontId >= FONT_COUNT)
         {
-            _sendNack(cmd.commandType, "Bad font");
+            _sendNack(cmd.commandType, seqNum, "Bad font");
             break;
         }
         _sendAck(cmd.commandType, seqNum);
@@ -355,7 +363,7 @@ void IndicatorBoard::_handleCommand(const Command &cmd, const uint8_t seqNum)
         uint16_t index = static_cast<uint16_t>(cmd.params[0]);
         if (index >= _numLeds)
         {
-            _sendNack(cmd.commandType, "Bad index");
+            _sendNack(cmd.commandType, seqNum, "Bad index");
             break;
         }
         _sendAck(cmd.commandType, seqNum);
@@ -425,7 +433,7 @@ void IndicatorBoard::_handleCommand(const Command &cmd, const uint8_t seqNum)
     }
 
     default:
-        _sendNack(cmd.commandType, "Unknown");
+        _sendNack(cmd.commandType, seqNum, "Unknown");
         break;
     }
 }

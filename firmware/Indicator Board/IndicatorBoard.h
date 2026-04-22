@@ -57,6 +57,7 @@ private:
     uint8_t _numLeds;
     uint8_t _buzzerPin;
     uint8_t _tempPin;
+    uint8_t _clkPin;
 
     //  Non-blocking buzzer state
     uint32_t _buzzerEndTime = 0;
