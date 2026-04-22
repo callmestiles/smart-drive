@@ -81,6 +81,7 @@ void IndicatorBoard::update()
         _isBuzzing = false;
     }
 
+
     // Wait for master — short timeout keeps the loop responsive for the buzzer
     if (!_transport.waitForFrame())
     {
