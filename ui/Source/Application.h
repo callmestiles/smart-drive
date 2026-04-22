@@ -1,107 +1,117 @@
 #pragma once
 
+#include "DPadWidget.h"
+#include "JoystickWidget.h"
 #include <Gorgon/Animation.h>
 #include <Gorgon/Animation/ControlledTimer.h>
-#include <Gorgon/Graphics/Animations.h>
-#include <Gorgon/Graphics/Layer.h>
-#include <Gorgon/Graphics/TextureAnimation.h>
-#include <Gorgon/UI/Window.h>
-#include <Gorgon/UI/Organizers/Flow.h>
-#include <Gorgon/Graphics/Bitmap.h>
-#include <Gorgon/Widgets/Composer.h>
-#include <Gorgon/Widgets/Label.h>
-#include <Gorgon/Widgets/Panel.h>
-#include <Gorgon/Widgets/Layerbox.h>
-#include <Gorgon/Widgets/Button.h>
-#include <Gorgon/Widgets/GeometryBoxes.h>
-#include <Gorgon/Widgets/Window.h>
-#include <Gorgon/UI/Organizers/List.h>
-#include <Gorgon/Widgets/Textbox.h>
-#include <Gorgon/Input/Layer.h>
 #include <Gorgon/GL.h>
 #include <Gorgon/GL/OpenGL.h>
+#include <Gorgon/Graphics/Animations.h>
+#include <Gorgon/Graphics/Bitmap.h>
+#include <Gorgon/Graphics/Layer.h>
+#include <Gorgon/Graphics/TextureAnimation.h>
+#include <Gorgon/Input/Layer.h>
+#include <Gorgon/UI/Organizers/Flow.h>
+#include <Gorgon/UI/Organizers/List.h>
+#include <Gorgon/UI/Window.h>
+#include <Gorgon/Widgets/Button.h>
+#include <Gorgon/Widgets/Composer.h>
+#include <Gorgon/Widgets/GeometryBoxes.h>
+#include <Gorgon/Widgets/Label.h>
+#include <Gorgon/Widgets/Layerbox.h>
+#include <Gorgon/Widgets/Panel.h>
+#include <Gorgon/Widgets/Textbox.h>
+#include <Gorgon/Widgets/Window.h>
+#include <cmath>
 #include <vector>
-#include <cmath>    
 
-namespace UI      = Gorgon::UI;
+namespace UI = Gorgon::UI;
 namespace Widgets = Gorgon::Widgets;
 using namespace Gorgon::UI::literals;
 
 class Application {
 public:
-    Application(UI::Window &window);
-    void Init3D();
-    void Update3DView();
-    bool Quit();
+  Application(UI::Window &window);
+  void Init3D();
+  void Update3DView();
+  bool Quit();
 
 private:
-    unsigned int fbo3D = 0;
-    unsigned int colorTex3D = 0;
-    unsigned int depthRb3D = 0;
-    
-    unsigned int vao3D = 0;
-    unsigned int vbo3D = 0;
-    unsigned int shaderProgram3D = 0;
-    int vertexCount3D = 0;
-    float modelRotation = 0.0f;
-    
-    int renderW = 853;
-    int renderH = 500;
-    
-    Gorgon::Graphics::Bitmap model3DBitmap;
+  unsigned int fbo3D = 0;
+  unsigned int colorTex3D = 0;
+  unsigned int depthRb3D = 0;
 
-    void buildMainContent();
-    void buildTelemetry();
-    void buildNavBar();
-    void updateNavBarGraphics();
-    void buildHUD();
-    void applyControlMode(); 
-    void drawJoystick(Gorgon::Graphics::Layer& layer, int centerX, int centerY, float knobOffsetX, float knobOffsetY);
+  unsigned int vao3D = 0;
+  unsigned int vbo3D = 0;
+  unsigned int shaderProgram3D = 0;
+  int vertexCount3D = 0;
+  float modelRotation = 0.0f;
 
-    Widgets::Panel           mainPanel;
-    Widgets::Panel           topNavBarPanel;
-    Widgets::Panel           topTelemetryPanel;
-    Widgets::Panel           bottomContentPanel;
+  int renderW = 853;
+  int renderH = 600;
 
-    UI::Organizers::Flow     topNavBarOrganizer;
-    UI::Organizers::Flow     mainOrganizer;
-    UI::Organizers::Flow     topTelemetryOrganizer;
-    Widgets::Label           navBarTitleLabel;
-    Widgets::Layerbox        navBarLeftSpacer;
-    Widgets::Button          btnDashboard, btnAINav, btnModules, btnSettings, btnLeftJoy, btnRightJoy;
-    Widgets::Layerbox        navBarDisplay;
-    Gorgon::Graphics::Layer  navBarLayer;
-    Gorgon::Graphics::Bitmap profilePic;
+  Gorgon::Graphics::Bitmap model3DBitmap;
 
-    Widgets::Label           lblSpeed, lblBattery, lblIMU, lblGPS;
-    Widgets::Layerbox        telemetrySpacer; 
+  void buildMainContent();
+  void buildTelemetry();
+  void buildNavBar();
+  void updateNavBarGraphics();
+  void buildHUD();
+  void applyControlMode();
+  void drawJoystick(Gorgon::Graphics::Layer &layer, int centerX, int centerY,
+                    float knobOffsetX, float knobOffsetY);
 
-    Widgets::Layerbox        cameraFeed;
-    Gorgon::Graphics::Layer  cameraLayer;
-    Gorgon::Graphics::Layer  modelLayer; 
-    bool                     is3DViewActive = false; 
+  Widgets::Panel mainPanel;
+  Widgets::Panel topNavBarPanel;
+  Widgets::Panel topTelemetryPanel;
+  Widgets::Panel bottomContentPanel;
 
-    Widgets::Label           lblMoveControl, lblArmControl;
-    Gorgon::Graphics::Layer  leftJoyLayer, rightJoyLayer;
-    Gorgon::Graphics::Bitmap joyBaseTx, joyKnobTx;
-    Gorgon::Input::Layer mouseInputLayer;
-    
-    bool  isLeftDragging = false;
-    float leftKnobX = 0.0f, leftKnobY = 0.0f;
-    
-    bool  isRightDragging = false;
-    float rightKnobX = 0.0f, rightKnobY = 0.0f;
+  UI::Organizers::Flow topNavBarOrganizer;
+  UI::Organizers::Flow mainOrganizer;
+  UI::Organizers::Flow topTelemetryOrganizer;
+  Widgets::Label navBarTitleLabel;
+  Widgets::Layerbox navBarLeftSpacer;
+  Widgets::Button btnDashboard, btnAINav, btnModules, btnSettings, btnLeftJoy,
+      btnRightJoy;
+  Widgets::Layerbox navBarDisplay;
+  Gorgon::Graphics::Layer navBarLayer;
+  Gorgon::Graphics::Bitmap profilePic;
 
-    Widgets::Button          btnMoveUpFine, btnMoveDownFine, btnMoveLeftFine, btnMoveRightFine;
-    Widgets::Button          btnMoveUpCoarse, btnMoveDownCoarse, btnMoveLeftCoarse, btnMoveRightCoarse;
+  Widgets::Label lblSpeed, lblBattery, lblIMU, lblGPS;
+  Widgets::Layerbox telemetrySpacer;
 
-    Widgets::Button          btnArmUpFine, btnArmDownFine, btnArmLeftFine, btnArmRightFine;
-    Widgets::Button          btnArmUpCoarse, btnArmDownCoarse, btnArmLeftCoarse, btnArmRightCoarse;
+  Widgets::Layerbox cameraFeed;
+  Gorgon::Graphics::Layer cameraLayer;
+  Gorgon::Graphics::Layer modelLayer;
+  bool is3DViewActive = false;
 
-    Widgets::Button          btnEStop, btnBoost, btnLights;
-    Widgets::Button          btnToggleView;
-    Widgets::Button          btnToggleMode;
-    bool                     isJoystickMode = false; // Tracks D-Pad vs Joystick mode
+  Widgets::Label lblMoveControl, lblArmControl;
+  Gorgon::Graphics::Layer leftJoyLayer, rightJoyLayer;
+  Gorgon::Graphics::Bitmap joyBaseTx, joyKnobTx;
+  Gorgon::Input::Layer mouseInputLayer;
 
-    UI::Window              &window;
+  bool isLeftDragging = false;
+  float leftKnobX = 0.0f, leftKnobY = 0.0f;
+
+  bool isRightDragging = false;
+  float rightKnobX = 0.0f, rightKnobY = 0.0f;
+
+  Widgets::Button btnMoveUpFine, btnMoveDownFine, btnMoveLeftFine,
+      btnMoveRightFine;
+  Widgets::Button btnMoveUpCoarse, btnMoveDownCoarse, btnMoveLeftCoarse,
+      btnMoveRightCoarse;
+
+  Widgets::Button btnArmUpFine, btnArmDownFine, btnArmLeftFine, btnArmRightFine;
+  Widgets::Button btnArmUpCoarse, btnArmDownCoarse, btnArmLeftCoarse,
+      btnArmRightCoarse;
+
+  Widgets::Button btnEStop, btnBoost, btnLights;
+  Widgets::Button btnToggleView;
+  Widgets::Button btnToggleMode;
+  bool isJoystickMode = false; // Tracks D-Pad vs Joystick mode
+
+  JoystickWidget leftJoystick;
+  DPadWidget leftDPad;
+
+  UI::Window &window;
 };
