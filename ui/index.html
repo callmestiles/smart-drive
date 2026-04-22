@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SmartDrive</title>
+    <style>
+        :root {
+            --bg: #121212; --surface: #1e1e1e; --primary: #bb86fc; 
+            --danger: #cf6679; --text: #ffffff;
+        }
+        body {
+            margin: 0; 
+            background: var(--bg); 
+            color: var(--text);
+            font-family: system-ui, sans-serif; 
+            overflow: hidden;
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh;
+        }
+        
+        header {
+            padding: 10px 20px; 
+            background: var(--surface); 
+            display: flex;
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid #333;
+        }
+        .status { 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-size: 14px; 
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: red; }
+        .connected .dot { background: #03dac6; }
+
+        /* Core Layout: Defaults to Portrait (Column) */
+        .app-body {
+            display: flex; flex-direction: column; flex: 1; overflow: hidden;
+        }
+        .camera-container {
+            flex: 1; background: #000; display: flex; align-items: center; justify-content: center;
+        }
+        .controls-container {
+            padding: 15px; display: flex; flex-direction: column; gap: 15px;
+            background: var(--bg); overflow-y: auto;
+        }
+
+        /* Landscape Override */
+        @media (orientation: landscape) {
+            /* .app-body { flex-direction: row; } */
+            .camera-container { flex: 2; border-right: 1px solid #333; }
+            .controls-container { flex: 1; min-width: 280px; }
+        }
+
+        /* Base Controls */
+        .primary-controls { display: flex; justify-content: space-between; align-items: center; }
+        .d-pad { display: grid; grid-template-columns: repeat(3, 50px); gap: 5px; }
+        .btn {
+            height: 50px; background: var(--surface); border: none; border-radius: 8px;
+            color: var(--text); font-size: 20px; touch-action: manipulation;
+        }
+        .btn:active { background: var(--primary); }
+        .up { grid-column: 2; grid-row: 1; }
+        .left { grid-column: 1; grid-row: 2; }
+        .right { grid-column: 3; grid-row: 2; }
+        .down { grid-column: 2; grid-row: 3; }
+
+        .e-stop {
+            width: 5rem; 
+            height: 5rem; 
+            border-radius: 50%; 
+            background: var(--danger);
+            border: 3px solid #fff; 
+            color: white; 
+            font-weight: bold; 
+            box-shadow: 0 0 15px rgba(207,102,121,0.4);
+        }
+
+        /* Modular Section */
+        .module-card {
+            background: var(--surface); padding: 10px; border-radius: 8px; margin-top: 10px;
+        }
+        .slider-group { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+        input[type="range"] { width: 100%; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div id="ui-title" style="font-weight: bold;">SmartDrive</div>
+        <div id="connection-status" class="status"><div class="dot"></div> <span id="ui-status">Offline</span></div>
+    </header>
+
+    <div class="app-body">
+        <div class="camera-container">
+            <img id="cam-stream" src="/stream" style="max-width: 100%; max-height: 100%;" alt="Camera Offline">
+        </div>
+
+        <div class="controls-container">
+            <div class="primary-controls">
+                <div class="d-pad">
+                    <button class="btn up" data-cmd="F">▲</button>
+                    <button class="btn left" data-cmd="L">◀</button>
+                    <button class="btn right" data-cmd="R">▶</button>
+                    <button class="btn down" data-cmd="B">▼</button>
+                </div>
+                <button class="e-stop" id="ui-stop" data-cmd="STOP">STOP</button>
+            </div>
+
+            <div id="dynamic-modules"></div>
+        </div>
+    </div>
+
+    <script>
+        // Localization Dictionary
+        const lang = window.location.pathname.includes('/tr') ? 'tr' : 'en';
+        const dict = {
+            en: { title: "SmartDrive", status_on: "Connected", status_off: "Offline", stop: "STOP", arm: "Robotic Arm", base: "Base", gripper: "Gripper" },
+            tr: { title: "SmartDrive", status_on: "Bağlandı", status_off: "Çevrimdışı", stop: "DUR", arm: "Robot Kol", base: "Gövde", gripper: "Kıskaç" }
+        };
+
+        // Apply translations
+        document.getElementById('ui-title').innerText = dict[lang].title;
+        document.getElementById('ui-status').innerText = dict[lang].status_off;
+        document.getElementById('ui-stop').innerText = dict[lang].stop;
+
+        const wsGateway = `ws://${window.location.hostname}/ws`;
+        let ws;
+
+        function initWebSocket() {
+            ws = new WebSocket(wsGateway);
+            ws.onopen = () => {
+                document.getElementById('connection-status').classList.add('connected');
+                document.getElementById('ui-status').innerText = dict[lang].status_on;
+            };
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if(data.event === "module_detected") {
+                    renderModule(data.type);
+                }
+            };
+            ws.onclose = () => {
+                document.getElementById('connection-status').classList.remove('connected');
+                document.getElementById('ui-status').innerText = dict[lang].status_off;
+                setTimeout(initWebSocket, 2000);
+            };
+        }
+
+        function sendCommand(cmd, val = null) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ c: cmd, v: val }));
+            }
+        }
+
+        // Handle Base Controls
+        document.querySelectorAll('.btn').forEach(btn => {
+            const cmd = btn.getAttribute('data-cmd');
+            btn.addEventListener('touchstart', (e) => { e.preventDefault(); sendCommand(cmd); }, {passive: false});
+            btn.addEventListener('touchend', (e) => { e.preventDefault(); if(cmd !== 'STOP') sendCommand('S'); });
+        });
+
+        document.querySelector('.e-stop').addEventListener('touchstart', () => sendCommand('STOP'));
+
+        // Dynamic Module Generator
+        function renderModule(type) {
+            const container = document.getElementById('dynamic-modules');
+            if(type === "arm" && !document.getElementById('mod-arm')) {
+                container.innerHTML += `
+                    <div class="module-card" id="mod-arm">
+                        <div style="font-size: 14px; font-weight: bold; color: var(--primary);">${dict[lang].arm}</div>
+                        <div class="slider-group">
+                            <label style="font-size: 12px;">${dict[lang].base}</label>
+                            <input type="range" min="0" max="180" value="90" oninput="sendCommand('ARM_BASE', this.value)">
+                            <label style="font-size: 12px;">${dict[lang].gripper}</label>
+                            <input type="range" min="0" max="180" value="90" oninput="sendCommand('ARM_GRIP', this.value)">
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        window.addEventListener('load', initWebSocket);
+    </script>
+</body>
+</html>

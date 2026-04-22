@@ -1,4 +1,3 @@
-// THIS MUST BE DEFINED EXACTLY ONCE BEFORE INCLUDING THE HEADER
 #define TINYOBJLOADER_IMPLEMENTATION
 #include "tiny_obj_loader.h"
 
@@ -6,7 +5,7 @@
 #include <Gorgon/Graphics/BlankImage.h>
 #include <iostream>
 #include <cmath> 
-#include <cstring> // For memcpy
+#include <cstring>
 
 Application::Application(UI::Window &window) : window(window) {
 
@@ -16,8 +15,6 @@ Application::Application(UI::Window &window) : window(window) {
     mainPanel.AttachOrganizer(mainOrganizer);
         
     buildMainContent();
-
-    // ── LOAD GRAPHICS ASSETS ──
     profilePic.Import("profile.png"); 
     profilePic.Prepare(); 
         
@@ -26,8 +23,6 @@ Application::Application(UI::Window &window) : window(window) {
         
     joyKnobTx.Import("mobile-controls-1/button_circle.png"); 
     joyKnobTx.Prepare();
-
-    // ── VIEW TOGGLE EVENT ──
     btnToggleView.ClickEvent.Register([this]() {
         this->is3DViewActive = !this->is3DViewActive;
         this->cameraLayer.Clear();
@@ -41,18 +36,12 @@ Application::Application(UI::Window &window) : window(window) {
             std::cout << "Switched to Camera Feed\n";
         }
     });
-
-    // ── CONTROL MODE TOGGLE EVENT ──
     btnToggleMode.ClickEvent.Register([this]() {
         this->isJoystickMode = !this->isJoystickMode;
         this->applyControlMode();
         std::cout << "Control Mode Switched!\n";
     });
-
-    // ── GLOBAL MOUSE TRACKING FOR JOYSTICKS ──
     window.Add(mouseInputLayer);
-
-    // 1. GRAB JOYSTICK
     mouseInputLayer.SetDown([this](auto& layer, auto pos, auto btn) {
         if (!this->isJoystickMode) return;
         
@@ -78,8 +67,6 @@ Application::Application(UI::Window &window) : window(window) {
             std::cout << "-> Right Joystick GRABBED!\n";
         }
     });
-
-    // 2. DRAG JOYSTICK
     mouseInputLayer.SetMove([this](auto& layer, auto pos) {
         if (!this->isJoystickMode) return;
 
@@ -117,8 +104,6 @@ Application::Application(UI::Window &window) : window(window) {
             this->drawJoystick(this->rightJoyLayer, rightCenterX, centerY, dx, dy);
         }
     });
-
-    // 3. RELEASE JOYSTICK
     mouseInputLayer.SetUp([this](auto& layer, auto pos, auto btn) {
         int winW = this->mainPanel.GetInteriorSize().Width;
         int winH = this->mainPanel.GetInteriorSize().Height;
@@ -144,16 +129,11 @@ Application::Application(UI::Window &window) : window(window) {
         updateNavBarGraphics();
         applyControlMode();
     });
-
-    // NOTE: Init3D() is purposely removed from here! We use lazy initialization now.
 }
 
 void Application::Init3D() {
-    // Save Gorgon's current FBO state just in case
     int previousFBO;
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previousFBO);
-
-    // 1. SETUP OFFLINE FRAMEBUFFER (FBO)
     glGenFramebuffers(1, &fbo3D);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo3D);
 
@@ -172,8 +152,6 @@ void Application::Init3D() {
     }
 
     glBindFramebuffer(GL_FRAMEBUFFER, previousFBO);
-
-    // 2. COMPILE GLSL SHADERS
     const char* vertexShaderSource = R"(
         #version 330 core
         layout (location = 0) in vec3 aPos;
@@ -228,14 +206,10 @@ void Application::Init3D() {
     glLinkProgram(shaderProgram3D);
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
-
-    // 3. LOAD 3D MODEL (.OBJ)
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
     std::vector<tinyobj::material_t> materials;
     std::string warn, err;
-
-    // Check your console to ensure this actually returns TRUE!
     bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, "car.obj");
 
     std::vector<float> vertices;
@@ -256,13 +230,10 @@ void Application::Init3D() {
             }
         }
         vertexCount3D = vertices.size() / 6; 
-
-        // ── THE MAGIC FIX: CPU AUTO-CENTERING & SCALING ──
         if (vertexCount3D > 0) {
             float minX = 999999.0f, minY = 999999.0f, minZ = 999999.0f;
             float maxX = -999999.0f, maxY = -999999.0f, maxZ = -999999.0f;
             
-            // Find the physical boundaries of the model
             for (size_t i = 0; i < vertices.size(); i += 6) {
                 float vx = vertices[i+0]; float vy = vertices[i+1]; float vz = vertices[i+2];
                 if (vx < minX) minX = vx; if (vx > maxX) maxX = vx;
@@ -270,7 +241,6 @@ void Application::Init3D() {
                 if (vz < minZ) minZ = vz; if (vz > maxZ) maxZ = vz;
             }
             
-            // Calculate center and maximum dimension
             float cx = (minX + maxX) / 2.0f;
             float cy = (minY + maxY) / 2.0f;
             float cz = (minZ + maxZ) / 2.0f;
@@ -278,10 +248,8 @@ void Application::Init3D() {
             float maxDim = std::max(std::max(maxX - minX, maxY - minY), maxZ - minZ);
             if (maxDim == 0.0f) maxDim = 1.0f;
             
-            // 1.5 ensures the car takes up 75% of your [-1 to 1] screen space
             float scale = 1.5f / maxDim; 
             
-            // Push every vertex to the center and shrink it
             for (size_t i = 0; i < vertices.size(); i += 6) {
                 vertices[i+0] = (vertices[i+0] - cx) * scale;
                 vertices[i+1] = (vertices[i+1] - cy) * scale;
@@ -293,7 +261,6 @@ void Application::Init3D() {
         std::cout << "Warning: Failed to load car.obj! Check your file path.\n";
     }
 
-    // 4. UPLOAD MESH TO GPU
     glGenVertexArrays(1, &vao3D);
     glGenBuffers(1, &vbo3D);
 
@@ -312,35 +279,28 @@ void Application::Init3D() {
 void Application::Update3DView() {
     if (!is3DViewActive) return;
 
-    // ── 1. WAKE UP THE GPU CONTEXT ──
-    // This tells Gorgon: "Make sure the graphics card is listening to ME right now!"
     this->window.activatecontext();
 
-    // ── 2. LAZY INITIALIZATION ──
     static bool isInitialized = false;
     if (!isInitialized) {
         Init3D();
         isInitialized = true;
     }
-
-    // ── 3. SAVE GORGON'S PREVIOUS GL STATE ──
     int previousFBO;
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previousFBO);
     
     int oldViewport[4];
     glGetIntegerv(GL_VIEWPORT, oldViewport);
 
-    // ── 4. BIND FBO AND RENDER 3D MODEL ──
     glBindFramebuffer(GL_FRAMEBUFFER, fbo3D);
     glViewport(0, 0, renderW, renderH);
     glEnable(GL_DEPTH_TEST);
 
-    glClearColor(0.1f, 0.15f, 0.2f, 1.0f); // Dark dashboard background
+    glClearColor(0.1f, 0.15f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glUseProgram(shaderProgram3D);
     
-    // Spin the car slightly every frame!
     modelRotation += 0.02f; 
     int angleLoc = glGetUniformLocation(shaderProgram3D, "u_angle");
     glUniform1f(angleLoc, modelRotation);
@@ -349,16 +309,13 @@ void Application::Update3DView() {
     glDrawArrays(GL_TRIANGLES, 0, vertexCount3D);
     glBindVertexArray(0);
 
-    // ── 5. READ PIXELS FROM GPU TO CPU ──
     std::vector<unsigned char> rgba(renderW * renderH * 4);
     glReadPixels(0, 0, renderW, renderH, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
 
-    // ── 6. RESTORE GORGON'S STATE SO THE UI DOESN'T BREAK! ──
     glBindFramebuffer(GL_FRAMEBUFFER, previousFBO);
     glViewport(oldViewport[0], oldViewport[1], oldViewport[2], oldViewport[3]);
     glDisable(GL_DEPTH_TEST);
 
-    // ── 7. VERTICALLY FLIP THE PIXELS ──
     int rowSize = renderW * 4;
     std::vector<unsigned char> flipped(renderW * renderH * 4);
     for (int y = 0; y < renderH; ++y) {
@@ -366,7 +323,6 @@ void Application::Update3DView() {
         std::memcpy(&flipped[flippedY * rowSize], &rgba[y * rowSize], rowSize);
     }
 
-    // ── 8. DRAW TO THE UI LAYER ──
     model3DBitmap.Assign(flipped.data(), {static_cast<int>(renderW), static_cast<int>(renderH)}, Gorgon::Graphics::ColorMode::RGBA);
     model3DBitmap.Prepare();
 
@@ -442,7 +398,6 @@ void Application::buildHUD() {
     bottomContentPanel.Add(lblMoveControl);
     bottomContentPanel.Add(lblArmControl);
 
-    // 16 D-Pad Buttons setup
     btnMoveUpFine.Text = "^"; btnMoveUpCoarse.Text = "^^";
     btnMoveDownFine.Text = "v"; btnMoveDownCoarse.Text = "vv";
     btnMoveLeftFine.Text = "<"; btnMoveLeftCoarse.Text = "<<";
@@ -501,8 +456,7 @@ void Application::buildHUD() {
 void Application::applyControlMode() {
     if (isJoystickMode) {
         btnToggleMode.Text = "MODE: JOY";
-                
-        // Hide D-Pads safely off screen without throwing a Dimension error!
+            
         btnMoveUpFine.Move(-1000, -1000); btnMoveUpCoarse.Move(-1000, -1000);
         btnMoveDownFine.Move(-1000, -1000); btnMoveDownCoarse.Move(-1000, -1000);
         btnMoveLeftFine.Move(-1000, -1000); btnMoveLeftCoarse.Move(-1000, -1000);
@@ -528,8 +482,6 @@ void Application::applyControlMode() {
                 
         leftJoyLayer.Clear();
         rightJoyLayer.Clear();
-
-        // Show D-Pads at your original anchor percentages
         btnMoveUpFine.Move(13_perc, 36_perc);     btnMoveUpCoarse.Move(13_perc, 28_perc);
         btnMoveDownFine.Move(13_perc, 52_perc);   btnMoveDownCoarse.Move(13_perc, 60_perc);
         btnMoveLeftFine.Move(9_perc, 44_perc);    btnMoveLeftCoarse.Move(5_perc, 44_perc);
