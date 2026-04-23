@@ -20,6 +20,10 @@
 #include <FastLED.h>
 #include <SmartDrive.h>
 
+#define SLAVE_ID 0
+#define PROTOCOL_REVISION 1
+#define SLAVE_CAPABILITIES 0x0000 // expand as features are added
+
 typedef uint16_t Color565;
 
 class IndicatorBoard

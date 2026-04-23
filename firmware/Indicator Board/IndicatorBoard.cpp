@@ -49,7 +49,9 @@ void IndicatorBoard::begin()
     // OLED splash
     if (_u8g2)
     {
+        Serial.println("before oled.begin");
         _u8g2->begin();
+        Serial.println("after oled.begin");
         _u8g2->setFont(u8g2_font_ncenB08_tr);
         _u8g2->firstPage();
         do
@@ -81,10 +83,8 @@ void IndicatorBoard::update()
         _isBuzzing = false;
     }
 
-
     // Wait for master — short timeout keeps the loop responsive for the buzzer
-    if (!_transport.waitForFrame())
-    {
+    if (!_transport.waitForFrame()){
 
         // Bus idle (timeout fired) — safe to flush now
         if (_ledsDirty)
@@ -92,9 +92,10 @@ void IndicatorBoard::update()
             FastLED.show();
             _ledsDirty = false;
         }
-
+        Serial.println("waitForFrame timeout");  //debug
         return;
     }
+    Serial.println("frame received!");  //debug
     _comms.listen();          // receive frame → push to queue
     _comms.processCommands(); // unpack → _handleCommand → dispatch response
 
@@ -105,6 +106,7 @@ void IndicatorBoard::update()
         _ledsDirty = false;
     }
 }
+
 // Public hardware API
 // These can also be called directly on the Uno for local control.
 //
@@ -200,6 +202,22 @@ void IndicatorBoard::_handleCommand(const Command &cmd, const uint8_t seqNum)
 {
     switch (cmd.commandType)
     {
+
+    case CommandType::DISCOVERY:
+    {
+        // No generic ACK — build and send a SEND_ID response directly.
+        // SEND_ID carries: id (UINT8), protocol_revision (UINT8), slave_capabilities (UINT16)
+        Command sendId;
+        sendId.commandType = CommandType::SEND_ID;
+        sendId.params[0] = SLAVE_ID;               // uint8_t — this board's assigned ID
+        sendId.params[1] = PROTOCOL_REVISION;       // uint8_t
+        sendId.params[2] = SLAVE_CAPABILITIES;      // uint16_t
+
+        SerializedData response = _encoder.serializeCommand(
+            sendId, ProtocolConstants::SEQ_NUM_FIRE_AND_FORGET);
+        _transport.send(response);
+        break;
+    }
 
         // ── OLED ─────────────────
 
