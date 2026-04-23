@@ -18,6 +18,11 @@
 #include <FastLED.h>
 #include "IndicatorBoard.h"
 
+#define SLAVE_ID            0
+#define PROTOCOL_REVISION   1
+#define SLAVE_CAPABILITIES  0x0000   // expand as features are added
+
+
 //  Pin definitions
 #define PIN_DATA 4
 #define PIN_CLK 3
