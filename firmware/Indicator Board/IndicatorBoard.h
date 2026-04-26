@@ -20,6 +20,10 @@
 #include <FastLED.h>
 #include <SmartDrive.h>
 
+#define SLAVE_ID 0
+#define PROTOCOL_REVISION 1
+#define SLAVE_CAPABILITIES 0x0000 // expand as features are added
+
 typedef uint16_t Color565;
 
 class IndicatorBoard
@@ -57,6 +61,7 @@ private:
     uint8_t _numLeds;
     uint8_t _buzzerPin;
     uint8_t _tempPin;
+    uint8_t _clkPin;
 
     //  Non-blocking buzzer state
     uint32_t _buzzerEndTime = 0;

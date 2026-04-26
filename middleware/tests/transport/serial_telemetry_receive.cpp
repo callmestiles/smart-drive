@@ -9,7 +9,7 @@
 #include <csignal>
 
 #include "smartdrive/core/CommunicationManager.h"
-#include "smartdrive/transport/PcSerialTransport.h"
+#include "../../include/smartdrive/transport/serial/PcSerialTransport.h"
 #include "smartdrive/protocol/BinaryEncoder.h"
 #include "smartdrive/generated/TelemetrySourceIDs.h"
 
@@ -41,12 +41,6 @@ int main() {
            case TelemetrySource::BOARD_TEMPERATURE: {
                auto voltage = data.unpack<float>();
                std::cout << "Temperature: " << voltage << std::endl;
-               break;
-           }
-
-           case TelemetrySource::BOARD_VOLTAGE : {
-               auto voltage = data.unpack<float>();
-               std::cout << "Voltage: " << voltage << std::endl;
                break;
            }
        }

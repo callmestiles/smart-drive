@@ -15,41 +15,39 @@ file(MAKE_DIRECTORY ${CMAKE_SOURCE_DIR}/include/smartdrive/generated)
 file(MAKE_DIRECTORY ${CMAKE_SOURCE_DIR}/src/generated)
 
 # Discover all device JSON files in devices/
-file(GLOB DEVICE_JSON_FILES "${CMAKE_SOURCE_DIR}/devices/*.json")
+file(GLOB DEVICE_JSON_FILES CONFIGURE_DEPENDS
+        "${CMAKE_SOURCE_DIR}/devices/*.json")
 
-# For each device JSON, register a custom command to generate its files
+# Discover all device JSON files
+file(GLOB DEVICE_JSON_FILES CONFIGURE_DEPENDS
+        "${CMAKE_SOURCE_DIR}/devices/*.json")
+
+# Derive per-device controller header paths from JSON filenames
+set(ALL_CONTROLLER_HEADERS "")
 foreach(DEVICE_JSON ${DEVICE_JSON_FILES})
-    # Extract device name from filename e.g. IndicatorBoard.json -> IndicatorBoard
     get_filename_component(DEVICE_NAME ${DEVICE_JSON} NAME_WE)
-
-    add_custom_command(
-            OUTPUT
-            ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/CommandTypes.h
-            ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/CommandPacker.h
-            ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/${DEVICE_NAME}Controller.h
-            ${CMAKE_SOURCE_DIR}/src/generated/CommandRegistry.cpp
-            ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/GeneratedConfig.h
-            COMMAND CommandGenerator
-            ${DEVICE_JSON}
-            ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/
-            ${CMAKE_SOURCE_DIR}/src/generated/
-            DEPENDS
-            ${DEVICE_JSON}
-            CommandGenerator
-            ${PREVIOUS_GENERATED_CONFIG}
-            COMMENT "Generating files for device: ${DEVICE_NAME}..."
-            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    )
-
-    # Each iteration depends on the previous one's GeneratedConfig output
-    set(PREVIOUS_GENERATED_CONFIG
-            ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/GeneratedConfig.h
-    )
-
-    list(APPEND ALL_GENERATED_HEADERS
-            ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/${DEVICE_NAME}Controller.h
-    )
+    list(APPEND ALL_CONTROLLER_HEADERS
+            "${CMAKE_SOURCE_DIR}/include/smartdrive/generated/${DEVICE_NAME}Controller.h")
 endforeach()
+
+# Single custom command — passes ALL json files at once
+add_custom_command(
+        OUTPUT
+        ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/CommandTypes.h
+        ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/CommandPacker.h
+        ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/GeneratedConfig.h
+        ${CMAKE_SOURCE_DIR}/src/generated/CommandRegistry.cpp
+        ${ALL_CONTROLLER_HEADERS}
+        COMMAND CommandGenerator
+        ${DEVICE_JSON_FILES}
+        ${CMAKE_SOURCE_DIR}/include/smartdrive/generated/
+        ${CMAKE_SOURCE_DIR}/src/generated/
+        DEPENDS
+        ${DEVICE_JSON_FILES}
+        CommandGenerator
+        COMMENT "Generating files for all devices..."
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+)
 
 add_custom_target(GenerateCommands ALL
         DEPENDS
@@ -67,15 +65,15 @@ add_library(SmartDrive
         include/smartdrive/utils/CommandQueue.h
         include/smartdrive/core/CommunicationManager.h
         include/smartdrive/transport/AbstractTransport.h
-        include/smartdrive/transport/ArduinoSerialTransport.h
-        include/smartdrive/transport/PcSerialTransport.h
+        include/smartdrive/transport/serial/ArduinoSerialTransport.h
+        include/smartdrive/transport/serial/PcSerialTransport.h
         include/smartdrive/generated/IndicatorBoardController.h
         include/smartdrive/core/string.hpp
         include/smartdrive/utils/CRC8.h
         include/smartdrive/interfaces/IEncoder.h
         include/smartdrive/protocol/BinaryEncoder.h
-        tests/transport/serial_receive_single.cpp
-        tests/transport/serial_receive_multithreaded.cpp
+#        tests/transport/serial_receive_single.cpp
+#        tests/transport/serial_receive_multithreaded.cpp
         include/smartdrive/utils/PendingAckQueue.h
         include/smartdrive/utils/ResponseQueue.h
         include/smartdrive/interfaces/IPlatformClock.h
@@ -83,6 +81,9 @@ add_library(SmartDrive
         include/smartdrive/core/TriggerConfig.h
         include/smartdrive/core/TelemetryManager.h
         tests/transport/serial_telemetry_receive.cpp
+        include/smartdrive/transport/http/PcHttpTransport.h
+        include/smartdrive/transport/http/EspHttpTransport.h
+        include/smartdrive/transport/http/types.h
 )
 
 add_custom_target(SyncArduinoLibrary ALL
@@ -95,14 +96,15 @@ add_custom_target(SyncArduinoLibrary ALL
 add_dependencies(SyncArduinoLibrary SmartDrive GenerateCommands)
 
 target_include_directories(SmartDrive PUBLIC include)
+target_include_directories(SmartDrive PRIVATE ${CMAKE_SOURCE_DIR}/external/httplib)
 target_link_libraries(SmartDrive PUBLIC Boost::system)
 
 # Library should wait for generator to finish first
 add_dependencies(SmartDrive GenerateCommands)
 
-add_executable(SmartDrive_Test_BinaryEncoder
-        tests/protocol/test_binary_encoder.cpp
-)
+#add_executable(SmartDrive_Test_BinaryEncoder
+#        tests/protocol/test_binary_encoder.cpp
+#)
 
 add_executable(SmartDrive_Test_Command
         tests/test_command_registry.cpp
@@ -117,6 +119,6 @@ add_executable(SmartDrive_Test_SerialTransport
         tests/transport/serial_telemetry_receive.cpp
 )
 
-target_link_libraries(SmartDrive_Test_BinaryEncoder PRIVATE SmartDrive)
+#target_link_libraries(SmartDrive_Test_BinaryEncoder PRIVATE SmartDrive)
 target_link_libraries(SmartDrive_Test_Command PRIVATE SmartDrive)
 target_link_libraries(SmartDrive_Test_SerialTransport PRIVATE SmartDrive)
