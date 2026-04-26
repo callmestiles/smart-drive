@@ -22,8 +22,6 @@
 #include <Gorgon/Widgets/Panel.h>
 #include <Gorgon/Widgets/Textbox.h>
 #include <Gorgon/Widgets/Window.h>
-#include <cmath>
-#include <vector>
 
 namespace UI = Gorgon::UI;
 namespace Widgets = Gorgon::Widgets;
@@ -108,10 +106,13 @@ private:
   Widgets::Button btnEStop, btnBoost, btnLights;
   Widgets::Button btnToggleView;
   Widgets::Button btnToggleMode;
-  bool isJoystickMode = false; // Tracks D-Pad vs Joystick mode
+  bool isJoystickMode = false;
 
   JoystickWidget leftJoystick;
   DPadWidget leftDPad;
+
+  JoystickWidget rightJoystick;
+  DPadWidget rightDPad;
 
   UI::Window &window;
 };

@@ -6,7 +6,6 @@
 #include "DPadWidget.h"
 #include "JoystickWidget.h"
 #include <Gorgon/Graphics/BlankImage.h>
-#include <cmath>
 #include <cstring>
 #include <iostream>
 
@@ -46,11 +45,15 @@ Application::Application(UI::Window &window) : window(window) {
     int winH = mainPanel.GetInteriorSize().Height;
 
     if (winW > 0 && winH > 0) {
-      int joyX = (winW * 15) / 100;
+      int leftJoyX = (winW * 15) / 100;
+      int rightJoyX = (winW * 82) / 100;
       int joyY = (winH * 45) / 100;
 
-      leftJoystick.Move(joyX, joyY);
-      leftDPad.Move(joyX, joyY);
+      leftJoystick.Move(leftJoyX, joyY);
+      leftDPad.Move(leftJoyX, joyY);
+
+      rightJoystick.Move(rightJoyX, joyY);
+      rightDPad.Move(rightJoyX, joyY);
     }
 
     applyControlMode();
@@ -60,11 +63,15 @@ Application::Application(UI::Window &window) : window(window) {
   int winH = mainPanel.GetInteriorSize().Height;
 
   if (winW > 0 && winH > 0) {
-    int joyX = (winW * 15) / 100;
+    int leftJoyX = (winW * 15) / 100;
+    int rightJoyX = (winW * 82) / 100;
     int joyY = (winH * 45) / 100;
 
-    leftJoystick.Move(joyX, joyY);
-    leftDPad.Move(joyX, joyY);
+    leftJoystick.Move(leftJoyX, joyY);
+    leftDPad.Move(leftJoyX, joyY);
+
+    rightJoystick.Move(rightJoyX, joyY);
+    rightDPad.Move(rightJoyX, joyY);
   }
 }
 
@@ -382,10 +389,26 @@ void Application::buildHUD() {
 
   leftJoystick.Initialize(window, cameraLayer, 260);
   leftDPad.Initialize(window, cameraLayer, 260);
+  rightJoystick.Initialize(window, cameraLayer, 260);
+  rightDPad.Initialize(window, cameraLayer, 260);
 
   leftJoystick.OnValueChanged = [](int x, int y) {};
 
   leftDPad.OnDirectionChanged = [](DPadWidget::Direction dir) {
+    if (dir == DPadWidget::Direction::UP)
+      std::cout << "D-PAD: FORWARD\n";
+    if (dir == DPadWidget::Direction::DOWN)
+      std::cout << "D-PAD: REVERSE\n";
+    if (dir == DPadWidget::Direction::LEFT)
+      std::cout << "D-PAD: LEFT\n";
+    if (dir == DPadWidget::Direction::RIGHT)
+      std::cout << "D-PAD: RIGHT\n";
+    if (dir == DPadWidget::Direction::NONE)
+      std::cout << "D-PAD: STOP\n";
+  };
+
+  rightJoystick.OnValueChanged = [](int x, int y) {};
+  rightDPad.OnDirectionChanged = [](DPadWidget::Direction dir) {
     if (dir == DPadWidget::Direction::UP)
       std::cout << "D-PAD: FORWARD\n";
     if (dir == DPadWidget::Direction::DOWN)
@@ -428,8 +451,8 @@ void Application::buildHUD() {
   btnToggleView.Move(60_perc, 82_perc);
   btnToggleMode.Move(76_perc, 82_perc);
 
-  lblMoveControl.Move(6_perc, 30_perc);
-  lblArmControl.Move(75_perc, 30_perc);
+  lblMoveControl.Move(12_perc, 30_perc);
+  lblArmControl.Move(80_perc, 30_perc);
 
   applyControlMode();
 }
@@ -438,11 +461,15 @@ void Application::applyControlMode() {
   if (isJoystickMode) {
     btnToggleMode.Text = "MODE: JOY";
     leftDPad.Hide();
+    rightDPad.Hide();
     leftJoystick.Show();
+    rightJoystick.Show();
   } else {
     btnToggleMode.Text = "MODE: D-PAD";
     leftJoystick.Hide();
+    rightJoystick.Hide();
     leftDPad.Show();
+    rightDPad.Show();
   }
 }
 
