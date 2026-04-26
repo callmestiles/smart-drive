@@ -47,7 +47,7 @@ Application::Application(UI::Window &window) : window(window) {
     if (winW > 0 && winH > 0) {
       int leftJoyX = (winW * 15) / 100;
       int rightJoyX = (winW * 82) / 100;
-      int joyY = (winH * 45) / 100;
+      int joyY = (winH * 43) / 100;
 
       leftJoystick.Move(leftJoyX, joyY);
       leftDPad.Move(leftJoyX, joyY);
@@ -65,7 +65,7 @@ Application::Application(UI::Window &window) : window(window) {
   if (winW > 0 && winH > 0) {
     int leftJoyX = (winW * 15) / 100;
     int rightJoyX = (winW * 82) / 100;
-    int joyY = (winH * 45) / 100;
+    int joyY = (winH * 43) / 100;
 
     leftJoystick.Move(leftJoyX, joyY);
     leftDPad.Move(leftJoyX, joyY);
@@ -387,10 +387,10 @@ void Application::buildHUD() {
   bottomContentPanel.Add(lblMoveControl);
   bottomContentPanel.Add(lblArmControl);
 
-  leftJoystick.Initialize(window, cameraLayer, 260);
-  leftDPad.Initialize(window, cameraLayer, 260);
-  rightJoystick.Initialize(window, cameraLayer, 260);
-  rightDPad.Initialize(window, cameraLayer, 260);
+  leftJoystick.Initialize(window, cameraLayer, 350);
+  leftDPad.Initialize(window, cameraLayer, 350);
+  rightJoystick.Initialize(window, cameraLayer, 350);
+  rightDPad.Initialize(window, cameraLayer, 350);
 
   leftJoystick.OnValueChanged = [](int x, int y) {};
 
