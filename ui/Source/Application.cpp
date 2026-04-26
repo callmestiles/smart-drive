@@ -394,30 +394,46 @@ void Application::buildHUD() {
 
   leftJoystick.OnValueChanged = [](int x, int y) {};
 
-  leftDPad.OnDirectionChanged = [](DPadWidget::Direction dir) {
-    if (dir == DPadWidget::Direction::UP)
-      std::cout << "D-PAD: FORWARD\n";
-    if (dir == DPadWidget::Direction::DOWN)
-      std::cout << "D-PAD: REVERSE\n";
-    if (dir == DPadWidget::Direction::LEFT)
-      std::cout << "D-PAD: LEFT\n";
-    if (dir == DPadWidget::Direction::RIGHT)
-      std::cout << "D-PAD: RIGHT\n";
-    if (dir == DPadWidget::Direction::NONE)
+  leftDPad.OnButtonChanged = [](DPadWidget::Button btn) {
+    if (btn == DPadWidget::Button::UP_FINE)
+      std::cout << "D-PAD: FORWARD (Slow)\n";
+    if (btn == DPadWidget::Button::UP_COARSE)
+      std::cout << "D-PAD: FORWARD (Fast)\n";
+    if (btn == DPadWidget::Button::DOWN_FINE)
+      std::cout << "D-PAD: REVERSE (Slow)\n";
+    if (btn == DPadWidget::Button::DOWN_COARSE)
+      std::cout << "D-PAD: REVERSE (Fast)\n";
+    if (btn == DPadWidget::Button::LEFT_FINE)
+      std::cout << "D-PAD: LEFT (Slow)\n";
+    if (btn == DPadWidget::Button::LEFT_COARSE)
+      std::cout << "D-PAD: LEFT (Fast)\n";
+    if (btn == DPadWidget::Button::RIGHT_FINE)
+      std::cout << "D-PAD: RIGHT (Slow)\n";
+    if (btn == DPadWidget::Button::RIGHT_COARSE)
+      std::cout << "D-PAD: RIGHT (Fast)\n";
+    if (btn == DPadWidget::Button::NONE)
       std::cout << "D-PAD: STOP\n";
   };
 
   rightJoystick.OnValueChanged = [](int x, int y) {};
-  rightDPad.OnDirectionChanged = [](DPadWidget::Direction dir) {
-    if (dir == DPadWidget::Direction::UP)
-      std::cout << "D-PAD: FORWARD\n";
-    if (dir == DPadWidget::Direction::DOWN)
-      std::cout << "D-PAD: REVERSE\n";
-    if (dir == DPadWidget::Direction::LEFT)
-      std::cout << "D-PAD: LEFT\n";
-    if (dir == DPadWidget::Direction::RIGHT)
-      std::cout << "D-PAD: RIGHT\n";
-    if (dir == DPadWidget::Direction::NONE)
+  rightDPad.OnButtonChanged = [](DPadWidget::Button btn) {
+    if (btn == DPadWidget::Button::UP_FINE)
+      std::cout << "D-PAD: FORWARD (Slow)\n";
+    if (btn == DPadWidget::Button::UP_COARSE)
+      std::cout << "D-PAD: FORWARD (Fast)\n";
+    if (btn == DPadWidget::Button::DOWN_FINE)
+      std::cout << "D-PAD: REVERSE (Slow)\n";
+    if (btn == DPadWidget::Button::DOWN_COARSE)
+      std::cout << "D-PAD: REVERSE (Fast)\n";
+    if (btn == DPadWidget::Button::LEFT_FINE)
+      std::cout << "D-PAD: LEFT (Slow)\n";
+    if (btn == DPadWidget::Button::LEFT_COARSE)
+      std::cout << "D-PAD: LEFT (Fast)\n";
+    if (btn == DPadWidget::Button::RIGHT_FINE)
+      std::cout << "D-PAD: RIGHT (Slow)\n";
+    if (btn == DPadWidget::Button::RIGHT_COARSE)
+      std::cout << "D-PAD: RIGHT (Fast)\n";
+    if (btn == DPadWidget::Button::NONE)
       std::cout << "D-PAD: STOP\n";
   };
 
