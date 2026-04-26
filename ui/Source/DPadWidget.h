@@ -1,4 +1,5 @@
 #pragma once
+#include <Gorgon/CGI/Circle.h> // <-- New CGI library!
 #include <Gorgon/Geometry/Point.h>
 #include <Gorgon/Graphics/Bitmap.h>
 #include <Gorgon/Graphics/Layer.h>
@@ -30,19 +31,20 @@ public:
     this->radius = size / 2;
 
     padBmp.Resize(size, size, Gorgon::Graphics::ColorMode::RGBA);
+    padBmp.Clear();
+    Gorgon::CGI::Circle<16>(
+        padBmp,
+        Gorgon::Geometry::Pointf{static_cast<float>(radius),
+                                 static_cast<float>(radius)},
+        static_cast<float>(radius),
+        Gorgon::CGI::SolidFill<>(Gorgon::Graphics::RGBA{80, 80, 80, 200}));
     for (int x = 0; x < size; ++x) {
       for (int y = 0; y < size; ++y) {
         float dx = x - radius;
         float dy = y - radius;
-        Gorgon::Geometry::Point p(x, y);
 
-        if (dx * dx + dy * dy <= radius * radius && std::abs(dx) > 2 &&
-            std::abs(dy) > 2) {
-          padBmp(p, 0) = 80;
-          padBmp(p, 1) = 80;
-          padBmp(p, 2) = 80;
-          padBmp(p, 3) = 200;
-        } else {
+        if (std::abs(dx) <= 2 || std::abs(dy) <= 2) {
+          Gorgon::Geometry::Point p(x, y);
           padBmp(p, 3) = 0;
         }
       }

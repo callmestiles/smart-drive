@@ -17,12 +17,8 @@ Application::Application(UI::Window &window) : window(window) {
   mainPanel.AttachOrganizer(mainOrganizer);
 
   buildMainContent();
-
-  // ── LOAD GRAPHICS ASSETS ──
   profilePic.Import("profile.png");
   profilePic.Prepare();
-
-  // ── VIEW TOGGLE EVENT ──
   btnToggleView.ClickEvent.Register([this]() {
     this->is3DViewActive = !this->is3DViewActive;
     this->cameraLayer.Clear();
@@ -43,10 +39,6 @@ Application::Application(UI::Window &window) : window(window) {
     this->applyControlMode();
     std::cout << "Control Mode Switched!\n";
   });
-
-  // ── THE FIX: DYNAMIC PIXEL CALCULATION ──
-  // This calculates the raw integers for the widgets whenever the app opens or
-  // resizes!
   window.ResizedEvent.Register([this] {
     updateNavBarGraphics();
 
@@ -54,9 +46,8 @@ Application::Application(UI::Window &window) : window(window) {
     int winH = mainPanel.GetInteriorSize().Height;
 
     if (winW > 0 && winH > 0) {
-      // Physically lock the controllers to 15% X and 70% Y using raw pixels
       int joyX = (winW * 15) / 100;
-      int joyY = (winH * 70) / 100;
+      int joyY = (winH * 45) / 100;
 
       leftJoystick.Move(joyX, joyY);
       leftDPad.Move(joyX, joyY);
@@ -64,6 +55,17 @@ Application::Application(UI::Window &window) : window(window) {
 
     applyControlMode();
   });
+
+  int winW = mainPanel.GetInteriorSize().Width;
+  int winH = mainPanel.GetInteriorSize().Height;
+
+  if (winW > 0 && winH > 0) {
+    int joyX = (winW * 15) / 100;
+    int joyY = (winH * 45) / 100;
+
+    leftJoystick.Move(joyX, joyY);
+    leftDPad.Move(joyX, joyY);
+  }
 }
 
 void Application::Init3D() {
@@ -378,14 +380,10 @@ void Application::buildHUD() {
   bottomContentPanel.Add(lblMoveControl);
   bottomContentPanel.Add(lblArmControl);
 
-  // ── INITIALIZE OUR CUSTOM NON-WIDGET CONTROLLERS ──
-  leftJoystick.Initialize(window, cameraLayer);
-  leftDPad.Initialize(window, cameraLayer);
+  leftJoystick.Initialize(window, cameraLayer, 260);
+  leftDPad.Initialize(window, cameraLayer, 260);
 
-  // ── LISTEN FOR DATA UPDATES ──
-  leftJoystick.OnValueChanged = [](int x, int y) {
-    // std::cout << "Joystick Data -> X: " << x << " Y: " << y << "\n";
-  };
+  leftJoystick.OnValueChanged = [](int x, int y) {};
 
   leftDPad.OnDirectionChanged = [](DPadWidget::Direction dir) {
     if (dir == DPadWidget::Direction::UP)

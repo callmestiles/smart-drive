@@ -48,7 +48,7 @@ private:
   float modelRotation = 0.0f;
 
   int renderW = 853;
-  int renderH = 600;
+  int renderH = 500;
 
   Gorgon::Graphics::Bitmap model3DBitmap;
 

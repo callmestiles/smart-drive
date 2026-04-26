@@ -1,4 +1,5 @@
 #pragma once
+#include <Gorgon/CGI/Circle.h>
 #include <Gorgon/Geometry/Point.h>
 #include <Gorgon/Graphics/Bitmap.h>
 #include <Gorgon/Graphics/Layer.h>
@@ -33,43 +34,26 @@ public:
     this->knobRadius = size / 6;
 
     baseBmp.Resize(size, size, Gorgon::Graphics::ColorMode::RGBA);
-    for (int x = 0; x < size; ++x) {
-      for (int y = 0; y < size; ++y) {
-        float dx = x - radius;
-        float dy = y - radius;
-        Gorgon::Geometry::Point p(x, y);
-        if (dx * dx + dy * dy <= radius * radius) {
-          baseBmp(p, 0) = 50;
-          baseBmp(p, 1) = 50;
-          baseBmp(p, 2) = 50;
-          baseBmp(p, 3) = 150;
-        } else {
-          baseBmp(p, 3) = 0;
-        }
-      }
-    }
+    baseBmp.Clear();
+    Gorgon::CGI::Circle<16>(
+        baseBmp,
+        Gorgon::Geometry::Pointf{static_cast<float>(radius),
+                                 static_cast<float>(radius)},
+        static_cast<float>(radius),
+        Gorgon::CGI::SolidFill<>(Gorgon::Graphics::RGBA{50, 50, 50, 150}));
     baseBmp.Prepare();
 
     int knobSize = knobRadius * 2;
     knobBmp.Resize(knobSize, knobSize, Gorgon::Graphics::ColorMode::RGBA);
-    for (int x = 0; x < knobSize; ++x) {
-      for (int y = 0; y < knobSize; ++y) {
-        float dx = x - knobRadius;
-        float dy = y - knobRadius;
-        Gorgon::Geometry::Point p(x, y);
-        if (dx * dx + dy * dy <= knobRadius * knobRadius) {
-          knobBmp(p, 0) = 200;
-          knobBmp(p, 1) = 200;
-          knobBmp(p, 2) = 200;
-          knobBmp(p, 3) = 255;
-        } else {
-          knobBmp(p, 3) = 0;
-        }
-      }
-    }
+    knobBmp.Clear();
+    Gorgon::CGI::Circle<16>(
+        knobBmp,
+        Gorgon::Geometry::Pointf{static_cast<float>(knobRadius),
+                                 static_cast<float>(knobRadius)},
+        static_cast<float>(knobRadius),
+        Gorgon::CGI::SolidFill<>(Gorgon::Graphics::RGBA{200, 200, 200, 255}));
     knobBmp.Prepare();
 
-    // Attach safely without any UI backgrounds!
     parentGraphics.Add(graphicsLayer);
     window.Add(inputLayer);
 
