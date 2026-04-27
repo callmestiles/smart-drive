@@ -41,37 +41,37 @@ Application::Application(UI::Window &window) : window(window) {
   window.ResizedEvent.Register([this] {
     updateNavBarGraphics();
 
-    int winW = mainPanel.GetInteriorSize().Width;
-    int winH = mainPanel.GetInteriorSize().Height;
+    int pnlW = bottomContentPanel.GetInteriorSize().Width;
+    int pnlH = bottomContentPanel.GetInteriorSize().Height;
 
-    if (winW > 0 && winH > 0) {
-      int leftJoyX = (winW * 15) / 100;
-      int rightJoyX = (winW * 82) / 100;
-      int joyY = (winH * 43) / 100;
+    if (pnlW > 0 && pnlH > 0) {
+      int leftX = (pnlW * 10) / 100;
+      int rightX = ((pnlW * 90) / 100) - 260;
+      int safeY = pnlH - 500;
 
-      leftJoystick.Move(leftJoyX, joyY);
-      leftDPad.Move(leftJoyX, joyY);
+      leftJoystick.move({leftX, safeY});
+      leftDPad.move({leftX, safeY});
 
-      rightJoystick.Move(rightJoyX, joyY);
-      rightDPad.Move(rightJoyX, joyY);
+      rightJoystick.move({rightX, safeY});
+      rightDPad.move({rightX, safeY});
     }
 
     applyControlMode();
   });
 
-  int winW = mainPanel.GetInteriorSize().Width;
-  int winH = mainPanel.GetInteriorSize().Height;
+  int pnlW = bottomContentPanel.GetInteriorSize().Width;
+  int pnlH = bottomContentPanel.GetInteriorSize().Height;
 
-  if (winW > 0 && winH > 0) {
-    int leftJoyX = (winW * 15) / 100;
-    int rightJoyX = (winW * 82) / 100;
-    int joyY = (winH * 43) / 100;
+  if (pnlW > 0 && pnlH > 0) {
+    int leftX = (pnlW * 10) / 100;
+    int rightX = ((pnlW * 90) / 100) - 260;
+    int safeY = pnlH - 500;
 
-    leftJoystick.Move(leftJoyX, joyY);
-    leftDPad.Move(leftJoyX, joyY);
+    leftJoystick.move({leftX, safeY});
+    leftDPad.move({leftX, safeY});
 
-    rightJoystick.Move(rightJoyX, joyY);
-    rightDPad.Move(rightJoyX, joyY);
+    rightJoystick.move({rightX, safeY});
+    rightDPad.move({rightX, safeY});
   }
 }
 
@@ -102,8 +102,10 @@ void Application::Init3D() {
         #version 330 core
         layout (location = 0) in vec3 aPos;
         layout (location = 1) in vec3 aNormal;
+        layout (location = 2) in vec3 aColor; // NEW: Accept Color from C++
         uniform float u_angle;
         out vec3 vNormal;
+        out vec3 vColor;
         void main() {
             float c = cos(u_angle);
             float s = sin(u_angle);
@@ -117,23 +119,24 @@ void Application::Init3D() {
             vec4 pos = rot * vec4(aPos, 1.0); 
             gl_Position = vec4(pos.x, pos.y, pos.z * 0.1, 1.0);
             vNormal = mat3(rot) * aNormal;
+            vColor = aColor; // Pass color to fragment shader
         }
     )";
 
   const char *fragmentShaderSource = R"(
         #version 330 core
         in vec3 vNormal;
+        in vec3 vColor; // NEW: Receive Color
         out vec4 FragColor;
         void main() {
             vec3 norm = normalize(vNormal);
             vec3 lightDir = normalize(vec3(0.5, 1.0, 0.5)); 
             float diff = max(dot(norm, lightDir), 0.3); 
             
-            vec3 objectColor = vec3(0.2, 0.7, 0.9);
-            FragColor = vec4(objectColor * diff, 1.0);
+            // Use the actual model color instead of a hardcoded grey/blue!
+            FragColor = vec4(vColor * diff, 1.0);
         }
     )";
-
   unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
   glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
   glCompileShader(vertexShader);
@@ -160,29 +163,58 @@ void Application::Init3D() {
   std::vector<float> vertices;
   if (ret) {
     for (const auto &shape : shapes) {
-      for (const auto &index : shape.mesh.indices) {
-        vertices.push_back(attrib.vertices[3 * index.vertex_index + 0]);
-        vertices.push_back(attrib.vertices[3 * index.vertex_index + 1]);
-        vertices.push_back(attrib.vertices[3 * index.vertex_index + 2]);
+      size_t index_offset = 0;
 
-        if (index.normal_index >= 0) {
-          vertices.push_back(attrib.normals[3 * index.normal_index + 0]);
-          vertices.push_back(attrib.normals[3 * index.normal_index + 1]);
-          vertices.push_back(attrib.normals[3 * index.normal_index + 2]);
-        } else {
-          vertices.push_back(0.0f);
-          vertices.push_back(1.0f);
-          vertices.push_back(0.0f);
+      // Loop over every triangle (face) in the shape
+      for (size_t f = 0; f < shape.mesh.num_face_vertices.size(); f++) {
+        int fv = shape.mesh.num_face_vertices[f];
+        int material_id = shape.mesh.material_ids[f];
+
+        // Default to light grey if no material is found
+        float r = 0.75f, g = 0.75f, b = 0.75f;
+
+        // If a material file (.mtl) is linked, grab its Diffuse Color
+        if (material_id >= 0 && material_id < materials.size()) {
+          r = materials[material_id].diffuse[0];
+          g = materials[material_id].diffuse[1];
+          b = materials[material_id].diffuse[2];
         }
+
+        for (size_t v = 0; v < fv; v++) {
+          tinyobj::index_t idx = shape.mesh.indices[index_offset + v];
+
+          // 1. POSITION (X, Y, Z)
+          vertices.push_back(attrib.vertices[3 * idx.vertex_index + 0]);
+          vertices.push_back(attrib.vertices[3 * idx.vertex_index + 1]);
+          vertices.push_back(attrib.vertices[3 * idx.vertex_index + 2]);
+
+          // 2. NORMAL (NX, NY, NZ)
+          if (idx.normal_index >= 0) {
+            vertices.push_back(attrib.normals[3 * idx.normal_index + 0]);
+            vertices.push_back(attrib.normals[3 * idx.normal_index + 1]);
+            vertices.push_back(attrib.normals[3 * idx.normal_index + 2]);
+          } else {
+            vertices.push_back(0.0f);
+            vertices.push_back(1.0f);
+            vertices.push_back(0.0f);
+          }
+
+          // 3. COLOR (R, G, B)
+          vertices.push_back(r);
+          vertices.push_back(g);
+          vertices.push_back(b);
+        }
+        index_offset += fv;
       }
     }
-    vertexCount3D = vertices.size() / 6;
+    vertexCount3D = vertices.size() / 9;
 
     if (vertexCount3D > 0) {
       float minX = 999999.0f, minY = 999999.0f, minZ = 999999.0f;
       float maxX = -999999.0f, maxY = -999999.0f, maxZ = -999999.0f;
 
-      for (size_t i = 0; i < vertices.size(); i += 6) {
+      // Note the `i += 9` here!
+      for (size_t i = 0; i < vertices.size(); i += 9) {
         float vx = vertices[i + 0];
         float vy = vertices[i + 1];
         float vz = vertices[i + 2];
@@ -210,14 +242,15 @@ void Application::Init3D() {
 
       float scale = 1.5f / maxDim;
 
-      for (size_t i = 0; i < vertices.size(); i += 6) {
+      // Note the `i += 9` here!
+      for (size_t i = 0; i < vertices.size(); i += 9) {
         vertices[i + 0] = (vertices[i + 0] - cx) * scale;
         vertices[i + 1] = (vertices[i + 1] - cy) * scale;
         vertices[i + 2] = (vertices[i + 2] - cz) * scale;
       }
     }
   } else {
-    std::cout << "Warning: Failed to load car.obj!\n";
+    std::cout << "Warning: Failed to load car.obj! Check your file path.\n";
   }
 
   glGenVertexArrays(1, &vao3D);
@@ -228,12 +261,19 @@ void Application::Init3D() {
   glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float),
                vertices.data(), GL_STATIC_DRAW);
 
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
+  // Positions (Location 0, Offset 0)
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float), (void *)0);
   glEnableVertexAttribArray(0);
 
-  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
+  // Normals (Location 1, Offset 3)
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float),
                         (void *)(3 * sizeof(float)));
   glEnableVertexAttribArray(1);
+
+  // Colors (Location 2, Offset 6)
+  glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float),
+                        (void *)(6 * sizeof(float)));
+  glEnableVertexAttribArray(2);
 
   glBindVertexArray(0);
 }
@@ -387,11 +427,19 @@ void Application::buildHUD() {
   bottomContentPanel.Add(lblMoveControl);
   bottomContentPanel.Add(lblArmControl);
 
-  leftJoystick.Initialize(window, cameraLayer, 350);
-  leftDPad.Initialize(window, cameraLayer, 350);
-  rightJoystick.Initialize(window, cameraLayer, 350);
-  rightDPad.Initialize(window, cameraLayer, 350);
+  leftJoystick.SetWidth(260_px);
+  leftJoystick.SetHeight(260_px);
+  leftDPad.SetWidth(260_px);
+  leftDPad.SetHeight(260_px);
 
+  rightJoystick.SetWidth(260_px);
+  rightJoystick.SetHeight(260_px);
+  rightDPad.SetWidth(260_px);
+  rightDPad.SetHeight(260_px);
+  bottomContentPanel.Add(leftJoystick);
+  bottomContentPanel.Add(leftDPad);
+  bottomContentPanel.Add(rightJoystick);
+  bottomContentPanel.Add(rightDPad);
   leftJoystick.OnValueChanged = [](int x, int y) {};
 
   leftDPad.OnButtonChanged = [](DPadWidget::Button btn) {
