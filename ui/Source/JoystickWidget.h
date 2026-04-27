@@ -174,7 +174,6 @@ private:
     Redraw();
 
     if (OnValueChanged) {
-      // Converts exact pixel offset into a clean -100 to 100 range
       int valX = static_cast<int>((dx / maxTravel) * 100.0f);
       int valY = static_cast<int>((dy / maxTravel) * -100.0f);
       OnValueChanged(valX, valY);
@@ -186,10 +185,7 @@ private:
     if (!IsVisible())
       return;
 
-    // Draw exactly at the coordinates Gorgon provides
     baseBmp.Draw(graphicsLayer, currentLoc.X, currentLoc.Y);
-
-    // Draw the knob from the center point + the drag offset
     knobBmp.Draw(
         graphicsLayer,
         currentLoc.X + radius - knobRadius + static_cast<int>(knobOffsetX),

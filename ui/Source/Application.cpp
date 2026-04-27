@@ -440,6 +440,13 @@ void Application::buildHUD() {
   bottomContentPanel.Add(leftDPad);
   bottomContentPanel.Add(rightJoystick);
   bottomContentPanel.Add(rightDPad);
+
+  leftJoystick.Move(20_px, 300_px);
+  leftDPad.Move(20_px, 300_px);
+
+  // Right side controllers: 700 pixels from the left, 300 pixels down
+  rightJoystick.Move(700_px, 300_px);
+  rightDPad.Move(700_px, 300_px);
   leftJoystick.OnValueChanged = [](int x, int y) {};
 
   leftDPad.OnButtonChanged = [](DPadWidget::Button btn) {
@@ -466,23 +473,23 @@ void Application::buildHUD() {
   rightJoystick.OnValueChanged = [](int x, int y) {};
   rightDPad.OnButtonChanged = [](DPadWidget::Button btn) {
     if (btn == DPadWidget::Button::UP_FINE)
-      std::cout << "D-PAD: FORWARD (Slow)\n";
+      std::cout << "R-PAD: FORWARD (Slow)\n";
     if (btn == DPadWidget::Button::UP_COARSE)
-      std::cout << "D-PAD: FORWARD (Fast)\n";
+      std::cout << "R-PAD: FORWARD (Fast)\n";
     if (btn == DPadWidget::Button::DOWN_FINE)
-      std::cout << "D-PAD: REVERSE (Slow)\n";
+      std::cout << "R-PAD: REVERSE (Slow)\n";
     if (btn == DPadWidget::Button::DOWN_COARSE)
-      std::cout << "D-PAD: REVERSE (Fast)\n";
+      std::cout << "R-PAD: REVERSE (Fast)\n";
     if (btn == DPadWidget::Button::LEFT_FINE)
-      std::cout << "D-PAD: LEFT (Slow)\n";
+      std::cout << "R-PAD: LEFT (Slow)\n";
     if (btn == DPadWidget::Button::LEFT_COARSE)
-      std::cout << "D-PAD: LEFT (Fast)\n";
+      std::cout << "R-PAD: LEFT (Fast)\n";
     if (btn == DPadWidget::Button::RIGHT_FINE)
-      std::cout << "D-PAD: RIGHT (Slow)\n";
+      std::cout << "R-PAD: RIGHT (Slow)\n";
     if (btn == DPadWidget::Button::RIGHT_COARSE)
-      std::cout << "D-PAD: RIGHT (Fast)\n";
+      std::cout << "R-PAD: RIGHT (Fast)\n";
     if (btn == DPadWidget::Button::NONE)
-      std::cout << "D-PAD: STOP\n";
+      std::cout << "R-PAD: STOP\n";
   };
 
   btnBoost.Text = "BOOST";

@@ -148,7 +148,6 @@ private:
   }
 
   void CalculateButton(float x, float y) {
-    // 1. Calculate the exact center of where the widget is currently sitting!
     float centerX = currentLoc.X + radius;
     float centerY = currentLoc.Y + radius;
 
@@ -192,7 +191,6 @@ private:
     graphicsLayer.Clear();
     if (!IsVisible())
       return;
-    // 2. Draw the pixels exactly at the widget's location
     padBmp.Draw(graphicsLayer, currentLoc.X, currentLoc.Y);
   }
 };
