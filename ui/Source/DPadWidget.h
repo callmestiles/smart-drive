@@ -74,6 +74,9 @@ public:
     if (currentSize.Width == size.Width && currentSize.Height == size.Height)
       return;
 
+    graphicsLayer.Resize(size);
+    inputLayer.Resize(size);
+
     currentSize = size;
     this->radius = size.Width / 2;
 
@@ -112,6 +115,9 @@ public:
 
   void move(const Gorgon::Geometry::Point &value) override {
     currentLoc = value;
+    graphicsLayer.Move(value);
+    inputLayer.Move(value);
+
     Redraw();
   }
 
@@ -148,8 +154,8 @@ private:
   }
 
   void CalculateButton(float x, float y) {
-    float centerX = currentLoc.X + radius;
-    float centerY = currentLoc.Y + radius;
+    float centerX = radius;
+    float centerY = radius;
 
     float dx = x - centerX;
     float dy = y - centerY;
@@ -191,6 +197,6 @@ private:
     graphicsLayer.Clear();
     if (!IsVisible())
       return;
-    padBmp.Draw(graphicsLayer, currentLoc.X, currentLoc.Y);
+    padBmp.Draw(graphicsLayer, 0, 0);
   }
 };

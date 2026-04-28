@@ -22,6 +22,7 @@
 #include <Gorgon/Widgets/Panel.h>
 #include <Gorgon/Widgets/Textbox.h>
 #include <Gorgon/Widgets/Window.h>
+#include <vector>
 
 namespace UI = Gorgon::UI;
 namespace Widgets = Gorgon::Widgets;
@@ -38,12 +39,16 @@ private:
   unsigned int fbo3D = 0;
   unsigned int colorTex3D = 0;
   unsigned int depthRb3D = 0;
-
-  unsigned int vao3D = 0;
-  unsigned int vbo3D = 0;
   unsigned int shaderProgram3D = 0;
-  int vertexCount3D = 0;
   float modelRotation = 0.0f;
+
+  struct RenderBatch {
+    unsigned int vao;
+    unsigned int vbo;
+    int vertexCount;
+    unsigned int textureID;
+  };
+  std::vector<RenderBatch> modelBatches;
 
   int renderW = 853;
   int renderH = 500;

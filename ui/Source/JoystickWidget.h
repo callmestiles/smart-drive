@@ -34,8 +34,8 @@ public:
         return;
 
       // Calculate exact center based on current widget location
-      float centerX = this->currentLoc.X + this->radius;
-      float centerY = this->currentLoc.Y + this->radius;
+      float centerX = this->radius;
+      float centerY = this->radius;
 
       float dx = pos.X - centerX;
       float dy = pos.Y - centerY;
@@ -83,6 +83,9 @@ public:
     if (currentSize.Width == size.Width && currentSize.Height == size.Height)
       return;
 
+    graphicsLayer.Resize(size);
+    inputLayer.Resize(size);
+
     currentSize = size;
     this->radius = size.Width / 2;
     this->knobRadius = size.Width / 6;
@@ -117,6 +120,8 @@ public:
 
   void move(const Gorgon::Geometry::Point &value) override {
     currentLoc = value;
+    graphicsLayer.Move(value);
+    inputLayer.Move(value);
     Redraw();
   }
 
@@ -156,8 +161,8 @@ private:
 
   // ── MATH & DRAWING ──
   void UpdateKnob(float mouseX, float mouseY) {
-    float centerX = currentLoc.X + radius;
-    float centerY = currentLoc.Y + radius;
+    float centerX = radius;
+    float centerY = radius;
 
     float dx = mouseX - centerX;
     float dy = mouseY - centerY;
@@ -185,10 +190,9 @@ private:
     if (!IsVisible())
       return;
 
-    baseBmp.Draw(graphicsLayer, currentLoc.X, currentLoc.Y);
-    knobBmp.Draw(
-        graphicsLayer,
-        currentLoc.X + radius - knobRadius + static_cast<int>(knobOffsetX),
-        currentLoc.Y + radius - knobRadius + static_cast<int>(knobOffsetY));
+    baseBmp.Draw(graphicsLayer, 0, 0);
+    knobBmp.Draw(graphicsLayer,
+                 radius - knobRadius + static_cast<int>(knobOffsetX),
+                 radius - knobRadius + static_cast<int>(knobOffsetY));
   }
 };

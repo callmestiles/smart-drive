@@ -1,6 +1,8 @@
-// THIS MUST BE DEFINED EXACTLY ONCE BEFORE INCLUDING THE HEADER
 #define TINYOBJLOADER_IMPLEMENTATION
 #include "tiny_obj_loader.h"
+
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
 
 #include "Application.h"
 #include "DPadWidget.h"
@@ -32,7 +34,6 @@ Application::Application(UI::Window &window) : window(window) {
     }
   });
 
-  // ── CONTROL MODE TOGGLE EVENT ──
   btnToggleMode.ClickEvent.Register([this]() {
     this->isJoystickMode = !this->isJoystickMode;
     this->applyControlMode();
@@ -102,10 +103,13 @@ void Application::Init3D() {
         #version 330 core
         layout (location = 0) in vec3 aPos;
         layout (location = 1) in vec3 aNormal;
-        layout (location = 2) in vec3 aColor; // NEW: Accept Color from C++
+        layout (location = 2) in vec3 aColor; 
+        layout (location = 3) in vec2 aTexCoord; // <-- NEW: Texture Coordinates
+        
         uniform float u_angle;
         out vec3 vNormal;
-        out vec3 vColor;
+        out vec2 TexCoord; // <-- NEW: Pass to fragment shader
+        
         void main() {
             float c = cos(u_angle);
             float s = sin(u_angle);
@@ -119,22 +123,32 @@ void Application::Init3D() {
             vec4 pos = rot * vec4(aPos, 1.0); 
             gl_Position = vec4(pos.x, pos.y, pos.z * 0.1, 1.0);
             vNormal = mat3(rot) * aNormal;
-            vColor = aColor; // Pass color to fragment shader
+            TexCoord = aTexCoord; 
         }
     )";
 
   const char *fragmentShaderSource = R"(
         #version 330 core
         in vec3 vNormal;
-        in vec3 vColor; // NEW: Receive Color
+        in vec2 TexCoord; 
         out vec4 FragColor;
+        
+        uniform sampler2D texture1; // <-- NEW: The actual image
+        
         void main() {
+            float ambientStrength = 0.6; 
+            vec3 ambient = ambientStrength * vec3(1.0, 1.0, 1.0);
+            
             vec3 norm = normalize(vNormal);
             vec3 lightDir = normalize(vec3(0.5, 1.0, 0.5)); 
-            float diff = max(dot(norm, lightDir), 0.3); 
+            float diff = max(dot(norm, lightDir), 0.0);
+            float diffuseStrength = 0.4;
+            vec3 diffuse = diffuseStrength * diff * vec3(1.0, 1.0, 1.0); 
             
-            // Use the actual model color instead of a hardcoded grey/blue!
-            FragColor = vec4(vColor * diff, 1.0);
+            vec3 finalLighting = ambient + diffuse;
+            
+            vec4 texColor = texture(texture1, TexCoord); // Grab the pixel!
+            FragColor = texColor * vec4(finalLighting, 1.0);
         }
     )";
   unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -160,64 +174,72 @@ void Application::Init3D() {
   bool ret =
       tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, "car.obj");
 
-  std::vector<float> vertices;
-  if (ret) {
-    for (const auto &shape : shapes) {
-      size_t index_offset = 0;
+  if (!ret) {
+    std::cout << "Warning: Failed to load car.obj!\n";
+    return; // Stop if the model doesn't load
+  }
 
-      // Loop over every triangle (face) in the shape
-      for (size_t f = 0; f < shape.mesh.num_face_vertices.size(); f++) {
-        int fv = shape.mesh.num_face_vertices[f];
-        int material_id = shape.mesh.material_ids[f];
+  std::vector<unsigned int> loadedTextures(materials.size(), 0);
+  stbi_set_flip_vertically_on_load(true);
 
-        // Default to light grey if no material is found
-        float r = 0.75f, g = 0.75f, b = 0.75f;
+  for (size_t i = 0; i < materials.size(); i++) {
+    if (!materials[i].diffuse_texname.empty()) {
+      std::string texPath = materials[i].diffuse_texname;
 
-        // If a material file (.mtl) is linked, grab its Diffuse Color
-        if (material_id >= 0 && material_id < materials.size()) {
-          r = materials[material_id].diffuse[0];
-          g = materials[material_id].diffuse[1];
-          b = materials[material_id].diffuse[2];
-        }
+      int width, height, nrChannels;
+      unsigned char *data =
+          stbi_load(texPath.c_str(), &width, &height, &nrChannels, 0);
 
-        for (size_t v = 0; v < fv; v++) {
-          tinyobj::index_t idx = shape.mesh.indices[index_offset + v];
+      if (data) {
+        unsigned int texID;
+        glGenTextures(1, &texID);
+        glBindTexture(GL_TEXTURE_2D, texID);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                        GL_LINEAR_MIPMAP_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-          // 1. POSITION (X, Y, Z)
-          vertices.push_back(attrib.vertices[3 * idx.vertex_index + 0]);
-          vertices.push_back(attrib.vertices[3 * idx.vertex_index + 1]);
-          vertices.push_back(attrib.vertices[3 * idx.vertex_index + 2]);
+        GLenum format = (nrChannels == 4) ? GL_RGBA : GL_RGB;
+        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format,
+                     GL_UNSIGNED_BYTE, data);
+        glGenerateMipmap(GL_TEXTURE_2D);
 
-          // 2. NORMAL (NX, NY, NZ)
-          if (idx.normal_index >= 0) {
-            vertices.push_back(attrib.normals[3 * idx.normal_index + 0]);
-            vertices.push_back(attrib.normals[3 * idx.normal_index + 1]);
-            vertices.push_back(attrib.normals[3 * idx.normal_index + 2]);
-          } else {
-            vertices.push_back(0.0f);
-            vertices.push_back(1.0f);
-            vertices.push_back(0.0f);
-          }
-
-          // 3. COLOR (R, G, B)
-          vertices.push_back(r);
-          vertices.push_back(g);
-          vertices.push_back(b);
-        }
-        index_offset += fv;
+        loadedTextures[i] = texID; // Save it to our list
+        stbi_image_free(data);
+      } else {
+        std::cout << "Failed to load texture: " << texPath << "\n";
       }
     }
-    vertexCount3D = vertices.size() / 9;
+  }
 
-    if (vertexCount3D > 0) {
-      float minX = 999999.0f, minY = 999999.0f, minZ = 999999.0f;
-      float maxX = -999999.0f, maxY = -999999.0f, maxZ = -999999.0f;
+  std::map<int, std::vector<float>> groupedVertices;
 
-      // Note the `i += 9` here!
-      for (size_t i = 0; i < vertices.size(); i += 9) {
-        float vx = vertices[i + 0];
-        float vy = vertices[i + 1];
-        float vz = vertices[i + 2];
+  float minX = 99999.0f, minY = 99999.0f, minZ = 99999.0f;
+  float maxX = -99999.0f, maxY = -99999.0f, maxZ = -99999.0f;
+
+  for (const auto &shape : shapes) {
+    size_t index_offset = 0;
+    for (size_t f = 0; f < shape.mesh.num_face_vertices.size(); f++) {
+      int fv = shape.mesh.num_face_vertices[f];
+      int mat_id =
+          shape.mesh.material_ids[f]; // Which material does this triangle use?
+
+      float r = 0.75f, g = 0.75f, b = 0.75f;
+      if (mat_id >= 0 && mat_id < materials.size()) {
+        r = materials[mat_id].diffuse[0];
+        g = materials[mat_id].diffuse[1];
+        b = materials[mat_id].diffuse[2];
+      }
+
+      for (size_t v = 0; v < fv; v++) {
+        tinyobj::index_t idx = shape.mesh.indices[index_offset + v];
+
+        float vx = attrib.vertices[3 * idx.vertex_index + 0];
+        float vy = attrib.vertices[3 * idx.vertex_index + 1];
+        float vz = attrib.vertices[3 * idx.vertex_index + 2];
+
+        // Track bounding box for centering
         if (vx < minX)
           minX = vx;
         if (vx > maxX)
@@ -230,52 +252,89 @@ void Application::Init3D() {
           minZ = vz;
         if (vz > maxZ)
           maxZ = vz;
+
+        groupedVertices[mat_id].push_back(vx);
+        groupedVertices[mat_id].push_back(vy);
+        groupedVertices[mat_id].push_back(vz);
+
+        if (idx.normal_index >= 0) {
+          groupedVertices[mat_id].push_back(
+              attrib.normals[3 * idx.normal_index + 0]);
+          groupedVertices[mat_id].push_back(
+              attrib.normals[3 * idx.normal_index + 1]);
+          groupedVertices[mat_id].push_back(
+              attrib.normals[3 * idx.normal_index + 2]);
+        } else {
+          groupedVertices[mat_id].push_back(0.0f);
+          groupedVertices[mat_id].push_back(1.0f);
+          groupedVertices[mat_id].push_back(0.0f);
+        }
+
+        groupedVertices[mat_id].push_back(r);
+        groupedVertices[mat_id].push_back(g);
+        groupedVertices[mat_id].push_back(b);
+
+        if (idx.texcoord_index >= 0) {
+          groupedVertices[mat_id].push_back(
+              attrib.texcoords[2 * idx.texcoord_index + 0]);
+          groupedVertices[mat_id].push_back(
+              1.0f - attrib.texcoords[2 * idx.texcoord_index + 1]);
+        } else {
+          groupedVertices[mat_id].push_back(0.0f);
+          groupedVertices[mat_id].push_back(0.0f);
+        }
       }
-
-      float cx = (minX + maxX) / 2.0f;
-      float cy = (minY + maxY) / 2.0f;
-      float cz = (minZ + maxZ) / 2.0f;
-
-      float maxDim = std::max(std::max(maxX - minX, maxY - minY), maxZ - minZ);
-      if (maxDim == 0.0f)
-        maxDim = 1.0f;
-
-      float scale = 1.5f / maxDim;
-
-      // Note the `i += 9` here!
-      for (size_t i = 0; i < vertices.size(); i += 9) {
-        vertices[i + 0] = (vertices[i + 0] - cx) * scale;
-        vertices[i + 1] = (vertices[i + 1] - cy) * scale;
-        vertices[i + 2] = (vertices[i + 2] - cz) * scale;
-      }
+      index_offset += fv;
     }
-  } else {
-    std::cout << "Warning: Failed to load car.obj! Check your file path.\n";
   }
 
-  glGenVertexArrays(1, &vao3D);
-  glGenBuffers(1, &vbo3D);
+  float cx = (minX + maxX) / 2.0f;
+  float cy = (minY + maxY) / 2.0f;
+  float cz = (minZ + maxZ) / 2.0f;
+  float maxDim = std::max(std::max(maxX - minX, maxY - minY), maxZ - minZ);
+  float scale = (maxDim == 0.0f) ? 1.0f : (1.5f / maxDim);
 
-  glBindVertexArray(vao3D);
-  glBindBuffer(GL_ARRAY_BUFFER, vbo3D);
-  glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float),
-               vertices.data(), GL_STATIC_DRAW);
+  for (auto &pair : groupedVertices) {
+    int matID = pair.first;
+    auto &verts = pair.second;
 
-  // Positions (Location 0, Offset 0)
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float), (void *)0);
-  glEnableVertexAttribArray(0);
+    for (size_t i = 0; i < verts.size(); i += 11) {
+      verts[i + 0] = (verts[i + 0] - cx) * scale;
+      verts[i + 1] = (verts[i + 1] - cy) * scale;
+      verts[i + 2] = (verts[i + 2] - cz) * scale;
+    }
 
-  // Normals (Location 1, Offset 3)
-  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float),
-                        (void *)(3 * sizeof(float)));
-  glEnableVertexAttribArray(1);
+    RenderBatch batch;
+    batch.vertexCount = verts.size() / 11;
+    batch.textureID = (matID >= 0 && matID < loadedTextures.size())
+                          ? loadedTextures[matID]
+                          : 0;
 
-  // Colors (Location 2, Offset 6)
-  glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float),
-                        (void *)(6 * sizeof(float)));
-  glEnableVertexAttribArray(2);
+    glGenVertexArrays(1, &batch.vao);
+    glGenBuffers(1, &batch.vbo);
 
-  glBindVertexArray(0);
+    glBindVertexArray(batch.vao);
+    glBindBuffer(GL_ARRAY_BUFFER, batch.vbo);
+    glBufferData(GL_ARRAY_BUFFER, verts.size() * sizeof(float), verts.data(),
+                 GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 11 * sizeof(float),
+                          (void *)0);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 11 * sizeof(float),
+                          (void *)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 11 * sizeof(float),
+                          (void *)(6 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, 11 * sizeof(float),
+                          (void *)(9 * sizeof(float)));
+    glEnableVertexAttribArray(3);
+
+    glBindVertexArray(0);
+
+    modelBatches.push_back(batch);
+  }
 }
 
 void Application::Update3DView() {
@@ -309,8 +368,14 @@ void Application::Update3DView() {
   int angleLoc = glGetUniformLocation(shaderProgram3D, "u_angle");
   glUniform1f(angleLoc, modelRotation);
 
-  glBindVertexArray(vao3D);
-  glDrawArrays(GL_TRIANGLES, 0, vertexCount3D);
+  glActiveTexture(GL_TEXTURE0);
+  int texLocation = glGetUniformLocation(shaderProgram3D, "texture1");
+  glUniform1i(texLocation, 0);
+  for (const auto &batch : modelBatches) {
+    glBindTexture(GL_TEXTURE_2D, batch.textureID);
+    glBindVertexArray(batch.vao);
+    glDrawArrays(GL_TRIANGLES, 0, batch.vertexCount);
+  }
   glBindVertexArray(0);
 
   std::vector<unsigned char> rgba(renderW * renderH * 4);
@@ -427,26 +492,26 @@ void Application::buildHUD() {
   bottomContentPanel.Add(lblMoveControl);
   bottomContentPanel.Add(lblArmControl);
 
-  leftJoystick.SetWidth(260_px);
-  leftJoystick.SetHeight(260_px);
-  leftDPad.SetWidth(260_px);
-  leftDPad.SetHeight(260_px);
+  leftJoystick.SetWidth(320_px);
+  leftJoystick.SetHeight(320_px);
+  leftDPad.SetWidth(320_px);
+  leftDPad.SetHeight(320_px);
 
-  rightJoystick.SetWidth(260_px);
-  rightJoystick.SetHeight(260_px);
-  rightDPad.SetWidth(260_px);
-  rightDPad.SetHeight(260_px);
+  rightJoystick.SetWidth(320_px);
+  rightJoystick.SetHeight(320_px);
+  rightDPad.SetWidth(320_px);
+  rightDPad.SetHeight(320_px);
   bottomContentPanel.Add(leftJoystick);
   bottomContentPanel.Add(leftDPad);
   bottomContentPanel.Add(rightJoystick);
   bottomContentPanel.Add(rightDPad);
 
-  leftJoystick.Move(20_px, 300_px);
-  leftDPad.Move(20_px, 300_px);
+  leftJoystick.Move(20_px, 170_px);
+  leftDPad.Move(20_px, 170_px);
 
-  // Right side controllers: 700 pixels from the left, 300 pixels down
-  rightJoystick.Move(700_px, 300_px);
-  rightDPad.Move(700_px, 300_px);
+  // Right side controllers: 700 pixels from the left, 170 pixels down
+  rightJoystick.Move(700_px, 170_px);
+  rightDPad.Move(700_px, 170_px);
   leftJoystick.OnValueChanged = [](int x, int y) {};
 
   leftDPad.OnButtonChanged = [](DPadWidget::Button btn) {
