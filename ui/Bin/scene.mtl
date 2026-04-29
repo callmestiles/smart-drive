@@ -1,0 +1,639 @@
+# MTL file - created by a modified js OBJExporter
+
+newmtl PCrPaint_2
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.44952517950530896
+Pr 0.0228572125172191
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.8457168631371066
+Psc 1 1 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+map_Kd PCrPaint_2.png
+map_Pm metalnessMap1.png
+map_Pr metalnessMap1.png
+map_Ka metalnessMap1.png
+
+newmtl winsows
+Tr 0.75
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.7664785264107471
+Psc 1 1 1
+Ptr 1
+Ka 1 1 1
+Kd 0 0 0
+Ke 0 0 0
+
+newmtl material
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.9493362265484999
+Pr 0.10573712634405641
+Pds 1
+Pl 1
+Pccns 11
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.40685838280649994
+Psc 1 1 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+map_Kd material.png
+norm normalMap3.png
+
+newmtl rim_Black_S
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.5165730028891516
+Pr 0.09600029257232022
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.693335446355646
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.01499303941969177 0.01499303941969177 0.01499303941969177
+Ke 0 0 0
+map_Pm metalnessMap4.png
+map_Pr metalnessMap4.png
+map_Ka metalnessMap4.png
+
+newmtl TL_Black_S
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.364191586107691
+Pr 0.07771452255854494
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.693335446355646
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.013314292935956682 0.013314292935956682 0.013314292935956682
+Ke 0 0 0
+map_Pm metalnessMap5.png
+map_Pr metalnessMap5.png
+map_Ka metalnessMap5.png
+
+newmtl Map_C_AO_Pl_S
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pr 0.10573712634405641
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 0.003817572869280599 0.003817572869280599 0.003817572869280599
+Ke 0 0 0
+map_Pm metalnessMap6.png
+map_Pr metalnessMap6.png
+map_Ka metalnessMap6.png
+
+newmtl MAP_B_Plastic_S
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.4921919762041179
+Pr 0.06552400921602808
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.9310504565347246
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.004220366466787754 0.004220366466787754 0.004220366466787754
+Ke 0 0 0
+map_Pm metalnessMap7.png
+map_Pr metalnessMap7.png
+map_Ka metalnessMap7.png
+
+newmtl MAP_B_Plas_R
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.608001852958028
+Pr 0.42514415282027523
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.2605722226962977
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.03282970664197667 0.03282970664197667 0.03282970664197667
+Ke 0 0 0
+map_Pm metalnessMap8.png
+map_Pr metalnessMap8.png
+map_Ka metalnessMap8.png
+
+newmtl black_HL
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.2544769660250393
+Pr 0.03504772585973595
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.8883836598359156
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.012518225358363446 0.012518225358363446 0.012518225358363446
+Ke 0 0 0
+map_Pm metalnessMap9.png
+map_Pr metalnessMap9.png
+map_Ka metalnessMap9.png
+
+newmtl CarPaint_1
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.3520010727651741
+Pr 0.01676195584596067
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 0.024849525173174597 0.0726456427201239 0.19413198274092816
+Ke 0 0 0
+map_Kd CarPaint_1.png
+map_Pm metalnessMap10.png
+map_Pr metalnessMap10.png
+map_Ka metalnessMap10.png
+
+newmtl RIM_Color
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.352
+Pr 0.10573712634405641
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 0.02518685962736163 0.07227185068231748 0.1946178304415756
+Ke 0 0 0
+map_Pm metalnessMap4.png
+map_Pr metalnessMap4.png
+map_Ka metalnessMap4.png
+
+newmtl UnderCover
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.7360022430544549
+Pr 0.4556204361765674
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.08380977922980336
+Psc 1 1 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+map_Kd UnderCover.png
+map_Pm metalnessMap12.png
+map_Pr metalnessMap12.png
+map_Ka metalnessMap12.png
+
+newmtl breaks
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.8335263497945898
+Pr 0.2544769660250393
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.19961965598371345
+Psc 1 1 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+map_Kd breaks.png
+
+newmtl AO_Map
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.8822884031646572
+Pr 0.10573712634405641
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.32152478940888196
+Psc 1 1 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+map_Kd AO_Map.png
+
+newmtl MAP_C
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.8335263497945898
+Pr 0.07771452255854494
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0.5942875254476966 0.5942875254476966 0.5942875254476966
+map_Kd MAP_C.png
+map_Ke emissiveMap15.png
+
+newmtl chrome_rim
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.5104777462178932
+Pr 0.1630481159561629
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.22400068266874718
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.6435635529447916 0.6435635529447916 0.6435635529447916
+Ke 0 0 0
+map_Pm metalnessMap4.png
+map_Pr metalnessMap4.png
+map_Ka metalnessMap4.png
+
+newmtl lines
+Tr 0.3188550669868708
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.6445733929855786
+Pr 0.3337153027513988
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.24228645268252244
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.007149217809741786 0.007149217809741786 0.007149217809741786
+Ke 0 0 0
+
+newmtl HL_Chrome
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.9005741731784325
+Pr 0.028952469188477523
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 0.9309814245047139 0.9309814245047139 0.9309814245047139
+Ke 0 0 0
+map_Pm metalnessMap9.png
+map_Pr metalnessMap9.png
+map_Ka metalnessMap9.png
+
+newmtl Map_C_chrome
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.9005741731784325
+Pr 0.10573712634405641
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.23009593934000558
+Psc 1 1 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+map_Kd MAP_C.png
+
+newmtl TL_Chrome
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.7238117297119381
+Pr 0.10573712634405641
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.3154295327376236
+Psc 1 1 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+map_Kd TL_Chrome.png
+
+newmtl glass_alpha
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pr 0.8942628736559436
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 0.1717234471995979 0.03426819520446739 0
+Ke 0 0 0
+map_Kd glass_alpha.png
+
+newmtl Light_glass
+Tr 0.44076020041203934
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pds 1
+Pl 1
+Pcc 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 1
+Psc 1 1 1
+Ka 1 1 1
+Kd 0 0 0
+Ke 0 0 0
+
+newmtl MAP_B
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.8579073764796235
+Pr 0.4556204361765674
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.26666747936755614
+Psc 1 1 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+map_Kd MAP_B.png
+map_Pm metalnessMap7.png
+map_Pr metalnessMap7.png
+map_Ka metalnessMap7.png
+
+newmtl interior1
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.7299069863831965
+Pr 0.4373346661627921
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.20571491265497188
+Psc 1 1 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+map_Kd interior1.png
+
+newmtl mirror
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 1
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+
+newmtl Texture_HL
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.8274310931233314
+Pr 0.05333349587351123
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.9066694298496909
+Psc 1 1 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 1 1 1
+map_Kd Texture_HL.png
+map_Ke emissiveMap26.png
+map_Pm metalnessMap9.png
+map_Pr metalnessMap9.png
+map_Ka metalnessMap9.png
+
+newmtl TL_red_AO
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.46171569284782576
+Pr 0.07161926588728651
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.3276200460801404
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.855605185835103 0 0
+Ke 0.9700679790705267 0 0
+map_Pm metalnessMap5.png
+map_Pr metalnessMap5.png
+map_Ka metalnessMap5.png
+
+newmtl RIM_PLasr
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.6445733929855786
+Pr 0.33981055942265725
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.22400068266874718
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.0177319702793015 0.0177319702793015 0.0177319702793015
+Ke 0 0 0
+map_Pm metalnessMap28.png
+map_Pr metalnessMap28.png
+map_Ka metalnessMap28.png
+
+newmtl rubber1
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.43123940949153367
+Pr 0.4921919762041179
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.24838170935378087
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.03282970664197667 0.03282970664197667 0.03282970664197667
+Ke 0 0 0
+map_Pm metalnessMap7.png
+map_Pr metalnessMap7.png
+map_Ka metalnessMap7.png
+
+newmtl D_Glass
+Tr 0.75
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 1
+Psc 1 1 1
+Ptr 1
+Ka 1 1 1
+Kd 0 0 0
+Ke 0 0 0
+
+newmtl Tire
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.693335446355646
+Pr 0.3154295327376236
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.2605722226962977
+Psc 1 1 1
+Ka 1 1 1
+Kd 0.020742511621608114 0.020742511621608114 0.020742511621608114
+Ke 0 0 0
+map_Pm metalnessMap31.png
+map_Pr metalnessMap31.png
+map_Ka metalnessMap31.png
+
+newmtl chassis
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.650668649656837
+Pr 0.7055259596981628
+Pds 1
+Pl 1
+Pccns 1-1
+Prfl 0.5
+Pior 1.5
+Pshc 0 0 0
+Pshr 1
+Psi 0.15085760261364606
+Psc 1 1 1
+Ka 1 1 1
+Kd 0 0 0
+Ke 0 0 0
+
+newmtl Plastic_AO1
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.26666747936755614
+Pr 0.3459058160939157
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 0.022903998576993965 0.022903998576993965 0.022903998576993965
+Ke 0 0 0
+map_Pm metalnessMap10.png
+map_Pr metalnessMap10.png
+map_Ka metalnessMap10.png

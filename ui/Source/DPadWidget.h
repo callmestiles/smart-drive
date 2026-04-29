@@ -1,121 +1,202 @@
 #pragma once
+#include <Gorgon/CGI/Circle.h>
 #include <Gorgon/Geometry/Point.h>
 #include <Gorgon/Graphics/Bitmap.h>
 #include <Gorgon/Graphics/Layer.h>
 #include <Gorgon/Input/Layer.h>
-#include <Gorgon/UI/Window.h>
+#include <Gorgon/UI/Widget.h>
 #include <cmath>
 #include <functional>
 
-class DPadWidget {
+class DPadWidget : public Gorgon::UI::Widget {
 public:
-  enum class Direction { NONE, UP, DOWN, LEFT, RIGHT };
+  enum class Button {
+    NONE,
+    UP_FINE,
+    UP_COARSE,
+    DOWN_FINE,
+    DOWN_COARSE,
+    LEFT_FINE,
+    LEFT_COARSE,
+    RIGHT_FINE,
+    RIGHT_COARSE
+  };
 
 private:
   Gorgon::Graphics::Bitmap padBmp;
   Gorgon::Input::Layer inputLayer;
   Gorgon::Graphics::Layer graphicsLayer;
 
-  int radius;
-  Direction currentDir = Direction::NONE;
-  int screenX = -1000;
-  int screenY = -1000;
-  bool isVisible = false;
+  int radius = 0;
+  Button currentBtn = Button::NONE;
+  Gorgon::Geometry::Point currentLoc = {0, 0};
+  Gorgon::Geometry::Size currentSize = {0, 0};
+  bool enabled = true;
 
 public:
-  std::function<void(Direction)> OnDirectionChanged;
+  std::function<void(Button)> OnButtonChanged;
 
-  void Initialize(Gorgon::UI::Window &window,
-                  Gorgon::Graphics::Layer &parentGraphics, int size = 180) {
-    this->radius = size / 2;
+  DPadWidget() : Gorgon::UI::Widget({0, 0}) {
+    inputLayer.SetDown([this](auto &layer, auto pos, auto btn) {
+      if (!this->IsVisible())
+        return;
+      this->CalculateButton(pos.X, pos.Y);
+    });
 
-    padBmp.Resize(size, size, Gorgon::Graphics::ColorMode::RGBA);
-    for (int x = 0; x < size; ++x) {
-      for (int y = 0; y < size; ++y) {
+    inputLayer.SetMove([this](auto &layer, auto pos) {
+      if (!this->IsVisible())
+        return;
+      if (this->currentBtn != Button::NONE) {
+        this->CalculateButton(pos.X, pos.Y);
+      }
+    });
+
+    inputLayer.SetUp([this](auto &layer, auto pos, auto btn) {
+      if (!this->IsVisible())
+        return;
+      this->currentBtn = Button::NONE;
+      if (OnButtonChanged)
+        OnButtonChanged(Button::NONE);
+    });
+  }
+
+  Gorgon::Geometry::Point GetCurrentLocation() const override {
+    return currentLoc;
+  }
+  Gorgon::Geometry::Size GetCurrentSize() const override { return currentSize; }
+  bool Activate() override { return false; }
+  void SetEnabled(bool value) override { enabled = value; }
+  bool IsEnabled() const override { return enabled; }
+
+  void resize(const Gorgon::Geometry::Size &size) override {
+    if (size.Width <= 0 || size.Height <= 0)
+      return;
+    if (currentSize.Width == size.Width && currentSize.Height == size.Height)
+      return;
+
+    graphicsLayer.Resize(size);
+    inputLayer.Resize(size);
+
+    currentSize = size;
+    this->radius = size.Width / 2;
+
+    int s = size.Width;
+    padBmp.Resize(s, s, Gorgon::Graphics::ColorMode::RGBA);
+    padBmp.Clear();
+
+    Gorgon::CGI::Circle<16>(
+        padBmp,
+        Gorgon::Geometry::Pointf{static_cast<float>(radius),
+                                 static_cast<float>(radius)},
+        static_cast<float>(radius),
+        Gorgon::CGI::SolidFill<>(Gorgon::Graphics::RGBA{80, 80, 80, 200}));
+
+    float midRadius = radius * 0.55f;
+    for (int x = 0; x < s; ++x) {
+      for (int y = 0; y < s; ++y) {
         float dx = x - radius;
         float dy = y - radius;
-        Gorgon::Geometry::Point p(x, y);
+        float distance = std::sqrt(dx * dx + dy * dy);
 
-        if (dx * dx + dy * dy <= radius * radius && std::abs(dx) > 2 &&
-            std::abs(dy) > 2) {
-          padBmp(p, 0) = 80;
-          padBmp(p, 1) = 80;
-          padBmp(p, 2) = 80;
-          padBmp(p, 3) = 200;
-        } else {
+        bool inSquareDeadzone =
+            (std::abs(dx) <= (s * 0.085f) && std::abs(dy) <= (s * 0.085f));
+        bool isDiagonalGap = std::abs(std::abs(dx) - std::abs(dy)) <= 2;
+        bool isConcentricGap = std::abs(distance - midRadius) <= 2;
+
+        if (inSquareDeadzone || isDiagonalGap || isConcentricGap) {
+          Gorgon::Geometry::Point p(x, y);
           padBmp(p, 3) = 0;
         }
       }
     }
     padBmp.Prepare();
-
-    parentGraphics.Add(graphicsLayer);
-    window.Add(inputLayer);
-
-    inputLayer.SetDown([this](auto &layer, auto pos, auto btn) {
-      if (!this->isVisible)
-        return;
-      this->CalculateDirection(pos.X - this->screenX, pos.Y - this->screenY);
-    });
-
-    inputLayer.SetMove([this](auto &layer, auto pos) {
-      if (this->currentDir != Direction::NONE) {
-        this->CalculateDirection(pos.X - this->screenX, pos.Y - this->screenY);
-      }
-    });
-
-    inputLayer.SetUp([this](auto &layer, auto pos, auto btn) {
-      this->currentDir = Direction::NONE;
-      if (OnDirectionChanged)
-        OnDirectionChanged(Direction::NONE);
-    });
+    Redraw();
   }
 
-  void Move(int x, int y) {
-    this->screenX = x;
-    this->screenY = y;
-    this->Redraw();
+  void move(const Gorgon::Geometry::Point &value) override {
+    currentLoc = value;
+    graphicsLayer.Move(value);
+    inputLayer.Move(value);
+
+    Redraw();
   }
 
-  void Show() {
-    this->isVisible = true;
-    this->Redraw();
+  void addto(Gorgon::Layer &layer) override {
+    layer.Add(graphicsLayer);
+    layer.Add(inputLayer);
   }
 
-  void Hide() {
-    this->isVisible = false;
-    this->graphicsLayer.Clear();
+  void removefrom(Gorgon::Layer &layer) override {
+    layer.Remove(graphicsLayer);
+    layer.Remove(inputLayer);
   }
 
-  void CalculateDirection(float dx, float dy) {
-    if (dx * dx + dy * dy > radius * radius ||
-        (std::abs(dx) < 10 && std::abs(dy) < 10)) {
-      if (currentDir != Direction::NONE) {
-        currentDir = Direction::NONE;
-        if (OnDirectionChanged)
-          OnDirectionChanged(currentDir);
+  void setlayerorder(Gorgon::Layer &layer, int order) override {
+    graphicsLayer.PlaceBefore(order);
+    inputLayer.PlaceBefore(order);
+  }
+
+private:
+  void show() override {
+    graphicsLayer.Show();
+    inputLayer.Show();
+    if (HasParent())
+      boundschanged();
+    Redraw();
+  }
+
+  void hide() override {
+    graphicsLayer.Hide();
+    inputLayer.Hide();
+    if (HasParent())
+      boundschanged();
+    graphicsLayer.Clear();
+  }
+
+  void CalculateButton(float x, float y) {
+    float centerX = radius;
+    float centerY = radius;
+
+    float dx = x - centerX;
+    float dy = y - centerY;
+    float distance = std::sqrt(dx * dx + dy * dy);
+
+    if (distance > radius || (std::abs(dx) <= (radius * 0.17f) &&
+                              std::abs(dy) <= (radius * 0.17f))) {
+      if (currentBtn != Button::NONE) {
+        currentBtn = Button::NONE;
+        if (OnButtonChanged)
+          OnButtonChanged(currentBtn);
       }
       return;
     }
 
-    Direction newDir;
+    bool isCoarse = (distance > (radius * 0.55f));
+    Button newBtn = Button::NONE;
+
     if (std::abs(dx) > std::abs(dy)) {
-      newDir = (dx > 0) ? Direction::RIGHT : Direction::LEFT;
+      if (dx > 0)
+        newBtn = isCoarse ? Button::RIGHT_COARSE : Button::RIGHT_FINE;
+      else
+        newBtn = isCoarse ? Button::LEFT_COARSE : Button::LEFT_FINE;
     } else {
-      newDir = (dy > 0) ? Direction::DOWN : Direction::UP;
+      if (dy > 0)
+        newBtn = isCoarse ? Button::DOWN_COARSE : Button::DOWN_FINE;
+      else
+        newBtn = isCoarse ? Button::UP_COARSE : Button::UP_FINE;
     }
 
-    if (newDir != currentDir) {
-      currentDir = newDir;
-      if (OnDirectionChanged)
-        OnDirectionChanged(currentDir);
+    if (newBtn != currentBtn) {
+      currentBtn = newBtn;
+      if (OnButtonChanged)
+        OnButtonChanged(currentBtn);
     }
   }
 
   void Redraw() {
     graphicsLayer.Clear();
-    if (!isVisible)
+    if (!IsVisible())
       return;
-    padBmp.Draw(graphicsLayer, screenX - radius, screenY - radius);
+    padBmp.Draw(graphicsLayer, 0, 0);
   }
 };

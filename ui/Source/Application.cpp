@@ -1,12 +1,13 @@
-// THIS MUST BE DEFINED EXACTLY ONCE BEFORE INCLUDING THE HEADER
 #define TINYOBJLOADER_IMPLEMENTATION
 #include "tiny_obj_loader.h"
+
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
 
 #include "Application.h"
 #include "DPadWidget.h"
 #include "JoystickWidget.h"
 #include <Gorgon/Graphics/BlankImage.h>
-#include <cmath>
 #include <cstring>
 #include <iostream>
 
@@ -17,12 +18,8 @@ Application::Application(UI::Window &window) : window(window) {
   mainPanel.AttachOrganizer(mainOrganizer);
 
   buildMainContent();
-
-  // ── LOAD GRAPHICS ASSETS ──
   profilePic.Import("profile.png");
   profilePic.Prepare();
-
-  // ── VIEW TOGGLE EVENT ──
   btnToggleView.ClickEvent.Register([this]() {
     this->is3DViewActive = !this->is3DViewActive;
     this->cameraLayer.Clear();
@@ -37,33 +34,46 @@ Application::Application(UI::Window &window) : window(window) {
     }
   });
 
-  // ── CONTROL MODE TOGGLE EVENT ──
   btnToggleMode.ClickEvent.Register([this]() {
     this->isJoystickMode = !this->isJoystickMode;
     this->applyControlMode();
     std::cout << "Control Mode Switched!\n";
   });
-
-  // ── THE FIX: DYNAMIC PIXEL CALCULATION ──
-  // This calculates the raw integers for the widgets whenever the app opens or
-  // resizes!
   window.ResizedEvent.Register([this] {
     updateNavBarGraphics();
 
-    int winW = mainPanel.GetInteriorSize().Width;
-    int winH = mainPanel.GetInteriorSize().Height;
+    int pnlW = bottomContentPanel.GetInteriorSize().Width;
+    int pnlH = bottomContentPanel.GetInteriorSize().Height;
 
-    if (winW > 0 && winH > 0) {
-      // Physically lock the controllers to 15% X and 70% Y using raw pixels
-      int joyX = (winW * 15) / 100;
-      int joyY = (winH * 70) / 100;
+    if (pnlW > 0 && pnlH > 0) {
+      int leftX = (pnlW * 10) / 100;
+      int rightX = ((pnlW * 90) / 100) - 260;
+      int safeY = pnlH - 500;
 
-      leftJoystick.Move(joyX, joyY);
-      leftDPad.Move(joyX, joyY);
+      leftJoystick.move({leftX, safeY});
+      leftDPad.move({leftX, safeY});
+
+      rightJoystick.move({rightX, safeY});
+      rightDPad.move({rightX, safeY});
     }
 
     applyControlMode();
   });
+
+  int pnlW = bottomContentPanel.GetInteriorSize().Width;
+  int pnlH = bottomContentPanel.GetInteriorSize().Height;
+
+  if (pnlW > 0 && pnlH > 0) {
+    int leftX = (pnlW * 10) / 100;
+    int rightX = ((pnlW * 90) / 100) - 260;
+    int safeY = pnlH - 500;
+
+    leftJoystick.move({leftX, safeY});
+    leftDPad.move({leftX, safeY});
+
+    rightJoystick.move({rightX, safeY});
+    rightDPad.move({rightX, safeY});
+  }
 }
 
 void Application::Init3D() {
@@ -93,8 +103,13 @@ void Application::Init3D() {
         #version 330 core
         layout (location = 0) in vec3 aPos;
         layout (location = 1) in vec3 aNormal;
+        layout (location = 2) in vec3 aColor; 
+        layout (location = 3) in vec2 aTexCoord; // <-- NEW: Texture Coordinates
+        
         uniform float u_angle;
         out vec3 vNormal;
+        out vec2 TexCoord; // <-- NEW: Pass to fragment shader
+        
         void main() {
             float c = cos(u_angle);
             float s = sin(u_angle);
@@ -108,23 +123,34 @@ void Application::Init3D() {
             vec4 pos = rot * vec4(aPos, 1.0); 
             gl_Position = vec4(pos.x, pos.y, pos.z * 0.1, 1.0);
             vNormal = mat3(rot) * aNormal;
+            TexCoord = aTexCoord; 
         }
     )";
 
   const char *fragmentShaderSource = R"(
         #version 330 core
         in vec3 vNormal;
+        in vec2 TexCoord; 
         out vec4 FragColor;
+        
+        uniform sampler2D texture1; // <-- NEW: The actual image
+        
         void main() {
+            float ambientStrength = 0.6; 
+            vec3 ambient = ambientStrength * vec3(1.0, 1.0, 1.0);
+            
             vec3 norm = normalize(vNormal);
             vec3 lightDir = normalize(vec3(0.5, 1.0, 0.5)); 
-            float diff = max(dot(norm, lightDir), 0.3); 
+            float diff = max(dot(norm, lightDir), 0.0);
+            float diffuseStrength = 0.4;
+            vec3 diffuse = diffuseStrength * diff * vec3(1.0, 1.0, 1.0); 
             
-            vec3 objectColor = vec3(0.2, 0.7, 0.9);
-            FragColor = vec4(objectColor * diff, 1.0);
+            vec3 finalLighting = ambient + diffuse;
+            
+            vec4 texColor = texture(texture1, TexCoord); // Grab the pixel!
+            FragColor = texColor * vec4(finalLighting, 1.0);
         }
     )";
-
   unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
   glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
   glCompileShader(vertexShader);
@@ -148,35 +174,72 @@ void Application::Init3D() {
   bool ret =
       tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, "car.obj");
 
-  std::vector<float> vertices;
-  if (ret) {
-    for (const auto &shape : shapes) {
-      for (const auto &index : shape.mesh.indices) {
-        vertices.push_back(attrib.vertices[3 * index.vertex_index + 0]);
-        vertices.push_back(attrib.vertices[3 * index.vertex_index + 1]);
-        vertices.push_back(attrib.vertices[3 * index.vertex_index + 2]);
+  if (!ret) {
+    std::cout << "Warning: Failed to load car.obj!\n";
+    return; // Stop if the model doesn't load
+  }
 
-        if (index.normal_index >= 0) {
-          vertices.push_back(attrib.normals[3 * index.normal_index + 0]);
-          vertices.push_back(attrib.normals[3 * index.normal_index + 1]);
-          vertices.push_back(attrib.normals[3 * index.normal_index + 2]);
-        } else {
-          vertices.push_back(0.0f);
-          vertices.push_back(1.0f);
-          vertices.push_back(0.0f);
-        }
+  std::vector<unsigned int> loadedTextures(materials.size(), 0);
+  stbi_set_flip_vertically_on_load(true);
+
+  for (size_t i = 0; i < materials.size(); i++) {
+    if (!materials[i].diffuse_texname.empty()) {
+      std::string texPath = materials[i].diffuse_texname;
+
+      int width, height, nrChannels;
+      unsigned char *data =
+          stbi_load(texPath.c_str(), &width, &height, &nrChannels, 0);
+
+      if (data) {
+        unsigned int texID;
+        glGenTextures(1, &texID);
+        glBindTexture(GL_TEXTURE_2D, texID);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                        GL_LINEAR_MIPMAP_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+        GLenum format = (nrChannels == 4) ? GL_RGBA : GL_RGB;
+        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format,
+                     GL_UNSIGNED_BYTE, data);
+        glGenerateMipmap(GL_TEXTURE_2D);
+
+        loadedTextures[i] = texID; // Save it to our list
+        stbi_image_free(data);
+      } else {
+        std::cout << "Failed to load texture: " << texPath << "\n";
       }
     }
-    vertexCount3D = vertices.size() / 6;
+  }
 
-    if (vertexCount3D > 0) {
-      float minX = 999999.0f, minY = 999999.0f, minZ = 999999.0f;
-      float maxX = -999999.0f, maxY = -999999.0f, maxZ = -999999.0f;
+  std::map<int, std::vector<float>> groupedVertices;
 
-      for (size_t i = 0; i < vertices.size(); i += 6) {
-        float vx = vertices[i + 0];
-        float vy = vertices[i + 1];
-        float vz = vertices[i + 2];
+  float minX = 99999.0f, minY = 99999.0f, minZ = 99999.0f;
+  float maxX = -99999.0f, maxY = -99999.0f, maxZ = -99999.0f;
+
+  for (const auto &shape : shapes) {
+    size_t index_offset = 0;
+    for (size_t f = 0; f < shape.mesh.num_face_vertices.size(); f++) {
+      int fv = shape.mesh.num_face_vertices[f];
+      int mat_id =
+          shape.mesh.material_ids[f]; // Which material does this triangle use?
+
+      float r = 0.75f, g = 0.75f, b = 0.75f;
+      if (mat_id >= 0 && mat_id < materials.size()) {
+        r = materials[mat_id].diffuse[0];
+        g = materials[mat_id].diffuse[1];
+        b = materials[mat_id].diffuse[2];
+      }
+
+      for (size_t v = 0; v < fv; v++) {
+        tinyobj::index_t idx = shape.mesh.indices[index_offset + v];
+
+        float vx = attrib.vertices[3 * idx.vertex_index + 0];
+        float vy = attrib.vertices[3 * idx.vertex_index + 1];
+        float vz = attrib.vertices[3 * idx.vertex_index + 2];
+
+        // Track bounding box for centering
         if (vx < minX)
           minX = vx;
         if (vx > maxX)
@@ -189,44 +252,89 @@ void Application::Init3D() {
           minZ = vz;
         if (vz > maxZ)
           maxZ = vz;
+
+        groupedVertices[mat_id].push_back(vx);
+        groupedVertices[mat_id].push_back(vy);
+        groupedVertices[mat_id].push_back(vz);
+
+        if (idx.normal_index >= 0) {
+          groupedVertices[mat_id].push_back(
+              attrib.normals[3 * idx.normal_index + 0]);
+          groupedVertices[mat_id].push_back(
+              attrib.normals[3 * idx.normal_index + 1]);
+          groupedVertices[mat_id].push_back(
+              attrib.normals[3 * idx.normal_index + 2]);
+        } else {
+          groupedVertices[mat_id].push_back(0.0f);
+          groupedVertices[mat_id].push_back(1.0f);
+          groupedVertices[mat_id].push_back(0.0f);
+        }
+
+        groupedVertices[mat_id].push_back(r);
+        groupedVertices[mat_id].push_back(g);
+        groupedVertices[mat_id].push_back(b);
+
+        if (idx.texcoord_index >= 0) {
+          groupedVertices[mat_id].push_back(
+              attrib.texcoords[2 * idx.texcoord_index + 0]);
+          groupedVertices[mat_id].push_back(
+              1.0f - attrib.texcoords[2 * idx.texcoord_index + 1]);
+        } else {
+          groupedVertices[mat_id].push_back(0.0f);
+          groupedVertices[mat_id].push_back(0.0f);
+        }
       }
-
-      float cx = (minX + maxX) / 2.0f;
-      float cy = (minY + maxY) / 2.0f;
-      float cz = (minZ + maxZ) / 2.0f;
-
-      float maxDim = std::max(std::max(maxX - minX, maxY - minY), maxZ - minZ);
-      if (maxDim == 0.0f)
-        maxDim = 1.0f;
-
-      float scale = 1.5f / maxDim;
-
-      for (size_t i = 0; i < vertices.size(); i += 6) {
-        vertices[i + 0] = (vertices[i + 0] - cx) * scale;
-        vertices[i + 1] = (vertices[i + 1] - cy) * scale;
-        vertices[i + 2] = (vertices[i + 2] - cz) * scale;
-      }
+      index_offset += fv;
     }
-  } else {
-    std::cout << "Warning: Failed to load car.obj!\n";
   }
 
-  glGenVertexArrays(1, &vao3D);
-  glGenBuffers(1, &vbo3D);
+  float cx = (minX + maxX) / 2.0f;
+  float cy = (minY + maxY) / 2.0f;
+  float cz = (minZ + maxZ) / 2.0f;
+  float maxDim = std::max(std::max(maxX - minX, maxY - minY), maxZ - minZ);
+  float scale = (maxDim == 0.0f) ? 1.0f : (1.5f / maxDim);
 
-  glBindVertexArray(vao3D);
-  glBindBuffer(GL_ARRAY_BUFFER, vbo3D);
-  glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float),
-               vertices.data(), GL_STATIC_DRAW);
+  for (auto &pair : groupedVertices) {
+    int matID = pair.first;
+    auto &verts = pair.second;
 
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
-  glEnableVertexAttribArray(0);
+    for (size_t i = 0; i < verts.size(); i += 11) {
+      verts[i + 0] = (verts[i + 0] - cx) * scale;
+      verts[i + 1] = (verts[i + 1] - cy) * scale;
+      verts[i + 2] = (verts[i + 2] - cz) * scale;
+    }
 
-  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
-                        (void *)(3 * sizeof(float)));
-  glEnableVertexAttribArray(1);
+    RenderBatch batch;
+    batch.vertexCount = verts.size() / 11;
+    batch.textureID = (matID >= 0 && matID < loadedTextures.size())
+                          ? loadedTextures[matID]
+                          : 0;
 
-  glBindVertexArray(0);
+    glGenVertexArrays(1, &batch.vao);
+    glGenBuffers(1, &batch.vbo);
+
+    glBindVertexArray(batch.vao);
+    glBindBuffer(GL_ARRAY_BUFFER, batch.vbo);
+    glBufferData(GL_ARRAY_BUFFER, verts.size() * sizeof(float), verts.data(),
+                 GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 11 * sizeof(float),
+                          (void *)0);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 11 * sizeof(float),
+                          (void *)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 11 * sizeof(float),
+                          (void *)(6 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, 11 * sizeof(float),
+                          (void *)(9 * sizeof(float)));
+    glEnableVertexAttribArray(3);
+
+    glBindVertexArray(0);
+
+    modelBatches.push_back(batch);
+  }
 }
 
 void Application::Update3DView() {
@@ -260,8 +368,14 @@ void Application::Update3DView() {
   int angleLoc = glGetUniformLocation(shaderProgram3D, "u_angle");
   glUniform1f(angleLoc, modelRotation);
 
-  glBindVertexArray(vao3D);
-  glDrawArrays(GL_TRIANGLES, 0, vertexCount3D);
+  glActiveTexture(GL_TEXTURE0);
+  int texLocation = glGetUniformLocation(shaderProgram3D, "texture1");
+  glUniform1i(texLocation, 0);
+  for (const auto &batch : modelBatches) {
+    glBindTexture(GL_TEXTURE_2D, batch.textureID);
+    glBindVertexArray(batch.vao);
+    glDrawArrays(GL_TRIANGLES, 0, batch.vertexCount);
+  }
   glBindVertexArray(0);
 
   std::vector<unsigned char> rgba(renderW * renderH * 4);
@@ -378,26 +492,69 @@ void Application::buildHUD() {
   bottomContentPanel.Add(lblMoveControl);
   bottomContentPanel.Add(lblArmControl);
 
-  // ── INITIALIZE OUR CUSTOM NON-WIDGET CONTROLLERS ──
-  leftJoystick.Initialize(window, cameraLayer);
-  leftDPad.Initialize(window, cameraLayer);
+  leftJoystick.SetWidth(320_px);
+  leftJoystick.SetHeight(320_px);
+  leftDPad.SetWidth(320_px);
+  leftDPad.SetHeight(320_px);
 
-  // ── LISTEN FOR DATA UPDATES ──
-  leftJoystick.OnValueChanged = [](int x, int y) {
-    // std::cout << "Joystick Data -> X: " << x << " Y: " << y << "\n";
+  rightJoystick.SetWidth(320_px);
+  rightJoystick.SetHeight(320_px);
+  rightDPad.SetWidth(320_px);
+  rightDPad.SetHeight(320_px);
+  bottomContentPanel.Add(leftJoystick);
+  bottomContentPanel.Add(leftDPad);
+  bottomContentPanel.Add(rightJoystick);
+  bottomContentPanel.Add(rightDPad);
+
+  leftJoystick.Move(20_px, 170_px);
+  leftDPad.Move(20_px, 170_px);
+
+  // Right side controllers: 700 pixels from the left, 170 pixels down
+  rightJoystick.Move(700_px, 170_px);
+  rightDPad.Move(700_px, 170_px);
+  leftJoystick.OnValueChanged = [](int x, int y) {};
+
+  leftDPad.OnButtonChanged = [](DPadWidget::Button btn) {
+    if (btn == DPadWidget::Button::UP_FINE)
+      std::cout << "D-PAD: FORWARD (Slow)\n";
+    if (btn == DPadWidget::Button::UP_COARSE)
+      std::cout << "D-PAD: FORWARD (Fast)\n";
+    if (btn == DPadWidget::Button::DOWN_FINE)
+      std::cout << "D-PAD: REVERSE (Slow)\n";
+    if (btn == DPadWidget::Button::DOWN_COARSE)
+      std::cout << "D-PAD: REVERSE (Fast)\n";
+    if (btn == DPadWidget::Button::LEFT_FINE)
+      std::cout << "D-PAD: LEFT (Slow)\n";
+    if (btn == DPadWidget::Button::LEFT_COARSE)
+      std::cout << "D-PAD: LEFT (Fast)\n";
+    if (btn == DPadWidget::Button::RIGHT_FINE)
+      std::cout << "D-PAD: RIGHT (Slow)\n";
+    if (btn == DPadWidget::Button::RIGHT_COARSE)
+      std::cout << "D-PAD: RIGHT (Fast)\n";
+    if (btn == DPadWidget::Button::NONE)
+      std::cout << "D-PAD: STOP\n";
   };
 
-  leftDPad.OnDirectionChanged = [](DPadWidget::Direction dir) {
-    if (dir == DPadWidget::Direction::UP)
-      std::cout << "D-PAD: FORWARD\n";
-    if (dir == DPadWidget::Direction::DOWN)
-      std::cout << "D-PAD: REVERSE\n";
-    if (dir == DPadWidget::Direction::LEFT)
-      std::cout << "D-PAD: LEFT\n";
-    if (dir == DPadWidget::Direction::RIGHT)
-      std::cout << "D-PAD: RIGHT\n";
-    if (dir == DPadWidget::Direction::NONE)
-      std::cout << "D-PAD: STOP\n";
+  rightJoystick.OnValueChanged = [](int x, int y) {};
+  rightDPad.OnButtonChanged = [](DPadWidget::Button btn) {
+    if (btn == DPadWidget::Button::UP_FINE)
+      std::cout << "R-PAD: FORWARD (Slow)\n";
+    if (btn == DPadWidget::Button::UP_COARSE)
+      std::cout << "R-PAD: FORWARD (Fast)\n";
+    if (btn == DPadWidget::Button::DOWN_FINE)
+      std::cout << "R-PAD: REVERSE (Slow)\n";
+    if (btn == DPadWidget::Button::DOWN_COARSE)
+      std::cout << "R-PAD: REVERSE (Fast)\n";
+    if (btn == DPadWidget::Button::LEFT_FINE)
+      std::cout << "R-PAD: LEFT (Slow)\n";
+    if (btn == DPadWidget::Button::LEFT_COARSE)
+      std::cout << "R-PAD: LEFT (Fast)\n";
+    if (btn == DPadWidget::Button::RIGHT_FINE)
+      std::cout << "R-PAD: RIGHT (Slow)\n";
+    if (btn == DPadWidget::Button::RIGHT_COARSE)
+      std::cout << "R-PAD: RIGHT (Fast)\n";
+    if (btn == DPadWidget::Button::NONE)
+      std::cout << "R-PAD: STOP\n";
   };
 
   btnBoost.Text = "BOOST";
@@ -430,8 +587,8 @@ void Application::buildHUD() {
   btnToggleView.Move(60_perc, 82_perc);
   btnToggleMode.Move(76_perc, 82_perc);
 
-  lblMoveControl.Move(6_perc, 30_perc);
-  lblArmControl.Move(75_perc, 30_perc);
+  lblMoveControl.Move(12_perc, 30_perc);
+  lblArmControl.Move(80_perc, 30_perc);
 
   applyControlMode();
 }
@@ -440,11 +597,15 @@ void Application::applyControlMode() {
   if (isJoystickMode) {
     btnToggleMode.Text = "MODE: JOY";
     leftDPad.Hide();
+    rightDPad.Hide();
     leftJoystick.Show();
+    rightJoystick.Show();
   } else {
     btnToggleMode.Text = "MODE: D-PAD";
     leftJoystick.Hide();
+    rightJoystick.Hide();
     leftDPad.Show();
+    rightDPad.Show();
   }
 }
 

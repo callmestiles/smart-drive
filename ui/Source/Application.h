@@ -22,7 +22,6 @@
 #include <Gorgon/Widgets/Panel.h>
 #include <Gorgon/Widgets/Textbox.h>
 #include <Gorgon/Widgets/Window.h>
-#include <cmath>
 #include <vector>
 
 namespace UI = Gorgon::UI;
@@ -40,15 +39,19 @@ private:
   unsigned int fbo3D = 0;
   unsigned int colorTex3D = 0;
   unsigned int depthRb3D = 0;
-
-  unsigned int vao3D = 0;
-  unsigned int vbo3D = 0;
   unsigned int shaderProgram3D = 0;
-  int vertexCount3D = 0;
   float modelRotation = 0.0f;
 
+  struct RenderBatch {
+    unsigned int vao;
+    unsigned int vbo;
+    int vertexCount;
+    unsigned int textureID;
+  };
+  std::vector<RenderBatch> modelBatches;
+
   int renderW = 853;
-  int renderH = 600;
+  int renderH = 500;
 
   Gorgon::Graphics::Bitmap model3DBitmap;
 
@@ -108,10 +111,13 @@ private:
   Widgets::Button btnEStop, btnBoost, btnLights;
   Widgets::Button btnToggleView;
   Widgets::Button btnToggleMode;
-  bool isJoystickMode = false; // Tracks D-Pad vs Joystick mode
+  bool isJoystickMode = false;
 
   JoystickWidget leftJoystick;
   DPadWidget leftDPad;
+
+  JoystickWidget rightJoystick;
+  DPadWidget rightDPad;
 
   UI::Window &window;
 };

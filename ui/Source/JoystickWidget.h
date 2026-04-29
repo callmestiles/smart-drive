@@ -1,83 +1,45 @@
 #pragma once
+#include <Gorgon/CGI/Circle.h>
 #include <Gorgon/Geometry/Point.h>
 #include <Gorgon/Graphics/Bitmap.h>
 #include <Gorgon/Graphics/Layer.h>
 #include <Gorgon/Input/Layer.h>
-#include <Gorgon/UI/Window.h>
+#include <Gorgon/UI/Widget.h>
 #include <cmath>
 #include <functional>
 
-class JoystickWidget {
+class JoystickWidget : public Gorgon::UI::Widget {
 private:
   Gorgon::Graphics::Bitmap baseBmp;
   Gorgon::Graphics::Bitmap knobBmp;
   Gorgon::Input::Layer inputLayer;
   Gorgon::Graphics::Layer graphicsLayer;
 
-  int radius;
-  int knobRadius;
+  int radius = 0;
+  int knobRadius = 0;
   bool isDragging = false;
   float knobOffsetX = 0;
   float knobOffsetY = 0;
 
-  int screenX = -1000;
-  int screenY = -1000;
-  bool isVisible = false;
+  Gorgon::Geometry::Point currentLoc = {0, 0};
+  Gorgon::Geometry::Size currentSize = {0, 0};
+  bool enabled = true;
 
 public:
   std::function<void(int, int)> OnValueChanged;
 
-  void Initialize(Gorgon::UI::Window &window,
-                  Gorgon::Graphics::Layer &parentGraphics, int size = 180) {
-    this->radius = size / 2;
-    this->knobRadius = size / 6;
-
-    baseBmp.Resize(size, size, Gorgon::Graphics::ColorMode::RGBA);
-    for (int x = 0; x < size; ++x) {
-      for (int y = 0; y < size; ++y) {
-        float dx = x - radius;
-        float dy = y - radius;
-        Gorgon::Geometry::Point p(x, y);
-        if (dx * dx + dy * dy <= radius * radius) {
-          baseBmp(p, 0) = 50;
-          baseBmp(p, 1) = 50;
-          baseBmp(p, 2) = 50;
-          baseBmp(p, 3) = 150;
-        } else {
-          baseBmp(p, 3) = 0;
-        }
-      }
-    }
-    baseBmp.Prepare();
-
-    int knobSize = knobRadius * 2;
-    knobBmp.Resize(knobSize, knobSize, Gorgon::Graphics::ColorMode::RGBA);
-    for (int x = 0; x < knobSize; ++x) {
-      for (int y = 0; y < knobSize; ++y) {
-        float dx = x - knobRadius;
-        float dy = y - knobRadius;
-        Gorgon::Geometry::Point p(x, y);
-        if (dx * dx + dy * dy <= knobRadius * knobRadius) {
-          knobBmp(p, 0) = 200;
-          knobBmp(p, 1) = 200;
-          knobBmp(p, 2) = 200;
-          knobBmp(p, 3) = 255;
-        } else {
-          knobBmp(p, 3) = 0;
-        }
-      }
-    }
-    knobBmp.Prepare();
-
-    // Attach safely without any UI backgrounds!
-    parentGraphics.Add(graphicsLayer);
-    window.Add(inputLayer);
-
+  JoystickWidget() : Gorgon::UI::Widget({0, 0}) {
     inputLayer.SetDown([this](auto &layer, auto pos, auto btn) {
-      if (!this->isVisible)
+      if (!this->IsVisible())
         return;
-      float dx = pos.X - this->screenX;
-      float dy = pos.Y - this->screenY;
+
+      // Calculate exact center based on current widget location
+      float centerX = this->radius;
+      float centerY = this->radius;
+
+      float dx = pos.X - centerX;
+      float dy = pos.Y - centerY;
+
       if (dx * dx + dy * dy <= this->radius * this->radius) {
         this->isDragging = true;
         this->UpdateKnob(pos.X, pos.Y);
@@ -85,12 +47,16 @@ public:
     });
 
     inputLayer.SetMove([this](auto &layer, auto pos) {
+      if (!this->IsVisible())
+        return;
       if (this->isDragging) {
         this->UpdateKnob(pos.X, pos.Y);
       }
     });
 
     inputLayer.SetUp([this](auto &layer, auto pos, auto btn) {
+      if (!this->IsVisible())
+        return;
       if (this->isDragging) {
         this->isDragging = false;
         this->knobOffsetX = 0;
@@ -102,25 +68,104 @@ public:
     });
   }
 
-  void Move(int x, int y) {
-    this->screenX = x;
-    this->screenY = y;
-    this->Redraw();
+  // ── GORGON CORE WIDGET OVERRIDES ──
+  Gorgon::Geometry::Point GetCurrentLocation() const override {
+    return currentLoc;
+  }
+  Gorgon::Geometry::Size GetCurrentSize() const override { return currentSize; }
+  bool Activate() override { return false; }
+  void SetEnabled(bool value) override { enabled = value; }
+  bool IsEnabled() const override { return enabled; }
+
+  void resize(const Gorgon::Geometry::Size &size) override {
+    if (size.Width <= 0 || size.Height <= 0)
+      return;
+    if (currentSize.Width == size.Width && currentSize.Height == size.Height)
+      return;
+
+    graphicsLayer.Resize(size);
+    inputLayer.Resize(size);
+
+    currentSize = size;
+    this->radius = size.Width / 2;
+    this->knobRadius = size.Width / 6;
+
+    int s = size.Width;
+
+    // 1. Draw smooth base circle
+    baseBmp.Resize(s, s, Gorgon::Graphics::ColorMode::RGBA);
+    baseBmp.Clear();
+    Gorgon::CGI::Circle<16>(
+        baseBmp,
+        Gorgon::Geometry::Pointf{static_cast<float>(radius),
+                                 static_cast<float>(radius)},
+        static_cast<float>(radius),
+        Gorgon::CGI::SolidFill<>(Gorgon::Graphics::RGBA{50, 50, 50, 150}));
+    baseBmp.Prepare();
+
+    // 2. Draw smooth knob
+    int knobS = knobRadius * 2;
+    knobBmp.Resize(knobS, knobS, Gorgon::Graphics::ColorMode::RGBA);
+    knobBmp.Clear();
+    Gorgon::CGI::Circle<16>(
+        knobBmp,
+        Gorgon::Geometry::Pointf{static_cast<float>(knobRadius),
+                                 static_cast<float>(knobRadius)},
+        static_cast<float>(knobRadius),
+        Gorgon::CGI::SolidFill<>(Gorgon::Graphics::RGBA{200, 200, 200, 255}));
+    knobBmp.Prepare();
+
+    Redraw();
   }
 
-  void Show() {
-    this->isVisible = true;
-    this->Redraw();
+  void move(const Gorgon::Geometry::Point &value) override {
+    currentLoc = value;
+    graphicsLayer.Move(value);
+    inputLayer.Move(value);
+    Redraw();
   }
 
-  void Hide() {
-    this->isVisible = false;
-    this->graphicsLayer.Clear();
+  // ── LAYER MANAGEMENT ──
+  void addto(Gorgon::Layer &layer) override {
+    layer.Add(graphicsLayer);
+    layer.Add(inputLayer);
   }
 
+  void removefrom(Gorgon::Layer &layer) override {
+    layer.Remove(graphicsLayer);
+    layer.Remove(inputLayer);
+  }
+
+  void setlayerorder(Gorgon::Layer &layer, int order) override {
+    // Prevents the widget from hiding behind the camera feed
+    graphicsLayer.PlaceBefore(order);
+    inputLayer.PlaceBefore(order);
+  }
+
+private:
+  void show() override {
+    graphicsLayer.Show();
+    inputLayer.Show();
+    if (HasParent())
+      boundschanged();
+    Redraw();
+  }
+
+  void hide() override {
+    graphicsLayer.Hide();
+    inputLayer.Hide();
+    if (HasParent())
+      boundschanged();
+    graphicsLayer.Clear();
+  }
+
+  // ── MATH & DRAWING ──
   void UpdateKnob(float mouseX, float mouseY) {
-    float dx = mouseX - screenX;
-    float dy = mouseY - screenY;
+    float centerX = radius;
+    float centerY = radius;
+
+    float dx = mouseX - centerX;
+    float dy = mouseY - centerY;
     float distance = std::sqrt(dx * dx + dy * dy);
 
     float maxTravel = radius - knobRadius;
@@ -131,7 +176,7 @@ public:
 
     knobOffsetX = dx;
     knobOffsetY = dy;
-    this->Redraw();
+    Redraw();
 
     if (OnValueChanged) {
       int valX = static_cast<int>((dx / maxTravel) * 100.0f);
@@ -142,11 +187,12 @@ public:
 
   void Redraw() {
     graphicsLayer.Clear();
-    if (!isVisible)
+    if (!IsVisible())
       return;
-    baseBmp.Draw(graphicsLayer, screenX - radius, screenY - radius);
+
+    baseBmp.Draw(graphicsLayer, 0, 0);
     knobBmp.Draw(graphicsLayer,
-                 screenX - knobRadius + static_cast<int>(knobOffsetX),
-                 screenY - knobRadius + static_cast<int>(knobOffsetY));
+                 radius - knobRadius + static_cast<int>(knobOffsetX),
+                 radius - knobRadius + static_cast<int>(knobOffsetY));
   }
 };
