@@ -24,12 +24,15 @@ Application::Application(UI::Window &window) : window(window) {
     this->is3DViewActive = !this->is3DViewActive;
     this->cameraLayer.Clear();
     this->modelLayer.Clear();
-
     if (this->is3DViewActive) {
       this->btnToggleView.Text = "VIEW: CAM";
+      this->cameraLayer.Hide();
+      this->modelLayer.Show();
       std::cout << "Switched to 3D Model View\n";
     } else {
       this->btnToggleView.Text = "VIEW: 3D";
+      this->modelLayer.Hide();
+      this->cameraLayer.Show();
       std::cout << "Switched to Camera Feed\n";
     }
   });
@@ -340,6 +343,8 @@ void Application::Init3D() {
 void Application::Update3DView() {
   if (!is3DViewActive)
     return;
+  if (showingCamera)
+    return;
 
   this->window.activatecontext();
 
@@ -607,6 +612,27 @@ void Application::applyControlMode() {
     leftDPad.Show();
     rightDPad.Show();
   }
+}
+
+void Application::UpdateCameraView() {
+  if (is3DViewActive)
+    return;
+  int camW = 700;
+  int camH = 480;
+  std::vector<unsigned char> cameraPixels(camW * camH * 4);
+  for (size_t i = 0; i < cameraPixels.size(); i += 4) {
+    unsigned char noise = rand() % 255;
+    cameraPixels[i + 0] = noise; // R
+    cameraPixels[i + 1] = noise; // G
+    cameraPixels[i + 2] = noise; // B
+    cameraPixels[i + 3] = 255;   // Alpha (100% visible)
+  }
+  cameraBitmap.Assign(cameraPixels.data(), {camW, camH},
+                      Gorgon::Graphics::ColorMode::RGBA);
+  cameraBitmap.Prepare();
+
+  cameraLayer.Clear();
+  cameraBitmap.Draw(cameraLayer, 750, 0);
 }
 
 bool Application::Quit() { return true; }

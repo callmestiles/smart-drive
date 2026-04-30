@@ -33,6 +33,7 @@ public:
   Application(UI::Window &window);
   void Init3D();
   void Update3DView();
+  void UpdateCameraView();
   bool Quit();
 
 private:
@@ -84,7 +85,6 @@ private:
   Widgets::Layerbox telemetrySpacer;
 
   Widgets::Layerbox cameraFeed;
-  Gorgon::Graphics::Layer cameraLayer;
   Gorgon::Graphics::Layer modelLayer;
   bool is3DViewActive = false;
 
@@ -118,6 +118,11 @@ private:
 
   JoystickWidget rightJoystick;
   DPadWidget rightDPad;
+
+  Gorgon::Graphics::Bitmap cameraBitmap;
+  Gorgon::Graphics::Layer cameraLayer;
+
+  bool showingCamera = false;
 
   UI::Window &window;
 };
