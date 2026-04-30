@@ -11,11 +11,13 @@
 #include <Gorgon/Graphics/Layer.h>
 #include <Gorgon/Graphics/TextureAnimation.h>
 #include <Gorgon/Input/Layer.h>
+#include <Gorgon/Layer.h>
 #include <Gorgon/UI/Organizers/Flow.h>
 #include <Gorgon/UI/Organizers/List.h>
 #include <Gorgon/UI/Window.h>
 #include <Gorgon/Widgets/Button.h>
 #include <Gorgon/Widgets/Composer.h>
+#include <Gorgon/Widgets/DialogWindow.h>
 #include <Gorgon/Widgets/GeometryBoxes.h>
 #include <Gorgon/Widgets/Label.h>
 #include <Gorgon/Widgets/Layerbox.h>
@@ -64,6 +66,8 @@ private:
   void applyControlMode();
   void drawJoystick(Gorgon::Graphics::Layer &layer, int centerX, int centerY,
                     float knobOffsetX, float knobOffsetY);
+  void ShowSettingsDialog();
+  void updateControlSizes(float scaleMultiplier);
 
   Widgets::Panel mainPanel;
   Widgets::Panel topNavBarPanel;
@@ -121,6 +125,14 @@ private:
 
   Gorgon::Graphics::Bitmap cameraBitmap;
   Gorgon::Graphics::Layer cameraLayer;
+  Widgets::DialogWindow settingsModal{"SYSTEM SETTINGS"};
+  Widgets::Label lblControlSize;
+
+  Widgets::Button btnSizeSmall;
+  Widgets::Button btnSizeNormal;
+  Widgets::Button btnSizeLarge;
+
+  void buildSettingsMenu();
 
   bool showingCamera = false;
 

@@ -8,6 +8,7 @@
 #include "DPadWidget.h"
 #include "JoystickWidget.h"
 #include <Gorgon/Graphics/BlankImage.h>
+#include <Gorgon/Widgets/DialogWindow.h>
 #include <cstring>
 #include <iostream>
 
@@ -16,8 +17,14 @@ Application::Application(UI::Window &window) : window(window) {
   mainPanel.SetWidth(100_perc);
   mainPanel.SetHeight(100_perc);
   mainPanel.AttachOrganizer(mainOrganizer);
-
   buildMainContent();
+  buildSettingsMenu();
+
+  btnSettings.ClickEvent.Register([this]() {
+    this->settingsModal.Center();
+    this->settingsModal.Show();
+  });
+
   profilePic.Import("profile.png");
   profilePic.Prepare();
   btnToggleView.ClickEvent.Register([this]() {
@@ -635,4 +642,123 @@ void Application::UpdateCameraView() {
   cameraBitmap.Draw(cameraLayer, 750, 0);
 }
 
+// --- ADD THIS TO Application.cpp ---
+void Application::buildSettingsMenu() {
+  settingsModal.AllowMovement(true);
+  settingsModal.ShowCloseButton(); // Engine handles the "X" automatically!
+
+  // Make the dialog a nice comfortable size
+  settingsModal.SetWidth(500_px);
+  settingsModal.SetHeight(300_px);
+
+  lblControlSize.Text = "Select the Controller Size:";
+  lblControlSize.SetWidth(400_px);
+  lblControlSize.SetHeight(40_px);
+  lblControlSize.Move(30_px, 30_px);
+
+  // Configure the BIG Custom Buttons
+  btnSizeSmall.Text = "Small";
+  btnSizeNormal.Text = "Normal";
+  btnSizeLarge.Text = "Large";
+
+  // Set them to be nice and chunky (120x60)
+  auto btnW = 120_px;
+  auto btnH = 60_px;
+
+  btnSizeSmall.SetWidth(btnW);
+  btnSizeSmall.SetHeight(btnH);
+  btnSizeNormal.SetWidth(btnW);
+  btnSizeNormal.SetHeight(btnH);
+  btnSizeLarge.SetWidth(btnW);
+  btnSizeLarge.SetHeight(btnH);
+
+  // Spread them out evenly across the dialog
+  btnSizeSmall.Move(30_px, 120_px);
+  btnSizeNormal.Move(180_px, 120_px);
+  btnSizeLarge.Move(330_px, 120_px);
+
+  // Apply the scaling logic (Notice there is NO "delete" or "close" here
+  // anymore!)
+  btnSizeSmall.ClickEvent.Register(
+      [this]() { this->updateControlSizes(0.7f); });
+  btnSizeNormal.ClickEvent.Register(
+      [this]() { this->updateControlSizes(1.0f); });
+  btnSizeLarge.ClickEvent.Register(
+      [this]() { this->updateControlSizes(1.3f); });
+
+  // Add everything to the modal
+  settingsModal.Add(lblControlSize);
+  settingsModal.Add(btnSizeSmall);
+  settingsModal.Add(btnSizeNormal);
+  settingsModal.Add(btnSizeLarge);
+
+  // Add the modal to the main window, center it, and keep it hidden until
+  // needed
+  window.Add(settingsModal);
+  settingsModal.Center();
+  settingsModal.Hide();
+}
+// -----------------------------------
+
+void Application::ShowSettingsDialog() {
+  auto *dlg = new Widgets::DialogWindow("SYSTEM SETTINGS");
+  dlg->AllowMovement(true);
+  dlg->ShowCloseButton();
+  dlg->SetWidth(400_px);
+  dlg->SetHeight(200_px);
+
+  auto *msg = new Widgets::Label("Select the Controller Size:");
+  msg->SetWidth(360_px);
+  msg->SetHeight(40_px);
+  msg->Move(20_px, 20_px);
+
+  dlg->Add(*msg);
+  dlg->Own(*msg);
+  dlg->AddButton("Small", [this, dlg]() {
+    this->updateControlSizes(0.7f);
+    dlg->Close();
+    delete dlg;
+  });
+
+  dlg->AddButton("Normal", [this, dlg]() {
+    this->updateControlSizes(1.0f);
+    dlg->Close();
+    delete dlg;
+  });
+
+  dlg->AddButton("Large", [this, dlg]() {
+    this->updateControlSizes(1.3f);
+    dlg->Close();
+    delete dlg;
+  });
+
+  dlg->Center();
+  dlg->Show();
+}
+
+void Application::updateControlSizes(float scaleMultiplier) {
+  int newSize = static_cast<int>(320 * scaleMultiplier);
+  leftJoystick.Hide();
+  leftDPad.Hide();
+  rightJoystick.Hide();
+  rightDPad.Hide();
+
+  auto safeSize = operator""_px(static_cast<unsigned long long>(newSize));
+
+  leftJoystick.SetWidth(safeSize);
+  leftJoystick.SetHeight(safeSize);
+
+  leftDPad.SetWidth(safeSize);
+  leftDPad.SetHeight(safeSize);
+
+  rightJoystick.SetWidth(safeSize);
+  rightJoystick.SetHeight(safeSize);
+
+  rightDPad.SetWidth(safeSize);
+  rightDPad.SetHeight(safeSize);
+
+  applyControlMode();
+
+  std::cout << "Control size safely updated to " << newSize << " pixels.\n";
+}
 bool Application::Quit() { return true; }
