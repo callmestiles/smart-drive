@@ -2,7 +2,7 @@
 /*
 #include <Arduino.h>
 
-//  CDnC byte-level half-duplex — single slave test ─────────────────────────
+//  CDnC byte-level half-duplex — single slave test 
 //
 //   18-clock cycle:
 //     cycle  1     : PORTE=IN,  read start bit  (slave drives 1)
@@ -165,6 +165,7 @@ void loop() {
 
 */
 
+/*
 
 #include <Arduino.h>
 
@@ -229,14 +230,14 @@ uint16_t cdnc_exchange(uint8_t *tx_bytes, uint8_t *rx_bytes) {
     cdnc_gpio_rx_mode();
     delayMicroseconds(50);   // let slave's pre-armed start bit settle on the line
 
-    // ─── Cycle 1: read start bit, then clock ─────────────
+    //  Cycle 1: read start bit, then clock 
     start_bits     = GPIOE->IDR & 0xFFFF;     // read BEFORE clock
     trace_idr[0]   = start_bits;
     trace_odr[0]   = 0;
     trace_phase[0] = 'S';
     cdnc_clock_pulse();   // edge → slave goes Hi-Z
 
-    // ─── Cycles 2-9: TX byte MSB first ───────────────────
+    //  Cycles 2-9: TX byte MSB first 
     cdnc_gpio_tx_mode();
     GPIOE->PUPDR = 0x00000000;
     for (int bit = 7; bit >= 0; bit--) {
@@ -252,12 +253,12 @@ uint16_t cdnc_exchange(uint8_t *tx_bytes, uint8_t *rx_bytes) {
         cdnc_clock_pulse();      // slave reads on rising edge
     }
 
-    // ─── Switch to RX BEFORE slave starts driving ────────
+    //  Switch to RX BEFORE slave starts driving ──
     // Slave's ISR sees bitCount==9 on cycle 9's edge and immediately
     // starts driving. We must switch direction quickly.
     cdnc_gpio_rx_mode();
 
-    // ─── Cycles 10-17: RX byte MSB first ─────────────────
+    //  Cycles 10-17: RX byte MSB first ─
     for (int i = 0; i < 8; i++) {
         delayMicroseconds(20);   // let slave settle the bit
         rx_planes[i]          = GPIOE->IDR & 0xFFFF;
@@ -267,7 +268,7 @@ uint16_t cdnc_exchange(uint8_t *tx_bytes, uint8_t *rx_bytes) {
         cdnc_clock_pulse();      // slave updates to next bit on rising edge
     }
 
-    // ─── Cycle 18: read end bit ──────────────────────────
+    //  Cycle 18: read end bit 
     delayMicroseconds(20);
     end_bits          = GPIOE->IDR & 0xFFFF;
     trace_idr[17 + 1]   = end_bits;
@@ -275,7 +276,7 @@ uint16_t cdnc_exchange(uint8_t *tx_bytes, uint8_t *rx_bytes) {
     trace_phase[17 + 1] = 'E';
     cdnc_clock_pulse();   // final edge → slave marks done
 
-    // ─── De-interleave RX ────────────────────────────────
+    //  De-interleave RX 
     for (int s = 0; s < NUM_SLAVES; s++) {
         uint8_t byte = 0;
         for (int bit = 0; bit < 8; bit++) {
@@ -284,7 +285,7 @@ uint16_t cdnc_exchange(uint8_t *tx_bytes, uint8_t *rx_bytes) {
         rx_bytes[s] = byte;
     }
 
-    // ─── Now safe to print ───────────────────────────────
+    //  Now safe to print ──
     for (int i = 1; i <= 18; i++) {
         Serial.print("  cycle "); Serial.print(i);
         Serial.print(" ["); Serial.print(trace_phase[i]); Serial.print("]");
@@ -344,3 +345,289 @@ void setup() {
 }
 
 void loop() {GAP_US;}
+*/
+
+
+#include <Arduino.h>
+
+//  CDnC byte-level half-duplex — multi slave test, continuous loop
+//
+//   18-clock cycle:
+//     cycle  1     : PORTE=IN,  read start bit  (slave drives 1)
+//     cycles 2-9   : PORTE=OUT, send byte MSB first
+//     cycles 10-17 : PORTE=IN,  receive byte MSB first
+//     cycle  18    : PORTE=IN,  read end bit    (slave drives 1)
+
+
+#define CLK_HALF_US   200
+#define GAP_US       5000
+#define NUM_SLAVES    16
+
+uint8_t clkPin = PA8;
+
+void cdnc_gpio_tx_mode() {
+    GPIOE->MODER    = 0x55555555;   // all 16 pins → output
+    GPIOE->OSPEEDR  = 0xAAAAAAAA;   // high speed
+}
+
+void cdnc_gpio_rx_mode() {
+    GPIOE->MODER   = 0x00000000;   // all 16 → input
+    GPIOE->PUPDR   = 0xAAAAAAAA;   // pull-down on all 16
+                                   // (so silent slaves read as 0, not floating)
+}
+
+void cdnc_clock_pulse() {
+    digitalWrite(clkPin, HIGH);
+    delayMicroseconds(CLK_HALF_US);
+    digitalWrite(clkPin, LOW);
+    delayMicroseconds(CLK_HALF_US);
+}
+
+
+void printBin8(uint8_t v) {
+    for (int i = 7; i >= 0; i--) Serial.print((v >> i) & 1);
+}
+
+void printBin16(uint16_t v) {
+    for (int i = 15; i >= 0; i--) {
+        Serial.print((v >> i) & 1);
+        if (i == 8) Serial.print(' ');
+    }
+}
+
+
+//   One byte exchange with all 16 slaves in parallel 
+//   tx_bytes[i] : byte to send to slave i
+//   rx_bytes[i] : byte received from slave i (filled on return)
+//   returns     : bitmask of valid exchanges (start AND end bits both 1)
+uint16_t cdnc_exchange(uint8_t *tx_bytes, uint8_t *rx_bytes) {
+    uint16_t trace_idr[19];   // 18 cycles + initial idle read
+    uint16_t trace_odr[19];
+    char     trace_phase[19];
+    
+    uint16_t start_bits, end_bits;
+    uint16_t rx_planes[8];
+
+    // master starts in RX mode (idle); slave is driving start bit HIGH
+    cdnc_gpio_rx_mode();
+    delayMicroseconds(50);   // let slave's pre-armed start bit settle on the line
+
+    //  Cycle 1: read start bit, then clock 
+    start_bits     = GPIOE->IDR & 0xFFFF;     // read BEFORE clock
+    trace_idr[0]   = start_bits;
+    trace_odr[0]   = 0;
+    trace_phase[0] = 'S';
+    cdnc_clock_pulse();   // edge → slave goes Hi-Z
+
+    //  Cycles 2-9: TX byte MSB first 
+    cdnc_gpio_tx_mode();
+    GPIOE->PUPDR = 0x00000000;
+    for (int bit = 7; bit >= 0; bit--) {
+        uint16_t plane = 0;
+        for (int s = 0; s < NUM_SLAVES; s++) {
+            plane |= ((uint16_t)((tx_bytes[s] >> bit) & 1)) << s;
+        }
+        GPIOE->ODR = plane;
+        delayMicroseconds(20);   // setup time before clock
+        trace_idr[8 - bit + 1]   = 0;
+        trace_odr[8 - bit + 1]   = plane;
+        trace_phase[8 - bit + 1] = 'T';
+        cdnc_clock_pulse();      // slave reads on rising edge
+    }
+
+    //  Switch to RX BEFORE slave starts driving ──
+    // Slave's ISR sees bitCount==9 on cycle 9's edge and immediately
+    // starts driving. We must switch direction quickly.
+    cdnc_gpio_rx_mode();
+
+    //  Cycles 10-17: RX byte MSB first ─
+    for (int i = 0; i < 8; i++) {
+        delayMicroseconds(20);   // let slave settle the bit
+        rx_planes[i]          = GPIOE->IDR & 0xFFFF;
+        trace_idr[9 + i + 1]   = rx_planes[i];
+        trace_odr[9 + i + 1]   = 0;
+        trace_phase[9 + i + 1] = 'R';
+        cdnc_clock_pulse();      // slave updates to next bit on rising edge
+    }
+
+    //  Cycle 18: read end bit 
+    delayMicroseconds(20);
+    end_bits          = GPIOE->IDR & 0xFFFF;
+    trace_idr[17 + 1]   = end_bits;
+    trace_odr[17 + 1]   = 0;
+    trace_phase[17 + 1] = 'E';
+    cdnc_clock_pulse();   // final edge → slave marks done
+
+    //  De-interleave RX 
+    for (int s = 0; s < NUM_SLAVES; s++) {
+        uint8_t byte = 0;
+        for (int bit = 0; bit < 8; bit++) {
+            byte |= ((rx_planes[bit] >> s) & 1) << (7 - bit);
+        }
+        rx_bytes[s] = byte;
+    }
+
+    //  Now safe to print ──
+    for (int i = 1; i <= 18; i++) {
+        Serial.print("  cycle "); Serial.print(i);
+        Serial.print(" ["); Serial.print(trace_phase[i]); Serial.print("]");
+        Serial.print(" ODR=");    printBin16(trace_odr[i]);
+        Serial.print(" IDR=");    printBin16(trace_idr[i]);
+        Serial.println();
+    }
+    Serial.print("  start_bits="); printBin16(start_bits); Serial.println();
+    Serial.print("  end_bits  ="); printBin16(end_bits);   Serial.println();
+
+    return start_bits & end_bits;
+}
+
+// uint16_t cdnc_exchange_silent(uint8_t *tx_bytes, uint8_t *rx_bytes) {
+//     uint16_t start_bits, end_bits;
+//     uint16_t rx_planes[8];
+
+//     cdnc_gpio_rx_mode();
+//     delayMicroseconds(50);
+
+//     start_bits = GPIOE->IDR & 0xFFFF;
+//     cdnc_clock_pulse();
+
+//     cdnc_gpio_tx_mode();
+//     GPIOE->PUPDR = 0x00000000;
+//     for (int bit = 7; bit >= 0; bit--) {
+//         uint16_t plane = 0;
+//         for (int s = 0; s < NUM_SLAVES; s++) {
+//             plane |= ((uint16_t)((tx_bytes[s] >> bit) & 1)) << s;
+//         }
+//         GPIOE->ODR = plane;
+//         delayMicroseconds(20);
+//         cdnc_clock_pulse();
+//     }
+
+//     cdnc_gpio_rx_mode();
+//     for (int i = 0; i < 8; i++) {
+//         delayMicroseconds(20);
+//         rx_planes[i] = GPIOE->IDR & 0xFFFF;
+//         cdnc_clock_pulse();
+//     }
+
+//     delayMicroseconds(20);
+//     end_bits = GPIOE->IDR & 0xFFFF;
+//     cdnc_clock_pulse();
+
+//     for (int s = 0; s < NUM_SLAVES; s++) {
+//         uint8_t byte = 0;
+//         for (int bit = 0; bit < 8; bit++) {
+//             byte |= ((rx_planes[bit] >> s) & 1) << (7 - bit);
+//         }
+//         rx_bytes[s] = byte;
+//     }
+
+//     return start_bits & end_bits;
+// }
+
+uint16_t cdnc_exchange_silent(uint8_t *tx_bytes, uint8_t *rx_bytes) {
+    uint16_t start_bits, end_bits;
+    uint16_t rx_planes[8];
+
+    // cycle 1: read start bit
+    cdnc_gpio_rx_mode();
+    delayMicroseconds(50);
+    start_bits = GPIOE->IDR & 0xFFFF;
+    cdnc_clock_pulse();
+
+    // cycles 2-9: TX
+    cdnc_gpio_tx_mode();
+    GPIOE->PUPDR = 0;
+    for (int bit = 7; bit >= 0; bit--) {
+        uint16_t plane = 0;
+        for (int s = 0; s < NUM_SLAVES; s++) {
+            plane |= ((uint16_t)((tx_bytes[s] >> bit) & 1)) << s;
+        }
+        GPIOE->ODR = plane;
+        delayMicroseconds(20);
+
+        // if (bit == 0) {
+        //     cdnc_gpio_rx_mode();
+        //     cdnc_clock_pulse();    
+        // } else {
+        //     cdnc_clock_pulse();              
+        // }
+
+        if (bit == 0) {
+            // Asymmetric pulse: short HIGH (slave reads bit 0), flip to RX, long LOW
+            digitalWrite(clkPin, HIGH);
+            delayMicroseconds(30);             // slave reads bit 0 here
+            cdnc_gpio_rx_mode();               // master releases line
+            digitalWrite(clkPin, LOW);
+            delayMicroseconds(370);            // matches normal cycle period
+        } else {
+            cdnc_clock_pulse();
+        }
+    }
+
+
+    // cycles 10-17: RX (master is already INPUT from handover)
+    for (int i = 0; i < 8; i++) {
+        delayMicroseconds(20);
+        rx_planes[i] = GPIOE->IDR & 0xFFFF;
+        cdnc_clock_pulse();
+    }
+
+    // cycle 18: read end bit
+    delayMicroseconds(20);
+    end_bits = GPIOE->IDR & 0xFFFF;
+    cdnc_clock_pulse();
+
+    // de-interleave
+    for (int s = 0; s < NUM_SLAVES; s++) {
+        uint8_t byte = 0;
+        for (int bit = 0; bit < 8; bit++) {
+            byte |= ((rx_planes[bit] >> s) & 1) << (7 - bit);
+        }
+        rx_bytes[s] = byte;
+    }
+
+    return start_bits & end_bits;
+}
+
+
+void setup() {
+    Serial.begin(115200);
+    while (!Serial) delay(10);
+
+    // FIRST: stabilize clock line so slaves don't see noise edges
+    pinMode(clkPin, OUTPUT);
+    digitalWrite(clkPin, LOW);
+    delay(100);
+
+    Serial.println("CDnC byte-level half-duplex — 2 slave test");
+
+    __HAL_RCC_GPIOE_CLK_ENABLE();
+    delay(2000);   // give slaves time to boot
+
+}
+
+// void loop() {GAP_US;}
+void loop() {
+    static uint32_t counter = 0;
+
+    uint8_t tx[NUM_SLAVES] = {0};
+    uint8_t rx[NUM_SLAVES] = {0};
+
+    // Send incrementing counter to slaves 0 and 1
+    tx[0] = counter & 0xFF;
+    tx[1] = (counter ^ 0xFF) & 0xFF;   // inverse, just to differentiate
+
+    uint16_t valid = cdnc_exchange_silent(tx, rx);
+
+     if (counter % 100 == 0) {
+        Serial.print("ex#"); Serial.print(counter);
+        Serial.print(" valid=0x"); Serial.print(valid, HEX);
+        Serial.print(" rx0="); Serial.print(rx[0]);
+        Serial.print(" rx1="); Serial.print(rx[1]);
+        Serial.println();
+    }
+
+    counter++;
+    delayMicroseconds(GAP_US);
+}
