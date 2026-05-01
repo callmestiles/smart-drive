@@ -195,16 +195,40 @@ void setup() {
     delay(2000);   // give slaves time to boot
 }
 
+// void loop() {
+//     static uint32_t counter = 0;
+//     uint8_t rx[NUM_SLAVES] = {0};
+
+//     // Every loop iteration, queue one byte for each test slave.
+//     // If queue is full, send_byte returns false — for now we just ignore that.
+//     // cdnc_send_byte(0, counter & 0xFF);
+//     // cdnc_send_byte(1, counter & 0xFF);
+//     cdnc_send_byte(0, 0xA5);
+//   cdnc_send_byte(1, 0xA5);
+
+//     uint16_t valid = cdnc_exchange(rx);
+
+//     if (counter % 100 == 0) {
+//         Serial.print("ex#"); Serial.print(counter);
+//         Serial.print(" valid=0x"); Serial.print(valid, HEX);
+//         Serial.print(" rx0=");     Serial.print(rx[0]);
+//         Serial.print(" rx1=");     Serial.print(rx[1]);
+//         Serial.println();
+//     }
+
+//     counter++;
+//     delayMicroseconds(GAP_US);
+// }
+
+//Padding stress test
 void loop() {
     static uint32_t counter = 0;
     uint8_t rx[NUM_SLAVES] = {0};
 
-    // Every loop iteration, queue one byte for each test slave.
-    // If queue is full, send_byte returns false — for now we just ignore that.
-    // cdnc_send_byte(0, counter & 0xFF);
-    // cdnc_send_byte(1, counter & 0xFF);
-    cdnc_send_byte(0, 0xA5);
-  cdnc_send_byte(1, 0xA5);
+    // Slave 0: enqueue every 3rd iteration → expect ~33% real, ~67% pad
+    // Slave 1: enqueue every 5th iteration → expect ~20% real, ~80% pad
+    if (counter % 3 == 0) cdnc_send_byte(0, 0xA5);
+    if (counter % 5 == 0) cdnc_send_byte(1, 0xA5);
 
     uint16_t valid = cdnc_exchange(rx);
 

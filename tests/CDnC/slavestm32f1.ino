@@ -243,9 +243,7 @@ void loop() {
     }
 }
     */
-
 #include <Arduino.h>
-//  CDnC byte-level half-duplex — multi slave test, continuous loop
 
 #define DATA_PIN_BIT      1   // PA1
 #define CLK_PIN_BIT       0   // PA0
@@ -278,12 +276,17 @@ volatile uint32_t cnt_phantom_edge   = 0;   // ISR fires while bitCount >= 18
 volatile uint32_t cnt_gap_reset      = 0;   // gap-detect mid-frame resets
 volatile uint32_t cnt_success        = 0;   // exchanges completed cleanly
 volatile uint32_t cnt_idle_abort     = 0;   // loop() reset due to idle, not done
-// volatile uint32_t  cnt_abort_at_bc[19];   // index = bitCount when aborted, 0..18
-volatile uint8_t  cnt_success_at_bc;     // sanity: should always be 18
-volatile uint32_t cnt_abort_at_bc[19] = {0};
+volatile uint32_t cnt_abort_at_bc[19] = {0};// index = bitCount when aborted, 0..18
+volatile uint8_t  cnt_success_at_bc;        // sanity: should always be 18
 volatile uint8_t  trace_final_bc[32]  = {0};
 volatile uint8_t  trace_idx           = 0;
 volatile uint32_t cnt_reached_bc[19] = {0};
+volatile uint32_t cnt_rx_pad = 0;     // received 0x00 (likely a pad)
+volatile uint32_t cnt_rx_other = 0;   // received something else (bug indicator)
+
+volatile uint32_t cnt_rx_match    = 0;
+volatile uint32_t cnt_rx_mismatch = 0;
+volatile uint8_t  expectedRx      = 0;   // master sends 0, 1, 2, ... in our test
 
 volatile uint32_t max_intraframe_gap = 0;
 volatile uint32_t last_intraframe_gap = 0;
@@ -383,7 +386,8 @@ void loop() {
     if (exchangeDone || idle) {
         noInterrupts();
         bool snap_done = exchangeDone;
-        uint8_t snap_bc   = bitCount;
+        uint8_t snap_bc   = bitCount; 
+        uint8_t snap_rx   = rxByte; 
         bitCount      = 0;
         rxByte        = 0;
         txBitsPlaced  = 0;
@@ -394,15 +398,23 @@ void loop() {
         interrupts();
 
 
+        // if (snap_done) {
+        // cnt_success++;
+        // if (snap_rx == expectedRx) cnt_rx_match++;
+        // else                       cnt_rx_mismatch++;
+        // expectedRx++;
+        // txByte++;
+        // no expectedRx tracking needed
 
         if (snap_done) {
-            cnt_success++;
-            txByte++;            // increment so master can verify it's changing
-        } 
-         else {
-            cnt_idle_abort++;
-            if (snap_bc <= 18) cnt_abort_at_bc[snap_bc]++;
-            }
+          cnt_success++;
+          if      (snap_rx == 0xA5) cnt_rx_match++;
+          else if (snap_rx == 0x00) cnt_rx_pad++;
+          else                      cnt_rx_other++;
+      } else {
+          cnt_idle_abort++;
+          if (snap_bc <= 18) cnt_abort_at_bc[snap_bc]++;
+      }
     }
 
     // Heartbeat: print counters once per second. This is the ONLY Serial
@@ -419,6 +431,10 @@ void loop() {
         uint32_t s_gap      = cnt_gap_reset;
         uint32_t s_success  = cnt_success;
         uint32_t s_abort    = cnt_idle_abort;
+        uint32_t s_match    = cnt_rx_match;     
+        uint32_t s_mismatch = cnt_rx_mismatch; 
+        uint32_t s_pad      = cnt_rx_pad;       
+        uint32_t s_other    = cnt_rx_other;  
         uint32_t s_hist[19];
         for (int i = 0; i < 19; i++) s_hist[i] = cnt_abort_at_bc[i];
         uint8_t idx = trace_idx;
@@ -437,6 +453,11 @@ void loop() {
         Serial.print(" gap=");     Serial.print(s_gap);
         Serial.print(" ok=");      Serial.print(s_success);
         Serial.print(" abort=");   Serial.println(s_abort);
+        Serial.print(" rx_ok=");   Serial.print(s_match);
+        Serial.print(" rx_bad=");  Serial.print(s_mismatch);
+        Serial.print(" rx_match="); Serial.print(s_match);
+        Serial.print(" rx_pad=");   Serial.print(s_pad);
+        Serial.print(" rx_other="); Serial.print(s_other);
 
         Serial.print("  abort_at_bc:");
         for (int i = 0; i <= 18; i++) {
@@ -462,5 +483,6 @@ void loop() {
             Serial.print("=");  Serial.print(cnt_reached_bc[i]);
         }
         Serial.println();
+
     }
 }
