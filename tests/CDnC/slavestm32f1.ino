@@ -243,7 +243,9 @@ void loop() {
     }
 }
     */
-#include <Arduino.h>
+
+
+    #include <Arduino.h>
 
 #define DATA_PIN_BIT      1   // PA1
 #define CLK_PIN_BIT       0   // PA0
@@ -261,6 +263,7 @@ void loop() {
 // Real clock period is 400µs. Anything closer than 350µs is noise.
 #define DEBOUNCE_US         350
 #define IDLE_THRESHOLD_US   1500
+#define MASTER_RESTART_THRESHOLD_US   100000   // 100ms in microseconds
 
 volatile uint8_t  bitCount        = 0;
 volatile uint8_t  rxByte          = 0;
@@ -268,6 +271,8 @@ volatile uint8_t  txByte          = 50;
 volatile uint8_t  txBitsPlaced    = 0;
 volatile bool     exchangeDone    = false;
 volatile uint32_t lastClockMicros = 0;
+volatile uint8_t startupFrame = 0;   // 0 = first frame, 1 = second frame, 2+ = normal
+volatile uint32_t lastFrameCompleteMicros = 0;
 
 //  Diagnostic counters (ISR-side) 
 volatile uint32_t cnt_isr_total      = 0;   // every ISR entry
@@ -283,6 +288,7 @@ volatile uint8_t  trace_idx           = 0;
 volatile uint32_t cnt_reached_bc[19] = {0};
 volatile uint32_t cnt_rx_pad = 0;     // received 0x00 (likely a pad)
 volatile uint32_t cnt_rx_other = 0;   // received something else (bug indicator)
+volatile uint32_t cnt_master_restart = 0;
 
 volatile uint32_t cnt_rx_match    = 0;
 volatile uint32_t cnt_rx_mismatch = 0;
@@ -350,7 +356,11 @@ void onClockEdge() {
             DATA_WRITE((txByte >> bitIdx) & 1);
             txBitsPlaced++;
         } else {
-            DATA_OUT_HIGH();   // end bit
+            if (startupFrame == 0) {
+                DATA_OUT_LOW();   // first frame: silent end bit
+            } else {
+                DATA_OUT_HIGH();  // normal end bit
+            }
         }
         return;
     }
@@ -368,7 +378,7 @@ void setup() {
     RCC->APB2ENR |= RCC_APB2ENR_IOPAEN;
     GPIOA->CRL = (GPIOA->CRL & ~(0xF << 0)) | (0x4 << 0);
 
-    DATA_OUT_HIGH();
+    DATA_OUT_LOW();   // first start bit is silent
     attachInterrupt(digitalPinToInterrupt(PA0), onClockEdge, RISING);
 }
 
@@ -384,30 +394,35 @@ void loop() {
 
 
     if (exchangeDone || idle) {
-        noInterrupts();
-        bool snap_done = exchangeDone;
-        uint8_t snap_bc   = bitCount; 
-        uint8_t snap_rx   = rxByte; 
-        bitCount      = 0;
-        rxByte        = 0;
-        txBitsPlaced  = 0;
-        exchangeDone  = false;
-        DATA_OUT_HIGH();        // re-arm start bit for next frame
-        trace_final_bc[trace_idx & 0x1F] = snap_bc;
-        trace_idx++;
-        interrupts();
+      noInterrupts();
+      bool snap_done = exchangeDone;
+      uint8_t snap_bc = bitCount;
+      uint8_t snap_rx = rxByte;
+      
+      // Increment startupFrame first, so re-arm sees the post-increment value
+      if (snap_done && startupFrame < 2) startupFrame++;
+      
+      bitCount = 0;
+      rxByte = 0;
+      txBitsPlaced = 0;
+      exchangeDone = false;
+      
+      // Re-arm based on the new startupFrame value
+      if (startupFrame == 0) {
+          DATA_OUT_LOW();    // about to drive the FIRST start bit (silent)
+      } else if (startupFrame == 1) {
+          DATA_OUT_HIGH();   // about to drive the SECOND start bit (I am here)
+      } else {
+          DATA_OUT_HIGH();   // normal operation forever
+      }
+      
+      trace_final_bc[trace_idx & 0x1F] = snap_bc;
+      trace_idx++;
+      interrupts();
 
-
-        // if (snap_done) {
-        // cnt_success++;
-        // if (snap_rx == expectedRx) cnt_rx_match++;
-        // else                       cnt_rx_mismatch++;
-        // expectedRx++;
-        // txByte++;
-        // no expectedRx tracking needed
-
-        if (snap_done) {
+      if (snap_done) {
           cnt_success++;
+          lastFrameCompleteMicros = micros();  
           if      (snap_rx == 0xA5) cnt_rx_match++;
           else if (snap_rx == 0x00) cnt_rx_pad++;
           else                      cnt_rx_other++;
@@ -415,7 +430,25 @@ void loop() {
           cnt_idle_abort++;
           if (snap_bc <= 18) cnt_abort_at_bc[snap_bc]++;
       }
-    }
+  }
+
+  // Master-gap detection: if we've been idle for >100ms between frames,
+  // master probably restarted. Reset our state and re-trigger silent-then-present.
+  if (lastFrameCompleteMicros > 0) {
+      uint32_t now2 = micros();
+      if ((now2 - lastFrameCompleteMicros) > MASTER_RESTART_THRESHOLD_US) {
+          noInterrupts();
+          bitCount      = 0;
+          rxByte        = 0;
+          txBitsPlaced  = 0;
+          exchangeDone  = false;
+          startupFrame  = 0;                   // re-trigger silent-then-present
+          DATA_OUT_LOW();                      // first start bit will be silent
+          interrupts();
+          lastFrameCompleteMicros = 0;         // don't fire again until next real frame
+          cnt_master_restart++;                // diagnostic counter
+      }
+  }
 
     // Heartbeat: print counters once per second. This is the ONLY Serial
     // output in the hot path, so it cannot saturate the TX buffer.
@@ -434,7 +467,8 @@ void loop() {
         uint32_t s_match    = cnt_rx_match;     
         uint32_t s_mismatch = cnt_rx_mismatch; 
         uint32_t s_pad      = cnt_rx_pad;       
-        uint32_t s_other    = cnt_rx_other;  
+        uint32_t s_other    = cnt_rx_other; 
+        uint32_t s_master_restart = cnt_master_restart; 
         uint32_t s_hist[19];
         for (int i = 0; i < 19; i++) s_hist[i] = cnt_abort_at_bc[i];
         uint8_t idx = trace_idx;
@@ -458,6 +492,7 @@ void loop() {
         Serial.print(" rx_match="); Serial.print(s_match);
         Serial.print(" rx_pad=");   Serial.print(s_pad);
         Serial.print(" rx_other="); Serial.print(s_other);
+        Serial.print(" mres="); Serial.print(s_master_restart);
 
         Serial.print("  abort_at_bc:");
         for (int i = 0; i <= 18; i++) {
@@ -485,4 +520,3 @@ void loop() {
         Serial.println();
 
     }
-}
