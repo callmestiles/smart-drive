@@ -53,8 +53,8 @@ private:
   };
   std::vector<RenderBatch> modelBatches;
 
-  int renderW = 853;
-  int renderH = 500;
+  int renderW = 750;
+  int renderH = 450;
 
   Gorgon::Graphics::Bitmap model3DBitmap;
 
@@ -133,6 +133,18 @@ private:
   Widgets::Button btnSizeLarge;
   float currentControlScale = 1.0f;
 
+  Widgets::DialogWindow connectionModal{"ESTABLISH CONNECTION"};
+  Widgets::Label lblStatus;
+  Widgets::Label lblDeviceList;
+  Widgets::Button btnConnect;
+  bool isConnected = false;
+  Gorgon::Widgets::DialogWindow modulesModal{"HARDWARE MODULES"};
+  Gorgon::Widgets::Label lblModuleList;
+  Gorgon::Widgets::Label lblConnectionStatus;
+  void buildModulesMenu();
+  void updateTelemetryText();
+
+  void buildConnectionScreen();
   void buildSettingsMenu();
 
   bool showingCamera = false;

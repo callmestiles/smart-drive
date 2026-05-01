@@ -19,6 +19,14 @@ Application::Application(UI::Window &window) : window(window) {
   mainPanel.AttachOrganizer(mainOrganizer);
   buildMainContent();
   buildSettingsMenu();
+  buildConnectionScreen();
+  connectionModal.Show();
+
+  buildModulesMenu();
+  btnModules.ClickEvent.Register([this]() {
+    this->modulesModal.Center();
+    this->modulesModal.Show();
+  });
 
   btnSettings.ClickEvent.Register([this]() {
     this->settingsModal.Center();
@@ -457,19 +465,19 @@ void Application::updateNavBarGraphics() {
 void Application::buildTelemetry() {
   telemetrySpacer.SetWidth(15_u);
   telemetrySpacer.SetHeight(1_u);
+  lblConnectionStatus.SetText("STATUS: DISCONNECTED   ");
+  lblSpeed.SetText("|   SPEED: --   ");
+  lblBattery.SetText("|   BATT: --   ");
+  lblIMU.SetText("|   IMU: --   ");
+  lblGPS.SetText("|   GPS: --");
 
-  lblSpeed.SetText("SPEED: 0 km/h   ");
-  lblBattery.SetText("|   BATT: 95%   ");
-  lblIMU.SetText("|   IMU: 45.0   ");
-  lblGPS.SetText("|   GPS: 35.1503");
-
+  lblConnectionStatus.SetHeight(4_u);
   lblSpeed.SetHeight(4_u);
   lblBattery.SetHeight(4_u);
   lblIMU.SetHeight(4_u);
   lblGPS.SetHeight(4_u);
-
-  topTelemetryOrganizer << telemetrySpacer << lblSpeed << lblBattery << lblIMU
-                        << lblGPS;
+  topTelemetryOrganizer << telemetrySpacer << lblConnectionStatus << lblSpeed
+                        << lblBattery << lblIMU << lblGPS;
 }
 
 void Application::buildHUD() {
@@ -683,7 +691,6 @@ void Application::buildSettingsMenu() {
   settingsModal.Center();
   settingsModal.Hide();
 }
-// -----------------------------------
 
 void Application::ShowSettingsDialog() {
   auto *dlg = new Widgets::DialogWindow("SYSTEM SETTINGS");
@@ -769,5 +776,86 @@ void Application::updateControlSizes(float scaleMultiplier) {
 
   applyControlMode();
 }
+
+void Application::buildConnectionScreen() {
+  connectionModal.SetWidth(600_px);
+  connectionModal.SetHeight(400_px);
+  connectionModal.AllowMovement(true);
+
+  lblStatus.Text = "System Status: DISCONNECTED";
+  lblStatus.SetWidth(500_px);
+  lblStatus.SetHeight(40_px);
+  lblStatus.Move(30_px, 30_px);
+
+  lblDeviceList.Text = "AVAILABLE HARDWARE:\n"
+                       "> SmartDrive Chassis (v2.1)\n"
+                       "> Forward Camera Feed (Active)\n"
+                       "> 6-Axis IMU Module\n"
+                       "> GPS Telemetry\n\n"
+                       "Select target to initialize connection...";
+  lblDeviceList.SetWidth(500_px);
+  lblDeviceList.SetHeight(150_px);
+  lblDeviceList.Move(30_px, 90_px);
+
+  btnConnect.Text = "CONNECT TO ROVER";
+  btnConnect.SetWidth(200_px);
+  btnConnect.SetHeight(60_px);
+  btnConnect.Move(200_px, 280_px); // Centered at the bottom
+
+  btnConnect.ClickEvent.Register([this]() {
+    this->isConnected = true;
+    this->updateTelemetryText();
+    this->connectionModal.Hide();
+  });
+
+  connectionModal.Add(lblStatus);
+  connectionModal.Add(lblDeviceList);
+  connectionModal.Add(btnConnect);
+
+  window.Add(connectionModal);
+  connectionModal.Center();
+}
+
+void Application::updateTelemetryText() {
+  if (isConnected) {
+    lblConnectionStatus.SetText("STATUS: CONNECTED   ");
+    lblSpeed.SetText("|   SPEED: 0 km/h   ");
+    lblBattery.SetText("|   BATT: 95%   ");
+    lblIMU.SetText("|   IMU: 45.0   ");
+    lblGPS.SetText("|   GPS: 35.1503");
+  } else {
+    lblConnectionStatus.SetText("STATUS: DISCONNECTED   ");
+    lblSpeed.SetText("|   SPEED: --   ");
+    lblBattery.SetText("|   BATT: --   ");
+    lblIMU.SetText("|   IMU: --   ");
+    lblGPS.SetText("|   GPS: --");
+  }
+}
+
+void Application::buildModulesMenu() {
+  modulesModal.AllowMovement(true);
+  modulesModal.ShowCloseButton();
+
+  modulesModal.SetWidth(500_px);
+  modulesModal.SetHeight(350_px);
+  lblModuleList.Text = "CURRENT CAPABILITY MATRIX\n\n"
+                       "[ OK ] SmartDrive Motor Controller\n"
+                       "[ OK ] Main Telemetry Feed\n"
+                       "[ OK ] 6-Axis IMU Sensor\n"
+                       "[ WARN ] GPS Module (No Lock)\n"
+                       "[ FAIL ] Lidar Scanner (Not Detected)\n"
+                       "[ OK ] Forward Camera Feed\n";
+
+  lblModuleList.SetWidth(450_px);
+  lblModuleList.SetHeight(250_px);
+  lblModuleList.Move(30_px, 30_px);
+
+  modulesModal.Add(lblModuleList);
+
+  window.Add(modulesModal);
+  modulesModal.Center();
+  modulesModal.Hide();
+}
+// -----------------------------------
 
 bool Application::Quit() { return true; }
