@@ -93,8 +93,9 @@ int main() {
 
   // Changed from "Adwaita Mono" to "Segoe UI" for a clean, modern dashboard
   // look
-  uigen.InitFonts("Segoe UI Symbol", "Segoe UI", 10.0f);
-  uigen.InitDimensions(9);
+  uigen.InitFonts(24, "digNorm.TTF", "digNorm.TTF", "digNorm.TTF",
+                  "digNorm.TTF", "digNorm.TTF", "digNorm.TTF", "digNorm.TTF",
+                  "digNorm.TTF");
 
   Gorgon::UI::Initialize(uigen);
 
