@@ -3,128 +3,241 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SmartDrive</title>
+    <title>SmartDrive Web</title>
     <style>
         :root {
             --bg: #121212; --surface: #1e1e1e; --primary: #bb86fc; 
-            --danger: #cf6679; --text: #ffffff;
+            --danger: #cf6679; --text: #ffffff; --darker: #0a0a0a;
         }
         body {
-            margin: 0; 
-            background: var(--bg); 
-            color: var(--text);
-            font-family: system-ui, sans-serif; 
-            overflow: hidden;
-            display: flex; 
-            flex-direction: column; 
-            height: 100vh;
+            margin: 0; background: var(--bg); color: var(--text);
+            font-family: system-ui, sans-serif; overflow: hidden;
+            display: flex; flex-direction: column; height: 100vh;
+            user-select: none; -webkit-user-select: none;
         }
         
+        /* Orientation Warning Overlay */
+        #orientation-warning {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--darker); z-index: 9999; color: var(--primary);
+            align-items: center; justify-content: center; flex-direction: column; text-align: center;
+        }
+        @media (orientation: portrait) {
+            #orientation-warning { display: flex; }
+        }
+
         header {
-            padding: 10px 20px; 
-            background: var(--surface); 
-            display: flex;
-            justify-content: space-between; 
-            align-items: center; 
-            border-bottom: 1px solid #333;
+            padding: 10px 20px; background: var(--surface); display: flex;
+            justify-content: space-between; align-items: center; border-bottom: 1px solid #333;
+            height: 40px; box-sizing: border-box;
         }
-        .status { 
-            display: flex; 
-            align-items: center; 
-            gap: 8px; 
-            font-size: 14px; 
-        }
-        .dot { width: 10px; height: 10px; border-radius: 50%; background: red; }
+        .status-container { display: flex; gap: 15px; }
+        .status { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); }
         .connected .dot { background: #03dac6; }
 
-        /* Core Layout: Defaults to Portrait (Column) */
+        /* Main Landscape Layout */
         .app-body {
-            display: flex; flex-direction: column; flex: 1; overflow: hidden;
-        }
-        .camera-container {
-            flex: 1; background: #000; display: flex; align-items: center; justify-content: center;
-        }
-        .controls-container {
-            padding: 15px; display: flex; flex-direction: column; gap: 15px;
-            background: var(--bg); overflow-y: auto;
+            display: flex; flex-direction: row; flex: 1; overflow: hidden;
+            padding: 10px; gap: 10px;
         }
 
-        /* Landscape Override */
-        @media (orientation: landscape) {
-            /* .app-body { flex-direction: row; } */
-            .camera-container { flex: 2; border-right: 1px solid #333; }
-            .controls-container { flex: 1; min-width: 280px; }
+        .side-panel {
+            flex: 1; background: var(--surface); border-radius: 12px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; min-width: 200px;
         }
 
-        /* Base Controls */
-        .primary-controls { display: flex; justify-content: space-between; align-items: center; }
-        .d-pad { display: grid; grid-template-columns: repeat(3, 50px); gap: 5px; }
-        .btn {
-            height: 50px; background: var(--surface); border: none; border-radius: 8px;
-            color: var(--text); font-size: 20px; touch-action: manipulation;
+        /* Robust Center Panel (Hidden Offline) */
+        .center-panel {
+            flex: 2; background: #000; border-radius: 12px; display: flex; 
+            flex-direction: column; border: 1px solid #333; overflow: hidden;
+            transition: all 0.3s ease;
         }
-        .btn:active { background: var(--primary); }
-        .up { grid-column: 2; grid-row: 1; }
-        .left { grid-column: 1; grid-row: 2; }
-        .right { grid-column: 3; grid-row: 2; }
-        .down { grid-column: 2; grid-row: 3; }
+        .center-panel.offline {
+            display: none; /* Collapses completely when no internet */
+        }
 
+        .tabs { display: flex; background: var(--surface); border-bottom: 1px solid #333; }
+        .tab { flex: 1; padding: 10px; text-align: center; font-size: 12px; border-right: 1px solid #333; }
+        .camera-view { flex: 1; display: flex; align-items: center; justify-content: center; color: #555; }
+        .telemetry-bar { background: var(--surface); padding: 5px 10px; font-size: 11px; display: flex; justify-content: space-around;}
+
+        /* Update the main container size */
+        .dpad-container {
+            position: relative; width: 220px; height: 220px; /* Increased from 160px */
+            border-radius: 50%;
+            background: #555; 
+            overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* Update the center square so it scales up too */
+        .dpad-center {
+            position: absolute; top: calc(50% - 20px); left: calc(50% - 20px); /* Re-centered */
+            width: 40px; height: 40px; /* Increased from 30px */
+            background: #111; 
+            border: 2px solid rgba(255,255,255,0.7); box-sizing: border-box;
+        }
+        /* Cutting them into 4 perfect wedges */
+        .dpad-up { clip-path: polygon(0 0, 100% 0, 50% 50%); }
+        .dpad-right { clip-path: polygon(100% 0, 100% 100%, 50% 50%); }
+        .dpad-down { clip-path: polygon(100% 100%, 0 100%, 50% 50%); }
+        .dpad-left { clip-path: polygon(0 100%, 0 0, 50% 50%); }
+
+        /* Highlight the wedge when pressed */
+        .dpad-btn:active { background: rgba(187, 134, 252, 0.5); }
+
+        /* The visual markings (X lines, inner ring, center square) */
+        .dpad-decorations {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; /* Crucial: Lets touches pass through to the buttons beneath */
+        }
+        .dpad-line-1 {
+            position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: 100%;
+            background: rgba(255,255,255,0.7); transform: rotate(45deg);
+        }
+        .dpad-line-2 {
+            position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: 100%;
+            background: rgba(255,255,255,0.7); transform: rotate(-45deg);
+        }
+        .dpad-inner-circle {
+            position: absolute; top: 25%; left: 25%; width: 50%; height: 50%;
+            border: 2px solid rgba(255,255,255,0.7); border-radius: 50%; box-sizing: border-box;
+        }
+        .dpad-center {
+            position: absolute; top: calc(50% - 15px); left: calc(50% - 15px);
+            width: 30px; height: 30px; background: #111; 
+            border: 2px solid rgba(255,255,255,0.7); box-sizing: border-box;
+        }
+        /* -------------------------------------- */
+
+        /* Circular Joystick */
+        /* Update the base size */
+        .joystick-base {
+            position: relative; width: 220px; height: 220px; /* Increased from 160px */
+            border-radius: 50%;
+            background: #2a2a2a; border: 4px solid #111; touch-action: none;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Update the stick size */
+        .joystick-stick {
+            position: absolute; width: 80px; height: 80px; /* Increased from 60px */
+            border-radius: 50%;
+            background: #555; border: 2px solid #777; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transition: transform 0.05s linear; pointer-events: none;
+        }
+
+        /* E-Stop Override */
         .e-stop {
-            width: 5rem; 
-            height: 5rem; 
-            border-radius: 50%; 
-            background: var(--danger);
-            border: 3px solid #fff; 
-            color: white; 
-            font-weight: bold; 
-            box-shadow: 0 0 15px rgba(207,102,121,0.4);
+            position: absolute; bottom: 10px; width: 80%; height: 40px;
+            background: var(--danger); border: none; border-radius: 8px;
+            color: white; font-weight: bold; font-size: 16px;
+        }
+        .e-stop:active { background: #ff0000; }
+        /* Add this to your <style> */
+        .tab { cursor: pointer; transition: background 0.2s; }
+        .tab:hover { background: #2a2a2a; }
+        .active-tab { color: var(--primary) !important; border-bottom: 2px solid var(--primary) !important; }
+        .view-section { display: none; flex: 1; align-items: center; justify-content: center; }
+        .active-view { display: flex; }
+        /* --- PC / LARGE SCREEN OVERRIDES --- */
+        @media (min-width: 1024px) {
+            .side-panel { min-width: 350px; } /* Give panels more breathing room */
+            
+            .dpad-container, .joystick-base {
+                width: 300px; 
+                height: 300px;
+            }
+            .dpad-center {
+                top: calc(50% - 25px); left: calc(50% - 25px);
+                width: 50px; height: 50px;
+            }
+            .joystick-stick {
+                width: 100px; height: 100px;
+            }
         }
 
-        /* Modular Section */
-        .module-card {
-            background: var(--surface); padding: 10px; border-radius: 8px; margin-top: 10px;
-        }
-        .slider-group { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
-        input[type="range"] { width: 100%; }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 </head>
 <body>
 
+    <div id="orientation-warning">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M15 2v6h-6V2z"></path><path d="M12 12v6"></path><path d="M9 15l3 3 3-3"></path></svg>
+        <h2>Please Rotate Device</h2>
+        <p>SmartDrive requires Landscape mode.</p>
+    </div>
+
     <header>
-        <div id="ui-title" style="font-weight: bold;">SmartDrive</div>
-        <div id="connection-status" class="status"><div class="dot"></div> <span id="ui-status">Offline</span></div>
+        <div id="ui-title" style="font-weight: bold; color: var(--primary);">SmartDrive</div>
+        <div class="status-container">
+            <div id="www-status" class="status"><div class="dot"></div> <span>WWW: Checking...</span></div>
+            <div id="connection-status" class="status"><div class="dot"></div> <span id="ui-status">Rover: Offline</span></div>
+        </div>
     </header>
 
     <div class="app-body">
-        <div class="camera-container">
-            <img id="cam-stream" src="/stream" style="max-width: 100%; max-height: 100%;" alt="Camera Offline">
+        
+        <div class="side-panel">
+            <div style="margin-bottom: 15px; font-size: 12px; color:#888;">MOVEMENT</div>
+            <div class="dpad-container">
+                <button class="dpad-btn dpad-up" data-cmd="F"></button>
+                <button class="dpad-btn dpad-right" data-cmd="R"></button>
+                <button class="dpad-btn dpad-down" data-cmd="B"></button>
+                <button class="dpad-btn dpad-left" data-cmd="L"></button>
+                
+                <div class="dpad-decorations">
+                    <div class="dpad-line-1"></div>
+                    <div class="dpad-line-2"></div>
+                    <div class="dpad-inner-circle"></div>
+                    <div class="dpad-center"></div>
+                </div>
+            </div>
         </div>
 
-        <div class="controls-container">
-            <div class="primary-controls">
-                <div class="d-pad">
-                    <button class="btn up" data-cmd="F">▲</button>
-                    <button class="btn left" data-cmd="L">◀</button>
-                    <button class="btn right" data-cmd="R">▶</button>
-                    <button class="btn down" data-cmd="B">▼</button>
-                </div>
-                <button class="e-stop" id="ui-stop" data-cmd="STOP">STOP</button>
+        <div class="center-panel" id="robust-features">
+            <div class="tabs">
+                <div class="tab active-tab" id="tab-cam">Live Camera</div>
+                <div class="tab" id="tab-3d">3D Model Viewer</div>
+                <div class="tab">Capabilities</div>
+            </div>
+            
+            <div class="view-section active-view" id="view-cam">
+                <img id="cam-stream" src="/stream" style="max-width: 100%; max-height: 100%;" alt="Camera Feed Offline">
             </div>
 
-            <div id="dynamic-modules"></div>
+            <div class="view-section" id="view-3d" style="width: 100%; height: 100%;">
+                
+            </div>
+
+            <div class="telemetry-bar">
+                <span>SPEED: 0 km/h</span>
+                <span>BATT: 95%</span>
+                <span>IMU: 45.0</span>
+                <span>GPS: 35.1503</span>
+            </div>
         </div>
+
+        <div class="side-panel">
+            <div style="margin-bottom: 15px; font-size: 12px; color:#888;">CAMERA / ARM</div>
+            <div class="joystick-base" id="joy-base">
+                <div class="joystick-stick" id="joy-stick"></div>
+            </div>
+            <button class="e-stop" id="ui-stop" data-cmd="STOP">E-STOP</button>
+        </div>
+
     </div>
 
     <script>
-        // Localization Dictionary
         const lang = window.location.pathname.includes('/tr') ? 'tr' : 'en';
         const dict = {
-            en: { title: "SmartDrive", status_on: "Connected", status_off: "Offline", stop: "STOP", arm: "Robotic Arm", base: "Base", gripper: "Gripper" },
-            tr: { title: "SmartDrive", status_on: "Bağlandı", status_off: "Çevrimdışı", stop: "DUR", arm: "Robot Kol", base: "Gövde", gripper: "Kıskaç" }
+            en: { status_on: "Rover: Connected", status_off: "Rover: Offline", stop: "E-STOP" },
+            tr: { status_on: "Araç: Bağlandı", status_off: "Araç: Çevrimdışı", stop: "ACİL DUR" }
         };
 
-        // Apply translations
-        document.getElementById('ui-title').innerText = dict[lang].title;
         document.getElementById('ui-status').innerText = dict[lang].status_off;
         document.getElementById('ui-stop').innerText = dict[lang].stop;
 
@@ -137,12 +250,6 @@
                 document.getElementById('connection-status').classList.add('connected');
                 document.getElementById('ui-status').innerText = dict[lang].status_on;
             };
-            ws.onmessage = (event) => {
-                const data = JSON.parse(event.data);
-                if(data.event === "module_detected") {
-                    renderModule(data.type);
-                }
-            };
             ws.onclose = () => {
                 document.getElementById('connection-status').classList.remove('connected');
                 document.getElementById('ui-status').innerText = dict[lang].status_off;
@@ -154,36 +261,179 @@
             if (ws && ws.readyState === WebSocket.OPEN) {
                 ws.send(JSON.stringify({ c: cmd, v: val }));
             }
+            console.log("Sent:", cmd, val);
         }
 
-        // Handle Base Controls
-        document.querySelectorAll('.btn').forEach(btn => {
-            const cmd = btn.getAttribute('data-cmd');
-            btn.addEventListener('touchstart', (e) => { e.preventDefault(); sendCommand(cmd); }, {passive: false});
-            btn.addEventListener('touchend', (e) => { e.preventDefault(); if(cmd !== 'STOP') sendCommand('S'); });
-        });
+        async function checkInternet() {
+            const wwwStatus = document.getElementById('www-status');
+            const centerPanel = document.getElementById('robust-features');
 
-        document.querySelector('.e-stop').addEventListener('touchstart', () => sendCommand('STOP'));
+            if (!navigator.onLine) {
+                setOfflineUI(wwwStatus, centerPanel);
+                return;
+            }
 
-        // Dynamic Module Generator
-        function renderModule(type) {
-            const container = document.getElementById('dynamic-modules');
-            if(type === "arm" && !document.getElementById('mod-arm')) {
-                container.innerHTML += `
-                    <div class="module-card" id="mod-arm">
-                        <div style="font-size: 14px; font-weight: bold; color: var(--primary);">${dict[lang].arm}</div>
-                        <div class="slider-group">
-                            <label style="font-size: 12px;">${dict[lang].base}</label>
-                            <input type="range" min="0" max="180" value="90" oninput="sendCommand('ARM_BASE', this.value)">
-                            <label style="font-size: 12px;">${dict[lang].gripper}</label>
-                            <input type="range" min="0" max="180" value="90" oninput="sendCommand('ARM_GRIP', this.value)">
-                        </div>
-                    </div>
-                `;
+            try {
+                await fetch('https://www.google.com/favicon.ico?' + new Date().getTime(), { mode: 'no-cors' });
+                wwwStatus.classList.add('connected');
+                wwwStatus.querySelector('span').innerText = "WWW: Online";
+                centerPanel.classList.remove('offline'); 
+            } catch (error) {
+                setOfflineUI(wwwStatus, centerPanel);
             }
         }
 
-        window.addEventListener('load', initWebSocket);
+        function setOfflineUI(indicator, panel) {
+            indicator.classList.remove('connected');
+            indicator.querySelector('span').innerText = "WWW: Local Only";
+            panel.classList.add('offline'); 
+        }
+
+        document.querySelectorAll('.dpad-btn').forEach(btn => {
+            const cmd = btn.getAttribute('data-cmd');
+            btn.addEventListener('pointerdown', (e) => { 
+                e.preventDefault(); 
+                btn.setPointerCapture(e.pointerId);
+                sendCommand(cmd); 
+            });
+            btn.addEventListener('pointerup', (e) => { 
+                e.preventDefault(); 
+                btn.releasePointerCapture(e.pointerId);
+                sendCommand('S'); 
+            });
+        });
+
+        const joyBase = document.getElementById('joy-base');
+        const joyStick = document.getElementById('joy-stick');
+        let joyActive = false;
+        let dynamicMaxRadius = 70;
+
+        joyBase.addEventListener('pointerdown', handleJoyStart);
+        window.addEventListener('pointermove', handleJoyMove);
+        window.addEventListener('pointerup', handleJoyEnd);
+
+        function handleJoyStart(e) {
+            e.preventDefault();
+            joyActive = true;
+        
+            const rect = joyBase.getBoundingClientRect();
+            dynamicMaxRadius = (rect.width / 2) - (joyStick.offsetWidth / 2);
+            
+            handleJoyMove(e);
+        }
+
+        function handleJoyMove(e) {
+            if (!joyActive) return;
+            e.preventDefault();
+            
+            const rect = joyBase.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            const touchX = e.clientX - centerX;
+            const touchY = e.clientY - centerY;
+            
+            const distance = Math.min(Math.hypot(touchX, touchY), dynamicMaxRadius);
+            const angle = Math.atan2(touchY, touchX);
+            
+            const stickX = Math.cos(angle) * distance;
+            const stickY = Math.sin(angle) * distance;
+            
+            joyStick.style.transform = `translate(${stickX}px, ${stickY}px)`;
+            
+            const normX = (stickX / dynamicMaxRadius).toFixed(2);
+            const normY = -(stickY / dynamicMaxRadius).toFixed(2); 
+            sendCommand('JOY_ARM', { x: normX, y: normY });
+        }
+
+        function handleJoyEnd() {
+            if (!joyActive) return;
+            joyActive = false;
+            joyStick.style.transform = `translate(0px, 0px)`;
+            sendCommand('JOY_ARM', { x: 0, y: 0 }); 
+        }
+
+        document.getElementById('ui-stop').addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            sendCommand('STOP');
+        });
+
+        const tabCam = document.getElementById('tab-cam');
+        const tab3D = document.getElementById('tab-3d');
+        const viewCam = document.getElementById('view-cam');
+        const view3D = document.getElementById('view-3d');
+        let threeInitialized = false;
+
+        tabCam.addEventListener('click', () => {
+            tab3D.classList.remove('active-tab');
+            tabCam.classList.add('active-tab');
+            view3D.classList.remove('active-view');
+            viewCam.classList.add('active-view');
+        });
+
+        tab3D.addEventListener('click', () => {
+            tabCam.classList.remove('active-tab');
+            tab3D.classList.add('active-tab');
+            viewCam.classList.remove('active-view');
+            view3D.classList.add('active-view');
+            
+            if (!threeInitialized) {
+                init3DViewer();
+                threeInitialized = true;
+            }
+        });
+
+        function init3DViewer() {
+            const container = document.getElementById('view-3d');
+            
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1e1e1e); 
+            
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(3, 3, 5);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true; 
+            controls.dampingFactor = 0.05;
+            controls.maxDistance = 15; 
+            controls.minDistance = 1.5; 
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(5, 10, 5); 
+            scene.add(dirLight);
+            const geometry = new THREE.BoxGeometry(2.5, 1, 4);
+            const material = new THREE.MeshPhongMaterial({ color: 0xbb86fc });
+            const roverMesh = new THREE.Mesh(geometry, material);
+            scene.add(roverMesh);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                roverMesh.rotation.y += 0.002; 
+                
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+            window.addEventListener('resize', () => {
+                if (container.clientWidth > 0) {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            });
+        }
+        window.addEventListener('load', () => {
+            initWebSocket();
+            checkInternet();
+            setInterval(checkInternet, 10000); 
+        });
     </script>
 </body>
 </html>
