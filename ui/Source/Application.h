@@ -131,6 +131,7 @@ private:
   Widgets::Button btnSizeSmall;
   Widgets::Button btnSizeNormal;
   Widgets::Button btnSizeLarge;
+  float currentControlScale = 1.0f;
 
   void buildSettingsMenu();
 

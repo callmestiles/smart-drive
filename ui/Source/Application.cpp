@@ -52,21 +52,7 @@ Application::Application(UI::Window &window) : window(window) {
   window.ResizedEvent.Register([this] {
     updateNavBarGraphics();
 
-    int pnlW = bottomContentPanel.GetInteriorSize().Width;
-    int pnlH = bottomContentPanel.GetInteriorSize().Height;
-
-    if (pnlW > 0 && pnlH > 0) {
-      int leftX = (pnlW * 10) / 100;
-      int rightX = ((pnlW * 90) / 100) - 260;
-      int safeY = pnlH - 500;
-
-      leftJoystick.move({leftX, safeY});
-      leftDPad.move({leftX, safeY});
-
-      rightJoystick.move({rightX, safeY});
-      rightDPad.move({rightX, safeY});
-    }
-
+    this->updateControlSizes(this->currentControlScale);
     applyControlMode();
   });
 
@@ -642,7 +628,6 @@ void Application::UpdateCameraView() {
   cameraBitmap.Draw(cameraLayer, 750, 0);
 }
 
-// --- ADD THIS TO Application.cpp ---
 void Application::buildSettingsMenu() {
   settingsModal.AllowMovement(true);
   settingsModal.ShowCloseButton(); // Engine handles the "X" automatically!
@@ -737,7 +722,16 @@ void Application::ShowSettingsDialog() {
 }
 
 void Application::updateControlSizes(float scaleMultiplier) {
+  this->currentControlScale = scaleMultiplier;
+
   int newSize = static_cast<int>(320 * scaleMultiplier);
+  int diffX = (newSize - 320) / 2;
+  int diffY = diffX;
+
+  if (scaleMultiplier > 1.0f) {
+    diffY += 40;
+  }
+
   leftJoystick.Hide();
   leftDPad.Hide();
   rightJoystick.Hide();
@@ -745,20 +739,35 @@ void Application::updateControlSizes(float scaleMultiplier) {
 
   auto safeSize = operator""_px(static_cast<unsigned long long>(newSize));
 
+  int pnlW = bottomContentPanel.GetInteriorSize().Width;
+  int pnlH = bottomContentPanel.GetInteriorSize().Height;
+
+  int originalLeftX = (pnlW * 10) / 100;
+  int originalRightX = ((pnlW * 90) / 100) - 260;
+  int originalY = pnlH - 500;
+
+  auto safeLeftX = operator""_px(
+      static_cast<unsigned long long>(originalLeftX - diffX));
+  auto safeRightX = operator""_px(
+      static_cast<unsigned long long>(originalRightX - diffX));
+  auto safeY = operator""_px(
+      static_cast<unsigned long long>(originalY - diffY));
+
   leftJoystick.SetWidth(safeSize);
   leftJoystick.SetHeight(safeSize);
-
   leftDPad.SetWidth(safeSize);
   leftDPad.SetHeight(safeSize);
-
   rightJoystick.SetWidth(safeSize);
   rightJoystick.SetHeight(safeSize);
-
   rightDPad.SetWidth(safeSize);
   rightDPad.SetHeight(safeSize);
 
-  applyControlMode();
+  leftJoystick.Move(safeLeftX, safeY);
+  leftDPad.Move(safeLeftX, safeY);
+  rightJoystick.Move(safeRightX, safeY);
+  rightDPad.Move(safeRightX, safeY);
 
-  std::cout << "Control size safely updated to " << newSize << " pixels.\n";
+  applyControlMode();
 }
+
 bool Application::Quit() { return true; }
