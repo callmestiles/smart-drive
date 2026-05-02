@@ -5,7 +5,7 @@
 #include <SmartDrive.h>
 
 
-// ─── CDnC physical layer (unchanged from your working .ino) ───────────────────
+//  CDnC physical layer (unchanged from your working .ino) 
 
 #define DATA_PIN_BIT    1   // PA1
 #define CLK_PIN_BIT     0   // PA0
@@ -33,7 +33,7 @@ volatile uint32_t lastClockMicros      = 0;
 volatile uint8_t  startupFrame         = 0;
 volatile uint32_t lastFrameCompleteMicros = 0;
 
-// ─── Deferred logger ──────────────────────────────────────────────────────────
+//  Deferred logger 
 // Never call Serial.print() directly from dispatchFrame() or parseByte().
 // All output is buffered here and flushed in loop() between exchanges.
 
@@ -120,7 +120,7 @@ void onClockEdge() {
     }
 }
 
-// ─── OPX TX queue ─────────────────────────────────────────────────────────────
+//  OPX TX queue 
 // Slave needs to send multi-byte OPX frames back to master one byte per
 // exchange. A small ring buffer holds the serialized response bytes and
 // feeds txByte before each exchange.
@@ -154,7 +154,7 @@ static void loadNextTxByte() {
     txByte = b;
 }
 
-// ─── OPX frame parser ─────────────────────────────────────────────────────────
+//  OPX frame parser 
 // Identical state machine to CDnCTransport::parseByte() on the master.
 // Fed one byte at a time from rxByte after each completed exchange.
 
@@ -222,7 +222,7 @@ static void resetParser() {
     frameReady         = false;
 }
 
-// ─── OPX response builder ─────────────────────────────────────────────────────
+//  OPX response builder 
 // Serialises a CommandResponse frame and pushes it into txQueue byte by byte.
 
 static BinaryEncoder encoder;
@@ -248,11 +248,10 @@ static void sendResponse(uint8_t seqNum, uint16_t commandType,
     }
 }
 
-// ─── Command dispatch ─────────────────────────────────────────────────────────
+//  Command dispatch 
 // Decodes a complete OPX frame and stubs out execution with Serial prints.
 // Sends a response for any command whose seqNum != SEQ_NUM_FIRE_AND_FORGET.
 
-// ─── Command dispatch ─────────────────────────────────────────────────────────
 
 static void dispatchFrame() {
     RawData raw { frameBuf, framePos };
@@ -369,7 +368,7 @@ static void dispatchFrame() {
     }
 }
 
-// ─── Setup ────────────────────────────────────────────────────────────────────
+//  Setup 
 
 void setup() {
     Serial.begin(115200);
@@ -388,10 +387,9 @@ void setup() {
     resetParser();
 }
 
-// ─── Loop ─────────────────────────────────────────────────────────────────────
 
 void loop() {
-    // ── Exchange completion ────────────────────────────────────────────────────
+    //  Exchange completion 
     noInterrupts();
     uint8_t  _bc  = bitCount;
     uint32_t _lcm = lastClockMicros;
@@ -433,7 +431,7 @@ void loop() {
         // idle aborts are silently ignored — parser holds its state
     }
 
-    // ── Master-gap detection (unchanged from your .ino) ───────────────────────
+    //  Master-gap detection (unchanged from your .ino) 
     if (lastFrameCompleteMicros > 0) {
         if ((micros() - lastFrameCompleteMicros) > MASTER_RESTART_THRESHOLD_US) {
             noInterrupts();
@@ -452,7 +450,7 @@ void loop() {
 
     flushLog();
 
-    // ── Heartbeat ─────────────────────────────────────────────────────────────
+    // Heartbeat 
      static uint32_t lastReport = 0;
     if (millis() - lastReport >= 5000) {
         lastReport = millis();

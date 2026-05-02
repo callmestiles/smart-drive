@@ -61,7 +61,7 @@
 // STM32F407VET — OPX-level integration test
 // Sequence: boot → discovery → wait for SEND_ID replies → send test commands
 
-// ─── Global middleware objects ─────────────────────────────────────────────────
+//  Global middleware objects 
 
 BinaryEncoder            encoder;
 TransportManager         transportManager;
@@ -69,7 +69,7 @@ CommunicationManager     comms(&encoder, &transportManager);
 CDnCManager              cdncManager;
 IndicatorBoardController indicatorBoard(comms);
 
-// ─── Device map ───────────────────────────────────────────────────────────────
+//  Device map 
 // Populated during discovery. Tracks which slave slots have identified
 // themselves as IndicatorBoards (or any other device type in future).
 
@@ -82,7 +82,7 @@ struct SlotInfo {
 
 static SlotInfo deviceMap[CDNC_MAX_SLAVES];
 
-// ─── State machine ────────────────────────────────────────────────────────────
+//  State machine 
 
 enum class MasterState {
     WAIT_FOR_SLAVES,    // waiting for at least one slave to come ONLINE
@@ -99,7 +99,7 @@ static void enterState(MasterState s) {
     stateEnteredAt = millis();
 }
 
-// ─── Callbacks ────────────────────────────────────────────────────────────────
+//  Callbacks 
 
 static void onCommand(const Command& cmd, const uint8_t& seqNum,
                       uint8_t srcID, void*)
@@ -137,7 +137,7 @@ static void onTelemetry(const Telemetry& t, uint8_t srcID, void*)
     Serial.print(" sourceID=0x"); Serial.println(t.sourceID, HEX);
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+//  Helpers 
 
 static uint8_t firstPresentSlot() {
     for (uint8_t i = 0; i < CDNC_MAX_SLAVES; i++) {
@@ -150,7 +150,7 @@ static bool anySlavePresent() {
     return firstPresentSlot() != 0xFF;
 }
 
-// ─── Setup ────────────────────────────────────────────────────────────────────
+//  Setup 
 
 void setup() {
     Serial.begin(115200);
@@ -167,8 +167,6 @@ void setup() {
     enterState(MasterState::WAIT_FOR_SLAVES);
     Serial.println("[BOOT] waiting for slaves to come online...");
 }
-
-// ─── Loop ─────────────────────────────────────────────────────────────────────
 
 void loop() {
     // Drive the physical bus every iteration.
@@ -192,7 +190,7 @@ void loop() {
         exchCount = 0;
         lastReport = millis();
     }
-    // ── State machine ──────────────────────────────────────────────────────────
+    //  State machine 
 
     switch (state) {
 
