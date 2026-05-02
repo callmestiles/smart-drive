@@ -1,0 +1,25 @@
+{
+  "device": "SmartDrive Rover",
+  "layout": [
+    {
+      "type": "dpad",
+      "group_name": "Movement Control",
+      "prefix": "MOVE"
+    },
+    {
+      "type": "dpad",
+      "group_name": "Arm Control",
+      "prefix": "ARM"
+    },
+    {
+      "type": "buttons",
+      "controls": [
+        {"label": "BOOST", "command": "SYS_BOOST"},
+        {"label": "E-STOP", "command": "SYS_ESTOP"},
+        {"label": "LIGHTS", "command": "SYS_LIGHTS"},
+        {"label": "VIEW: 3D", "command": "LOCAL_TOGGLE_VIEW"},
+        {"label": "MODE: D-PAD", "command": "LOCAL_TOGGLE_MODE"}
+      ]
+    }
+  ]
+}

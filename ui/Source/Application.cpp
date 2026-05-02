@@ -7,16 +7,32 @@
 #include "Application.h"
 #include "DPadWidget.h"
 #include "JoystickWidget.h"
+#include "json.hpp"
 #include <Gorgon/Graphics/BlankImage.h>
 #include <Gorgon/Widgets/DialogWindow.h>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 
-Application::Application(UI::Window &window) : window(window) {
+using json = nlohmann::json;
+auto roverManifest = json::object();
+
+Application::Application(Gorgon::UI::Window &window) : window(window) {
+  std::ifstream file("ui.json");
+  if (file.is_open()) {
+    std::string jsonString((std::istreambuf_iterator<char>(file)),
+                           std::istreambuf_iterator<char>());
+    roverManifest = json::parse(jsonString);
+  } else {
+    std::cerr << "WARNING: ui.json missing! Using empty manifest.\n";
+    roverManifest = json::object();
+  }
+
   window.Add(mainPanel);
   mainPanel.SetWidth(100_perc);
   mainPanel.SetHeight(100_perc);
   mainPanel.AttachOrganizer(mainOrganizer);
+
   buildMainContent();
   buildSettingsMenu();
   buildConnectionScreen();
@@ -35,49 +51,14 @@ Application::Application(UI::Window &window) : window(window) {
 
   profilePic.Import("profile.png");
   profilePic.Prepare();
-  btnToggleView.ClickEvent.Register([this]() {
-    this->is3DViewActive = !this->is3DViewActive;
-    this->cameraLayer.Clear();
-    this->modelLayer.Clear();
-    if (this->is3DViewActive) {
-      this->btnToggleView.Text = "VIEW: CAM";
-      this->cameraLayer.Hide();
-      this->modelLayer.Show();
-      std::cout << "Switched to 3D Model View\n";
-    } else {
-      this->btnToggleView.Text = "VIEW: 3D";
-      this->modelLayer.Hide();
-      this->cameraLayer.Show();
-      std::cout << "Switched to Camera Feed\n";
-    }
-  });
 
-  btnToggleMode.ClickEvent.Register([this]() {
-    this->isJoystickMode = !this->isJoystickMode;
-    this->applyControlMode();
-    std::cout << "Control Mode Switched!\n";
-  });
   window.ResizedEvent.Register([this] {
     updateNavBarGraphics();
-
     this->updateControlSizes(this->currentControlScale);
     applyControlMode();
   });
 
-  int pnlW = bottomContentPanel.GetInteriorSize().Width;
-  int pnlH = bottomContentPanel.GetInteriorSize().Height;
-
-  if (pnlW > 0 && pnlH > 0) {
-    int leftX = (pnlW * 10) / 100;
-    int rightX = ((pnlW * 90) / 100) - 260;
-    int safeY = pnlH - 500;
-
-    leftJoystick.move({leftX, safeY});
-    leftDPad.move({leftX, safeY});
-
-    rightJoystick.move({rightX, safeY});
-    rightDPad.move({rightX, safeY});
-  }
+  updateControlSizes(1.0f);
 }
 
 void Application::Init3D() {
@@ -108,11 +89,11 @@ void Application::Init3D() {
         layout (location = 0) in vec3 aPos;
         layout (location = 1) in vec3 aNormal;
         layout (location = 2) in vec3 aColor; 
-        layout (location = 3) in vec2 aTexCoord; // <-- NEW: Texture Coordinates
+        layout (location = 3) in vec2 aTexCoord;
         
         uniform float u_angle;
         out vec3 vNormal;
-        out vec2 TexCoord; // <-- NEW: Pass to fragment shader
+        out vec2 TexCoord;
         
         void main() {
             float c = cos(u_angle);
@@ -137,7 +118,7 @@ void Application::Init3D() {
         in vec2 TexCoord; 
         out vec4 FragColor;
         
-        uniform sampler2D texture1; // <-- NEW: The actual image
+        uniform sampler2D texture1;
         
         void main() {
             float ambientStrength = 0.6; 
@@ -150,8 +131,7 @@ void Application::Init3D() {
             vec3 diffuse = diffuseStrength * diff * vec3(1.0, 1.0, 1.0); 
             
             vec3 finalLighting = ambient + diffuse;
-            
-            vec4 texColor = texture(texture1, TexCoord); // Grab the pixel!
+            vec4 texColor = texture(texture1, TexCoord); 
             FragColor = texColor * vec4(finalLighting, 1.0);
         }
     )";
@@ -180,7 +160,7 @@ void Application::Init3D() {
 
   if (!ret) {
     std::cout << "Warning: Failed to load car.obj!\n";
-    return; // Stop if the model doesn't load
+    return;
   }
 
   std::vector<unsigned int> loadedTextures(materials.size(), 0);
@@ -209,10 +189,8 @@ void Application::Init3D() {
                      GL_UNSIGNED_BYTE, data);
         glGenerateMipmap(GL_TEXTURE_2D);
 
-        loadedTextures[i] = texID; // Save it to our list
+        loadedTextures[i] = texID;
         stbi_image_free(data);
-      } else {
-        std::cout << "Failed to load texture: " << texPath << "\n";
       }
     }
   }
@@ -226,8 +204,7 @@ void Application::Init3D() {
     size_t index_offset = 0;
     for (size_t f = 0; f < shape.mesh.num_face_vertices.size(); f++) {
       int fv = shape.mesh.num_face_vertices[f];
-      int mat_id =
-          shape.mesh.material_ids[f]; // Which material does this triangle use?
+      int mat_id = shape.mesh.material_ids[f];
 
       float r = 0.75f, g = 0.75f, b = 0.75f;
       if (mat_id >= 0 && mat_id < materials.size()) {
@@ -243,7 +220,6 @@ void Application::Init3D() {
         float vy = attrib.vertices[3 * idx.vertex_index + 1];
         float vz = attrib.vertices[3 * idx.vertex_index + 2];
 
-        // Track bounding box for centering
         if (vx < minX)
           minX = vx;
         if (vx > maxX)
@@ -336,7 +312,6 @@ void Application::Init3D() {
     glEnableVertexAttribArray(3);
 
     glBindVertexArray(0);
-
     modelBatches.push_back(batch);
   }
 }
@@ -425,8 +400,10 @@ void Application::buildMainContent() {
                 << mainOrganizer.Break << bottomContentPanel;
 }
 
+// 6/10
 void Application::buildNavBar() {
-  navBarTitleLabel.SetText("SmartDrive");
+  std::string deviceName = roverManifest.value("device", "SmartDrive");
+  navBarTitleLabel.SetText(deviceName);
   navBarTitleLabel.SetHeight(100_perc);
   navBarTitleLabel.SetWidth(20_perc);
   navBarLeftSpacer.SetHeight(1_u);
@@ -481,137 +458,130 @@ void Application::buildTelemetry() {
 }
 
 void Application::buildHUD() {
+  // 1. Prepare Camera Feed Background
   cameraFeed.SetWidth(100_perc);
   cameraFeed.SetHeight(100_perc);
   cameraFeed.GetLayer().Add(cameraLayer);
   cameraFeed.GetLayer().Add(modelLayer);
-
   bottomContentPanel.Add(cameraFeed);
 
-  lblMoveControl.SetText("Movement Control");
-  lblMoveControl.SetWidth(15_u);
-  lblMoveControl.SetHeight(3_u);
-  lblArmControl.SetText("Arm Control");
-  lblArmControl.SetWidth(15_u);
-  lblArmControl.SetHeight(3_u);
+  if (!roverManifest.contains("layout"))
+    return;
 
-  bottomContentPanel.Add(lblMoveControl);
-  bottomContentPanel.Add(lblArmControl);
+  int dpadCount = 0;
+  int buttonCount = 0;
 
-  leftJoystick.SetWidth(320_px);
-  leftJoystick.SetHeight(320_px);
-  leftDPad.SetWidth(320_px);
-  leftDPad.SetHeight(320_px);
+  for (const auto &section : roverManifest["layout"]) {
+    std::string type = section.value("type", "unknown");
 
-  rightJoystick.SetWidth(320_px);
-  rightJoystick.SetHeight(320_px);
-  rightDPad.SetWidth(320_px);
-  rightDPad.SetHeight(320_px);
-  bottomContentPanel.Add(leftJoystick);
-  bottomContentPanel.Add(leftDPad);
-  bottomContentPanel.Add(rightJoystick);
-  bottomContentPanel.Add(rightDPad);
+    if (type == "dpad") {
+      std::string groupName = section.value("group_name", "Control");
+      std::string prefix = section.value("prefix", "CMD");
 
-  leftJoystick.Move(20_px, 170_px);
-  leftDPad.Move(20_px, 170_px);
+      auto *lbl = new Gorgon::Widgets::Label();
+      lbl->SetText(groupName);
+      lbl->SetWidth(15_u);
+      lbl->SetHeight(3_u);
 
-  // Right side controllers: 700 pixels from the left, 170 pixels down
-  rightJoystick.Move(700_px, 170_px);
-  rightDPad.Move(700_px, 170_px);
-  leftJoystick.OnValueChanged = [](int x, int y) {};
+      auto *dpad = new DPadWidget();
+      dpad->SetWidth(320_px);
+      dpad->SetHeight(320_px);
 
-  leftDPad.OnButtonChanged = [](DPadWidget::Button btn) {
-    if (btn == DPadWidget::Button::UP_FINE)
-      std::cout << "D-PAD: FORWARD (Slow)\n";
-    if (btn == DPadWidget::Button::UP_COARSE)
-      std::cout << "D-PAD: FORWARD (Fast)\n";
-    if (btn == DPadWidget::Button::DOWN_FINE)
-      std::cout << "D-PAD: REVERSE (Slow)\n";
-    if (btn == DPadWidget::Button::DOWN_COARSE)
-      std::cout << "D-PAD: REVERSE (Fast)\n";
-    if (btn == DPadWidget::Button::LEFT_FINE)
-      std::cout << "D-PAD: LEFT (Slow)\n";
-    if (btn == DPadWidget::Button::LEFT_COARSE)
-      std::cout << "D-PAD: LEFT (Fast)\n";
-    if (btn == DPadWidget::Button::RIGHT_FINE)
-      std::cout << "D-PAD: RIGHT (Slow)\n";
-    if (btn == DPadWidget::Button::RIGHT_COARSE)
-      std::cout << "D-PAD: RIGHT (Fast)\n";
-    if (btn == DPadWidget::Button::NONE)
-      std::cout << "D-PAD: STOP\n";
-  };
+      auto *joy = new JoystickWidget();
+      joy->SetWidth(320_px);
+      joy->SetHeight(320_px);
+      joy->Hide();
 
-  rightJoystick.OnValueChanged = [](int x, int y) {};
-  rightDPad.OnButtonChanged = [](DPadWidget::Button btn) {
-    if (btn == DPadWidget::Button::UP_FINE)
-      std::cout << "R-PAD: FORWARD (Slow)\n";
-    if (btn == DPadWidget::Button::UP_COARSE)
-      std::cout << "R-PAD: FORWARD (Fast)\n";
-    if (btn == DPadWidget::Button::DOWN_FINE)
-      std::cout << "R-PAD: REVERSE (Slow)\n";
-    if (btn == DPadWidget::Button::DOWN_COARSE)
-      std::cout << "R-PAD: REVERSE (Fast)\n";
-    if (btn == DPadWidget::Button::LEFT_FINE)
-      std::cout << "R-PAD: LEFT (Slow)\n";
-    if (btn == DPadWidget::Button::LEFT_COARSE)
-      std::cout << "R-PAD: LEFT (Fast)\n";
-    if (btn == DPadWidget::Button::RIGHT_FINE)
-      std::cout << "R-PAD: RIGHT (Slow)\n";
-    if (btn == DPadWidget::Button::RIGHT_COARSE)
-      std::cout << "R-PAD: RIGHT (Fast)\n";
-    if (btn == DPadWidget::Button::NONE)
-      std::cout << "R-PAD: STOP\n";
-  };
+      dpad->OnButtonChanged = [prefix](DPadWidget::Button btn) {
+        if (btn != DPadWidget::Button::NONE)
+          std::cout << "[NETWORK] " << prefix << " PRESSED\n";
+      };
 
-  btnBoost.Text = "BOOST";
-  btnEStop.Text = "E-STOP";
-  btnLights.Text = "LIGHTS";
-  btnToggleView.Text = "VIEW: 3D";
-  btnToggleMode.Text = "MODE: D-PAD";
+      bottomContentPanel.Add(*lbl);
+      bottomContentPanel.Add(*dpad);
+      bottomContentPanel.Add(*joy);
 
-  auto bw = 12_perc, bh = 4_u;
-  btnBoost.SetWidth(bw);
-  btnBoost.SetHeight(bh);
-  btnEStop.SetWidth(bw);
-  btnEStop.SetHeight(bh);
-  btnLights.SetWidth(bw);
-  btnLights.SetHeight(bh);
-  btnToggleView.SetWidth(bw);
-  btnToggleView.SetHeight(bh);
-  btnToggleMode.SetWidth(bw);
-  btnToggleMode.SetHeight(bh);
+      if (dpadCount == 0) {
+        lbl->Move(12_perc, 30_perc);
+        dpad->Move(20_px, 170_px);
+        joy->Move(20_px, 170_px);
+      } else {
+        lbl->Move(80_perc, 30_perc);
+        dpad->Move(700_px, 170_px);
+        joy->Move(700_px, 170_px);
+      }
 
-  bottomContentPanel.Add(btnBoost);
-  bottomContentPanel.Add(btnEStop);
-  bottomContentPanel.Add(btnLights);
-  bottomContentPanel.Add(btnToggleView);
-  bottomContentPanel.Add(btnToggleMode);
+      dynamicDPads.push_back(dpad);
+      dynamicJoysticks.push_back(joy);
+      dpadCount++;
 
-  btnBoost.Move(12_perc, 82_perc);
-  btnEStop.Move(28_perc, 82_perc);
-  btnLights.Move(44_perc, 82_perc);
-  btnToggleView.Move(60_perc, 82_perc);
-  btnToggleMode.Move(76_perc, 82_perc);
+    } else if (type == "buttons") {
+      for (const auto &control : section["controls"]) {
+        std::string labelStr = control["label"].get<std::string>();
+        std::string cmd = control["command"].get<std::string>();
 
-  lblMoveControl.Move(12_perc, 30_perc);
-  lblArmControl.Move(80_perc, 30_perc);
+        auto *btn = new Gorgon::Widgets::Button();
+        btn->Text = labelStr;
+        btn->SetWidth(12_perc);
+        btn->SetHeight(4_u);
 
+        btn->ClickEvent.Register([this, cmd]() {
+          if (cmd == "LOCAL_TOGGLE_VIEW") {
+            this->is3DViewActive = !this->is3DViewActive;
+            this->cameraLayer.Clear();
+            this->modelLayer.Clear();
+            if (this->is3DViewActive) {
+              if (refToggleViewBtn)
+                refToggleViewBtn->Text = "VIEW: CAM";
+              this->cameraLayer.Hide();
+              this->modelLayer.Show();
+            } else {
+              if (refToggleViewBtn)
+                refToggleViewBtn->Text = "VIEW: 3D";
+              this->modelLayer.Hide();
+              this->cameraLayer.Show();
+            }
+          } else if (cmd == "LOCAL_TOGGLE_MODE") {
+            this->isJoystickMode = !this->isJoystickMode;
+            this->applyControlMode();
+          } else {
+            std::cout << "[NETWORK] Sending Command: " << cmd << std::endl;
+          }
+        });
+
+        if (cmd == "LOCAL_TOGGLE_VIEW")
+          refToggleViewBtn = btn;
+        if (cmd == "LOCAL_TOGGLE_MODE")
+          refToggleModeBtn = btn;
+
+        bottomContentPanel.Add(*btn);
+        auto xPos = operator""_perc(
+            static_cast<unsigned long long>(12 + (buttonCount * 16)));
+        btn->Move(xPos, 82_perc);
+
+        dynamicButtons.push_back(btn);
+        buttonCount++;
+      }
+    }
+  }
   applyControlMode();
 }
 
 void Application::applyControlMode() {
   if (isJoystickMode) {
-    btnToggleMode.Text = "MODE: JOY";
-    leftDPad.Hide();
-    rightDPad.Hide();
-    leftJoystick.Show();
-    rightJoystick.Show();
+    if (refToggleModeBtn)
+      refToggleModeBtn->Text = "MODE: JOY";
+    for (auto *dpad : dynamicDPads)
+      dpad->Hide();
+    for (auto *joy : dynamicJoysticks)
+      joy->Show();
   } else {
-    btnToggleMode.Text = "MODE: D-PAD";
-    leftJoystick.Hide();
-    rightJoystick.Hide();
-    leftDPad.Show();
-    rightDPad.Show();
+    if (refToggleModeBtn)
+      refToggleModeBtn->Text = "MODE: D-PAD";
+    for (auto *joy : dynamicJoysticks)
+      joy->Hide();
+    for (auto *dpad : dynamicDPads)
+      dpad->Show();
   }
 }
 
@@ -623,10 +593,10 @@ void Application::UpdateCameraView() {
   std::vector<unsigned char> cameraPixels(camW * camH * 4);
   for (size_t i = 0; i < cameraPixels.size(); i += 4) {
     unsigned char noise = rand() % 255;
-    cameraPixels[i + 0] = noise; // R
-    cameraPixels[i + 1] = noise; // G
-    cameraPixels[i + 2] = noise; // B
-    cameraPixels[i + 3] = 255;   // Alpha (100% visible)
+    cameraPixels[i + 0] = noise;
+    cameraPixels[i + 1] = noise;
+    cameraPixels[i + 2] = noise;
+    cameraPixels[i + 3] = 255;
   }
   cameraBitmap.Assign(cameraPixels.data(), {camW, camH},
                       Gorgon::Graphics::ColorMode::RGBA);
@@ -638,9 +608,7 @@ void Application::UpdateCameraView() {
 
 void Application::buildSettingsMenu() {
   settingsModal.AllowMovement(true);
-  settingsModal.ShowCloseButton(); // Engine handles the "X" automatically!
-
-  // Make the dialog a nice comfortable size
+  settingsModal.ShowCloseButton();
   settingsModal.SetWidth(500_px);
   settingsModal.SetHeight(300_px);
 
@@ -649,15 +617,12 @@ void Application::buildSettingsMenu() {
   lblControlSize.SetHeight(40_px);
   lblControlSize.Move(30_px, 30_px);
 
-  // Configure the BIG Custom Buttons
   btnSizeSmall.Text = "Small";
   btnSizeNormal.Text = "Normal";
   btnSizeLarge.Text = "Large";
 
-  // Set them to be nice and chunky (120x60)
   auto btnW = 120_px;
   auto btnH = 60_px;
-
   btnSizeSmall.SetWidth(btnW);
   btnSizeSmall.SetHeight(btnH);
   btnSizeNormal.SetWidth(btnW);
@@ -665,13 +630,10 @@ void Application::buildSettingsMenu() {
   btnSizeLarge.SetWidth(btnW);
   btnSizeLarge.SetHeight(btnH);
 
-  // Spread them out evenly across the dialog
   btnSizeSmall.Move(30_px, 120_px);
   btnSizeNormal.Move(180_px, 120_px);
   btnSizeLarge.Move(330_px, 120_px);
 
-  // Apply the scaling logic (Notice there is NO "delete" or "close" here
-  // anymore!)
   btnSizeSmall.ClickEvent.Register(
       [this]() { this->updateControlSizes(0.7f); });
   btnSizeNormal.ClickEvent.Register(
@@ -679,53 +641,14 @@ void Application::buildSettingsMenu() {
   btnSizeLarge.ClickEvent.Register(
       [this]() { this->updateControlSizes(1.3f); });
 
-  // Add everything to the modal
   settingsModal.Add(lblControlSize);
   settingsModal.Add(btnSizeSmall);
   settingsModal.Add(btnSizeNormal);
   settingsModal.Add(btnSizeLarge);
 
-  // Add the modal to the main window, center it, and keep it hidden until
-  // needed
   window.Add(settingsModal);
   settingsModal.Center();
   settingsModal.Hide();
-}
-
-void Application::ShowSettingsDialog() {
-  auto *dlg = new Widgets::DialogWindow("SYSTEM SETTINGS");
-  dlg->AllowMovement(true);
-  dlg->ShowCloseButton();
-  dlg->SetWidth(400_px);
-  dlg->SetHeight(200_px);
-
-  auto *msg = new Widgets::Label("Select the Controller Size:");
-  msg->SetWidth(360_px);
-  msg->SetHeight(40_px);
-  msg->Move(20_px, 20_px);
-
-  dlg->Add(*msg);
-  dlg->Own(*msg);
-  dlg->AddButton("Small", [this, dlg]() {
-    this->updateControlSizes(0.7f);
-    dlg->Close();
-    delete dlg;
-  });
-
-  dlg->AddButton("Normal", [this, dlg]() {
-    this->updateControlSizes(1.0f);
-    dlg->Close();
-    delete dlg;
-  });
-
-  dlg->AddButton("Large", [this, dlg]() {
-    this->updateControlSizes(1.3f);
-    dlg->Close();
-    delete dlg;
-  });
-
-  dlg->Center();
-  dlg->Show();
 }
 
 void Application::updateControlSizes(float scaleMultiplier) {
@@ -739,16 +662,9 @@ void Application::updateControlSizes(float scaleMultiplier) {
     diffY += 40;
   }
 
-  leftJoystick.Hide();
-  leftDPad.Hide();
-  rightJoystick.Hide();
-  rightDPad.Hide();
-
   auto safeSize = operator""_px(static_cast<unsigned long long>(newSize));
-
   int pnlW = bottomContentPanel.GetInteriorSize().Width;
   int pnlH = bottomContentPanel.GetInteriorSize().Height;
-
   int originalLeftX = (pnlW * 10) / 100;
   int originalRightX = ((pnlW * 90) / 100) - 260;
   int originalY = pnlH - 500;
@@ -760,19 +676,20 @@ void Application::updateControlSizes(float scaleMultiplier) {
   auto safeY = operator""_px(
       static_cast<unsigned long long>(originalY - diffY));
 
-  leftJoystick.SetWidth(safeSize);
-  leftJoystick.SetHeight(safeSize);
-  leftDPad.SetWidth(safeSize);
-  leftDPad.SetHeight(safeSize);
-  rightJoystick.SetWidth(safeSize);
-  rightJoystick.SetHeight(safeSize);
-  rightDPad.SetWidth(safeSize);
-  rightDPad.SetHeight(safeSize);
+  for (size_t i = 0; i < dynamicDPads.size(); ++i) {
+    dynamicDPads[i]->SetWidth(safeSize);
+    dynamicDPads[i]->SetHeight(safeSize);
+    dynamicJoysticks[i]->SetWidth(safeSize);
+    dynamicJoysticks[i]->SetHeight(safeSize);
 
-  leftJoystick.Move(safeLeftX, safeY);
-  leftDPad.Move(safeLeftX, safeY);
-  rightJoystick.Move(safeRightX, safeY);
-  rightDPad.Move(safeRightX, safeY);
+    if (i == 0) {
+      dynamicDPads[i]->Move(safeLeftX, safeY);
+      dynamicJoysticks[i]->Move(safeLeftX, safeY);
+    } else {
+      dynamicDPads[i]->Move(safeRightX, safeY);
+      dynamicJoysticks[i]->Move(safeRightX, safeY);
+    }
+  }
 
   applyControlMode();
 }
@@ -800,7 +717,7 @@ void Application::buildConnectionScreen() {
   btnConnect.Text = "CONNECT TO ROVER";
   btnConnect.SetWidth(200_px);
   btnConnect.SetHeight(60_px);
-  btnConnect.Move(200_px, 280_px); // Centered at the bottom
+  btnConnect.Move(200_px, 280_px);
 
   btnConnect.ClickEvent.Register([this]() {
     this->isConnected = true;
@@ -835,9 +752,9 @@ void Application::updateTelemetryText() {
 void Application::buildModulesMenu() {
   modulesModal.AllowMovement(true);
   modulesModal.ShowCloseButton();
-
   modulesModal.SetWidth(500_px);
   modulesModal.SetHeight(350_px);
+
   lblModuleList.Text = "CURRENT CAPABILITY MATRIX\n\n"
                        "[ OK ] SmartDrive Motor Controller\n"
                        "[ OK ] Main Telemetry Feed\n"
@@ -851,11 +768,9 @@ void Application::buildModulesMenu() {
   lblModuleList.Move(30_px, 30_px);
 
   modulesModal.Add(lblModuleList);
-
   window.Add(modulesModal);
   modulesModal.Center();
   modulesModal.Hide();
 }
-// -----------------------------------
 
 bool Application::Quit() { return true; }

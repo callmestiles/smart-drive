@@ -2,6 +2,7 @@
 
 #include "DPadWidget.h"
 #include "JoystickWidget.h"
+#include "json.hpp"
 #include <Gorgon/Animation.h>
 #include <Gorgon/Animation/ControlledTimer.h>
 #include <Gorgon/GL.h>
@@ -24,11 +25,13 @@
 #include <Gorgon/Widgets/Panel.h>
 #include <Gorgon/Widgets/Textbox.h>
 #include <Gorgon/Widgets/Window.h>
+#include <string>
 #include <vector>
 
 namespace UI = Gorgon::UI;
 namespace Widgets = Gorgon::Widgets;
 using namespace Gorgon::UI::literals;
+using json = nlohmann::json;
 
 class Application {
 public:
@@ -146,6 +149,22 @@ private:
 
   void buildConnectionScreen();
   void buildSettingsMenu();
+  void buildDynamicDashboard();
+  void buildDPadSection(Gorgon::UI::Organizers::Flow *panel,
+                        const std::string &controls);
+  void buildSlidersSection(Gorgon::UI::Organizers::Flow *panel,
+                           const json &controls);
+  void buildButtonsSection(Gorgon::UI::Organizers::Flow *panel,
+                           const json &controls);
+  void buildTelemetrySection(Gorgon::UI::Organizers::Flow *panel,
+                             const json &keys);
+  void buildTopNavigation();
+  std::vector<DPadWidget *> dynamicDPads;
+  std::vector<JoystickWidget *> dynamicJoysticks;
+  std::vector<Gorgon::Widgets::Button *> dynamicButtons;
+  Gorgon::Widgets::Button *refToggleModeBtn =
+      nullptr; // Quick reference to change its text
+  Gorgon::Widgets::Button *refToggleViewBtn = nullptr;
 
   bool showingCamera = false;
 
