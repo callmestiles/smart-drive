@@ -90,7 +90,7 @@
 	(footprint "RC_CAR_PDB:TerminalBlock_Large_40A"
 		(layer "F.Cu")
 		(uuid "1b21be01-e6c2-4285-848e-29a468139dd3")
-		(at -379.61 88.93 -90)
+		(at 182.99 68.83 -90)
 		(property "Reference" "BT2"
 			(at 0 -0.5 270)
 			(unlocked yes)
@@ -296,7 +296,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "2c7b5625-1bcd-4189-8b09-7ae0ef4fbfc9")
-		(at -444.09 121.64 -90)
+		(at 118.51 101.54 -90)
 		(descr "Through hole angled pin header, 1x03, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x03 2.54mm single row")
 		(property "Reference" "M7"
@@ -850,7 +850,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_4.0x4.0mm_Drill2.0mm"
 		(layer "F.Cu")
 		(uuid "3b9ea225-b26a-4205-ba30-08af250c54d4")
-		(at -379.61 108.64)
+		(at 182.99 88.54)
 		(descr "THT rectangular pad as test Point, square 4.0mm  side length, hole diameter 2.0mm")
 		(tags "test point THT pad rectangle square")
 		(property "Reference" "TP3"
@@ -1019,7 +1019,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x10_P2.54mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "4293bb99-43be-4eaa-b131-9d21ea2a8d92")
-		(at -449.2 87.04 90)
+		(at 113.4 66.94 90)
 		(descr "Through hole angled pin header, 1x10, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x10 2.54mm single row")
 		(property "Reference" "J7"
@@ -2469,7 +2469,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pinfunction "Pin_10_10")
 			(pintype "passive")
 			(uuid "ca81ab4c-4a55-457d-a04a-351d9fbc7d44")
@@ -2490,7 +2490,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "46c359c9-049e-4e83-85ca-f34793b74fbe")
-		(at -434.42 121.64 -90)
+		(at 128.18 101.54 -90)
 		(descr "Through hole angled pin header, 1x03, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x03 2.54mm single row")
 		(property "Reference" "M6"
@@ -3044,7 +3044,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "53e9636e-1987-40ee-968d-1a2a66cf1284")
-		(at -453.76 121.64 -90)
+		(at 108.84 101.54 -90)
 		(descr "Through hole angled pin header, 1x03, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x03 2.54mm single row")
 		(property "Reference" "M8"
@@ -3598,7 +3598,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_4.0x4.0mm_Drill2.0mm"
 		(layer "F.Cu")
 		(uuid "54fb5f77-59fc-4c4b-92b6-36fbae005be1")
-		(at -508.26 109 90)
+		(at 54.34 88.9 90)
 		(descr "THT rectangular pad as test Point, square 4.0mm  side length, hole diameter 2.0mm")
 		(tags "test point THT pad rectangle square")
 		(property "Reference" "TP2"
@@ -3767,7 +3767,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_4.0x4.0mm_Drill2.0mm"
 		(layer "F.Cu")
 		(uuid "71f680f2-6b83-438c-b798-c80e9256e0df")
-		(at -508.26 83.38 90)
+		(at 54.34 63.28 90)
 		(descr "THT rectangular pad as test Point, square 4.0mm  side length, hole diameter 2.0mm")
 		(tags "test point THT pad rectangle square")
 		(property "Reference" "TP1"
@@ -3936,7 +3936,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "ac544d9a-09a6-445c-b384-65fcbfe484e2")
-		(at -424.83 121.625 -90)
+		(at 137.77 101.525 -90)
 		(descr "Through hole angled pin header, 1x03, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x03 2.54mm single row")
 		(property "Reference" "M4"
@@ -4490,7 +4490,7 @@
 	(footprint "TestPoint:TestPoint_THTPad_4.0x4.0mm_Drill2.0mm"
 		(layer "F.Cu")
 		(uuid "b2b36e2e-4ed7-45e8-b35e-1e6a5b6b10dd")
-		(at -379.61 114.69)
+		(at 182.99 94.59)
 		(descr "THT rectangular pad as test Point, square 4.0mm  side length, hole diameter 2.0mm")
 		(tags "test point THT pad rectangle square")
 		(property "Reference" "TP4"
@@ -4656,10 +4656,216 @@
 		)
 		(embedded_fonts no)
 	)
+	(footprint "RC_CAR_PDB:TerminalBlock_Large_40A"
+		(layer "F.Cu")
+		(uuid "cbd0bc95-9a0b-488a-999b-51c39e1c6a94")
+		(at 54.73 70.89 -90)
+		(property "Reference" "BT3"
+			(at 0 -0.5 270)
+			(unlocked yes)
+			(layer "F.SilkS")
+			(uuid "5aa312ef-4b59-4201-a9f4-dedce2992ca1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.1)
+				)
+			)
+		)
+		(property "Value" "Battery"
+			(at 5 3.5 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(uuid "8bc5ceec-4e58-4335-b6d4-5d522a955d6d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "90cf21d1-8895-477d-a8c2-d6d76af703d1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Description" "Multiple-cell battery"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9db7032b-7190-4038-93fa-5bd8b45172c3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Sim.Device" "V"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5375130c-d927-4697-a368-3151db1344d1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Sim.Type" "DC"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c445a1af-2c07-4447-beb4-534399355a80")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=+ 2=-"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "061f9122-07ab-46d3-bb8e-32ae2385b569")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(path "/9b015f49-5a52-4e7e-8956-81c46dcc50d5")
+		(sheetname "/")
+		(sheetfile "Servo & DC Motor Board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -4 4)
+			(end 14.5 4)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "34d064ca-f4f7-4a0a-acc7-684b1fac3dfb")
+		)
+		(fp_line
+			(start 14.5 4)
+			(end 14.5 -4)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "72e47229-932f-46e8-a856-41f52089898f")
+		)
+		(fp_line
+			(start -4 -4)
+			(end -4 4)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "83621b3d-1ad5-41f3-9648-2dca79316e32")
+		)
+		(fp_line
+			(start 14.5 -4)
+			(end -4 -4)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "1e32104d-4a53-45d6-9c7d-03605eae94cc")
+		)
+		(fp_text user "+"
+			(at 12.5 -2.5 270)
+			(unlocked yes)
+			(layer "F.SilkS")
+			(uuid "8e4c22f6-7ba1-4f66-beea-5df194ffbb6d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.1)
+				)
+				(justify left bottom)
+			)
+		)
+		(fp_text user "-"
+			(at -2.5 -3 270)
+			(unlocked yes)
+			(layer "F.SilkS")
+			(uuid "d6090b7c-ff28-499d-b3e7-16601fd53f29")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.1)
+				)
+				(justify left bottom)
+			)
+		)
+		(fp_text user "${REFERENCE}"
+			(at 5 1.5 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(uuid "8fc6a3c9-ac9d-4582-ad30-e7ac996ddb80")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(pad "1" thru_hole rect
+			(at 0 0 270)
+			(size 6 6)
+			(drill 2)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "+12V")
+			(pinfunction "+_1")
+			(pintype "power_out")
+			(uuid "09619583-6abe-4e24-9c03-b35004b81fa1")
+		)
+		(pad "2" thru_hole circle
+			(at 10 0 270)
+			(size 6 6)
+			(drill 2)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "GND")
+			(pinfunction "-_2")
+			(pintype "power_out")
+			(uuid "b056d428-4a1f-47d8-a4c8-159bfdd7bbfb")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "f112fcfc-25ba-487b-8ca9-b20d61a64c05")
-		(at -368.85 91.26 90)
+		(at 193.75 71.16 90)
 		(descr "Through hole angled pin header, 1x08, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x08 2.54mm single row")
 		(property "Reference" "J1"
@@ -5770,7 +5976,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pinfunction "Pin_1_1")
 			(pintype "passive")
 			(uuid "93960dd2-0f03-44aa-bf68-f70c50c9e0ed")
@@ -5868,7 +6074,7 @@
 	(footprint "Buck_Boost_Converters:buck"
 		(layer "B.Cu")
 		(uuid "026db282-1703-4f1c-98e4-d8821b4bbdc9")
-		(at -479.195 94.85 180)
+		(at 83.405 74.75 180)
 		(property "Reference" "U2"
 			(at -0.01 2.25 0)
 			(unlocked yes)
@@ -6070,7 +6276,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "B.Cu")
 		(uuid "0b9bbedd-78c8-46fc-8714-1c3f52d99285")
-		(at -347.04 124.28 180)
+		(at 215.56 104.18 180)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R2"
@@ -6234,7 +6440,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 		(layer "B.Cu")
 		(uuid "19e760ea-cc5d-408f-a9b2-d8859e25198f")
-		(at -349.75 102.73 -90)
+		(at 212.85 82.63 -90)
 		(descr "CP, Radial series, Radial, pin pitch=1.50mm, diameter=4mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 1.50mm diameter 4mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "F2"
@@ -7342,7 +7548,7 @@
 			(drill 0.6)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pintype "passive")
 			(uuid "3a473cbb-cc02-41f6-bfc5-7b31bfc64861")
 		)
@@ -7362,7 +7568,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "2f47d8a5-fd3f-4c07-840a-d4a220e47457")
-		(at -342.095 129.84)
+		(at 220.505 109.74)
 		(descr "Through hole angled pin header, 1x04, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x04 2.54mm single row")
 		(property "Reference" "J6"
@@ -8050,10 +8256,174 @@
 			)
 		)
 	)
+	(footprint "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(layer "B.Cu")
+		(uuid "30b19611-8b38-4181-82d7-9f3ad2496df3")
+		(at 121.6575 77.02 180)
+		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(tags "capacitor handsolder")
+		(property "Reference" "C7"
+			(at 0 1.85 0)
+			(layer "B.SilkS")
+			(uuid "b1df405e-9d70-49fc-a8a9-9b5787e1e318")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Value" "0.1uF"
+			(at 0 -1.85 0)
+			(layer "B.Fab")
+			(uuid "cd21d50e-39f6-4849-9b88-f51549b1a2fb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0c725720-9fba-40f4-a748-1c404f9563f4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "b3c8ccaf-b2af-46f3-b225-2e7599974d41")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify mirror)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "0ae64f8b-5d9a-4765-beb4-daa5d8261406")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property ki_fp_filters "C_*")
+		(path "/fac0d49d-3d6a-47af-ab44-d11382331e62")
+		(sheetname "/")
+		(sheetfile "Servo & DC Motor Board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -0.711252 0.91)
+			(end 0.711252 0.91)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "B.SilkS")
+			(uuid "3e7e9c72-6109-405e-ab1e-823a62c86da0")
+		)
+		(fp_line
+			(start -0.711252 -0.91)
+			(end 0.711252 -0.91)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "B.SilkS")
+			(uuid "c925f7a8-7bbe-4f83-bcb2-9b3fad22fcd3")
+		)
+		(fp_rect
+			(start -2.48 1.15)
+			(end 2.48 -1.15)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "cfcd25e7-3f0d-4df6-9c90-21f8e2f4ed3c")
+		)
+		(fp_rect
+			(start -1.6 0.8)
+			(end 1.6 -0.8)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.Fab")
+			(uuid "4b646406-3b38-4bb9-bd63-4200b509bd63")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(uuid "76a04c55-5ab6-4203-8caf-92db37670679")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+				(justify mirror)
+			)
+		)
+		(pad "1" smd roundrect
+			(at -1.5625 0 180)
+			(size 1.325 1.8)
+			(layers "B.Cu" "B.Mask" "B.Paste")
+			(roundrect_rratio 0.188679)
+			(net "VDD")
+			(pintype "passive")
+			(uuid "1d7e3f65-c3d6-451e-932a-e3801403dee8")
+		)
+		(pad "2" smd roundrect
+			(at 1.5625 0 180)
+			(size 1.325 1.8)
+			(layers "B.Cu" "B.Mask" "B.Paste")
+			(roundrect_rratio 0.188679)
+			(net "/mcu_gnd")
+			(pintype "passive")
+			(uuid "900a18d7-a89a-4d4b-b13a-0b47d8148c41")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "B.Cu")
 		(uuid "3353b4e8-5d8f-4654-a1cd-24ff7954d0fa")
-		(at -478.28 115.63 180)
+		(at 84.32 95.53 180)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q2"
@@ -8313,7 +8683,7 @@
 	(footprint "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
 		(layer "B.Cu")
 		(uuid "3b874699-1337-4e39-b7d8-64b9bbbc33a1")
-		(at -362.76 101.52 180)
+		(at 199.84 81.42 180)
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C6"
@@ -8448,7 +8818,7 @@
 			(size 1.325 1.8)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.188679)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pintype "passive")
 			(uuid "12d28dec-ebbc-4643-a52f-4fd11dec755b")
 		)
@@ -8477,7 +8847,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "45974073-d7bf-46f2-9e9e-5d5a82ef876c")
-		(at -421.435 87.68)
+		(at 141.165 67.58)
 		(descr "Through hole angled pin header, 1x03, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x03 2.54mm single row")
 		(property "Reference" "J12"
@@ -9037,7 +9407,7 @@
 	(footprint "Diode_THT:D_DO-201AE_P15.24mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "5a4f3ee2-1f51-4e94-a698-ac6e327ab5a0")
-		(at -455.55 113.16 45)
+		(at 107.05 93.06 45)
 		(descr "Diode, DO-201AE series, Axial, Horizontal, pin pitch=15.24mm, length*diameter=9*5.3mm^2, http://www.farnell.com/datasheets/529758.pdf")
 		(tags "Diode DO-201AE series Axial Horizontal pin pitch 15.24mm  length 9mm diameter 5.3mm")
 		(property "Reference" "tvs_1.5KE6.8A1"
@@ -9303,7 +9673,7 @@
 			(drill 1.3)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pinfunction "A2_2")
 			(pintype "passive")
 			(uuid "4151a756-a480-40bb-adb7-45752245b517")
@@ -9324,7 +9694,7 @@
 	(footprint "Diode_THT:D_DO-201AE_P15.24mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "5b109d25-fd0e-4554-ab6d-fca838d84d12")
-		(at -341.07 87.44 -90)
+		(at 221.53 67.34 -90)
 		(descr "Diode, DO-201AE series, Axial, Horizontal, pin pitch=15.24mm, length*diameter=9*5.3mm^2, http://www.farnell.com/datasheets/529758.pdf")
 		(tags "Diode DO-201AE series Axial Horizontal pin pitch 15.24mm  length 9mm diameter 5.3mm")
 		(property "Reference" "tvs_1.5KE6.8A2"
@@ -9587,7 +9957,7 @@
 			(drill 1.3)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pinfunction "A2_2")
 			(pintype "passive")
 			(uuid "a18c155a-d221-4141-b28a-8eb07028ebfc")
@@ -9605,224 +9975,10 @@
 			)
 		)
 	)
-	(footprint "RC_CAR_PDB:TerminalBlock_Large_40A"
-		(layer "B.Cu")
-		(uuid "5ebd00eb-09b0-4b2f-9b72-2a97247b91b8")
-		(at -508.04 91.12 -90)
-		(property "Reference" "BT1"
-			(at 0 0.5 90)
-			(unlocked yes)
-			(layer "B.SilkS")
-			(uuid "2b5ca6e3-06cd-4fb1-ac2f-da32c2702bb5")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.1)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Value" "Battery"
-			(at 5 -3.5 90)
-			(unlocked yes)
-			(layer "B.Fab")
-			(uuid "e8678edd-a5e8-43aa-b0c4-a60452cd9557")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 90)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "ea5bb516-d819-42a1-8309-0682b90e60da")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Description" "Multiple-cell battery"
-			(at 0 0 90)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "271b50a5-d951-498c-ac03-b86cd0a2f033")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Sim.Device" "V"
-			(at 0 0 90)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "db0387a0-78c6-4016-b9df-4c7688192263")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Sim.Type" "DC"
-			(at 0 0 90)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "aedd017c-12da-45ef-b554-564135afb699")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Sim.Pins" "1=+ 2=-"
-			(at 0 0 90)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "ca82ecfd-b2e4-4ac0-882b-7682d9bb66e7")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(path "/4e2ae7dd-2846-41c0-a790-73e5b91e055e")
-		(sheetname "/")
-		(sheetfile "Servo & DC Motor Board.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
-		(attr smd)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -4 4)
-			(end -4 -4)
-			(stroke
-				(width 0.05)
-				(type default)
-			)
-			(layer "B.CrtYd")
-			(uuid "6ed8058e-fc43-479a-9ba7-1dfcd97fb6bb")
-		)
-		(fp_line
-			(start 14.5 4)
-			(end -4 4)
-			(stroke
-				(width 0.05)
-				(type default)
-			)
-			(layer "B.CrtYd")
-			(uuid "7975a5a7-b290-48d3-adc1-4e7f1becd73a")
-		)
-		(fp_line
-			(start -4 -4)
-			(end 14.5 -4)
-			(stroke
-				(width 0.05)
-				(type default)
-			)
-			(layer "B.CrtYd")
-			(uuid "bcfe5d79-8759-4e33-bc92-61d89996f19e")
-		)
-		(fp_line
-			(start 14.5 -4)
-			(end 14.5 4)
-			(stroke
-				(width 0.05)
-				(type default)
-			)
-			(layer "B.CrtYd")
-			(uuid "c2986870-34ef-4365-a1cd-fbe056d36a7b")
-		)
-		(fp_text user "-"
-			(at -2.5 3 90)
-			(unlocked yes)
-			(layer "B.SilkS")
-			(uuid "f0b98d89-1945-4c73-9a41-758d84541c98")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.1)
-				)
-				(justify left bottom mirror)
-			)
-		)
-		(fp_text user "+"
-			(at 12.5 2.5 90)
-			(unlocked yes)
-			(layer "B.SilkS")
-			(uuid "ea9f26df-be39-44fa-96d6-dca782893685")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.1)
-				)
-				(justify left bottom mirror)
-			)
-		)
-		(fp_text user "${REFERENCE}"
-			(at 5 -1.5 90)
-			(unlocked yes)
-			(layer "B.Fab")
-			(uuid "3af7d851-e2a6-4e5f-a685-26054e07020f")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(pad "1" thru_hole rect
-			(at 0 0 270)
-			(size 6 6)
-			(drill 2)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "+12V")
-			(pinfunction "+_1")
-			(pintype "power_out")
-			(uuid "ff154ff4-3781-457a-9055-74634cf1abc5")
-		)
-		(pad "2" thru_hole circle
-			(at 10 0 270)
-			(size 6 6)
-			(drill 2)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "GND")
-			(pinfunction "-_2")
-			(pintype "power_out")
-			(uuid "101c3001-b796-46e2-9c06-025366ed30cf")
-		)
-		(embedded_fonts no)
-	)
 	(footprint "Package_SO:JEITA_SOIC-8_3.9x4.9mm_P1.27mm"
 		(layer "B.Cu")
 		(uuid "7640fc99-883a-487b-ac28-cbddbea4bb7b")
-		(at -365.525 108.47 90)
+		(at 202.5025 88.62 90)
 		(descr "JEITA  SOIC, 8 Pin (JEITA/EIAJ ED-7311-19, variation 08-001-ADB, https://www.jeita.or.jp/japanese/standard/book/ED-7311-19/#target/page_no=20)")
 		(tags "JEITA SOIC SO P-SOP-8 P-SOP08-03.90x04.90-1.27 P-SOP08-0225-1.27 narrow")
 		(property "Reference" "U1"
@@ -10149,7 +10305,7 @@
 			(size 1.5 0.55)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pinfunction "VDD_4")
 			(pintype "power_in")
 			(uuid "def6aa5b-3e8a-40f0-81e6-0caa53f9cbba")
@@ -10210,7 +10366,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "B.Cu")
 		(uuid "890df725-1e13-4259-b13a-117c52ede3da")
-		(at -349.99 118.95 180)
+		(at 212.61 98.85 180)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R6"
@@ -10374,7 +10530,7 @@
 	(footprint "Button_Switch_SMD:SW_SPST_TL3342"
 		(layer "B.Cu")
 		(uuid "8a987a77-a641-4de2-8c76-2ff003613165")
-		(at -492.48 114.55 180)
+		(at 70.12 94.45 180)
 		(descr "Low-profile SMD Tactile Switch, https://www.e-switch.com/system/asset/product_line/data_sheet/165/TL3342.pdf")
 		(tags "SPST Tactile Switch")
 		(property "Reference" "SW2"
@@ -10955,7 +11111,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "9211753d-63a7-4c2a-82a7-fd98149109f9")
-		(at -488.76 121.67 -90)
+		(at 73.84 101.57 -90)
 		(descr "Through hole angled pin header, 1x03, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x03 2.54mm single row")
 		(property "Reference" "M1"
@@ -11515,7 +11671,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "940ba811-6bb7-4e98-8d7b-c642d083987e")
-		(at -421.545 101.48)
+		(at 141.055 81.38)
 		(descr "Through hole angled pin header, 1x04, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x04 2.54mm single row")
 		(property "Reference" "J5"
@@ -12206,7 +12362,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "99167daa-fb68-4b86-bf6f-8c0f55db5575")
-		(at -366.56 126.135 -90)
+		(at 196.04 106.035 -90)
 		(descr "Through hole angled pin header, 1x04, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x04 2.54mm single row")
 		(property "Reference" "J4"
@@ -12897,7 +13053,7 @@
 	(footprint "Package_TO_SOT_THT:TO-92_Inline"
 		(layer "B.Cu")
 		(uuid "9e106dc7-3469-4a6a-93df-ff7b4337a05b")
-		(at -354.85 117.54 -90)
+		(at 200.22 97.02 -90)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q1"
@@ -13157,7 +13313,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "a4466b0a-fbf8-4031-b5e4-c244347c9166")
-		(at -479.51 121.465 -90)
+		(at 83.09 101.365 -90)
 		(descr "Through hole angled pin header, 1x03, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x03 2.54mm single row")
 		(property "Reference" "M2"
@@ -13717,7 +13873,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "a6da4755-ed89-4be4-ac5a-69f98e43a55d")
-		(at -470.19 121.465 -90)
+		(at 92.41 101.365 -90)
 		(descr "Through hole angled pin header, 1x03, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x03 2.54mm single row")
 		(property "Reference" "M3"
@@ -14277,7 +14433,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "B.Cu")
 		(uuid "adb2a4dd-1152-4bd3-8fcf-3c2c96335227")
-		(at -347.04 121.33 180)
+		(at 215.56 101.23 180)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R1"
@@ -14441,7 +14597,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "B.Cu")
 		(uuid "af274d33-179c-4c5e-a897-0ec09ac434b6")
-		(at -480.32 110.18 90)
+		(at 82.28 90.08 90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R7"
@@ -14605,7 +14761,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "B.Cu")
 		(uuid "b1067b87-6472-4d01-a38d-79af5ca96896")
-		(at -503.28 116.4 90)
+		(at 59.32 96.3 90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R3"
@@ -14769,7 +14925,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "b9d03ed5-edae-4f2e-b8ec-bc89d9a746f1")
-		(at -381.36 126.545 -90)
+		(at 181.24 106.445 -90)
 		(descr "Through hole angled pin header, 1x03, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x03 2.54mm single row")
 		(property "Reference" "J11"
@@ -15329,7 +15485,7 @@
 	(footprint "Button_Switch_SMD:SW_SPST_TL3342"
 		(layer "B.Cu")
 		(uuid "bc3eabe2-0dc6-4eed-a62e-61950ffed523")
-		(at -341.17 112.97 180)
+		(at 221.43 92.87 180)
 		(descr "Low-profile SMD Tactile Switch, https://www.e-switch.com/system/asset/product_line/data_sheet/165/TL3342.pdf")
 		(tags "SPST Tactile Switch")
 		(property "Reference" "SW1"
@@ -15907,174 +16063,10 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
-		(layer "B.Cu")
-		(uuid "bf9338dd-6910-4cd5-9743-8923566f127c")
-		(at -447.5775 96.2 180)
-		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
-		(tags "capacitor handsolder")
-		(property "Reference" "C4"
-			(at 0 1.85 0)
-			(layer "B.SilkS")
-			(uuid "1b239cff-dde3-46d5-8796-1688a76c7100")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Value" "0.1uF"
-			(at 0 -1.85 0)
-			(layer "B.Fab")
-			(uuid "e9046ccc-05f8-4d38-93b8-0eefc1b7ba3e")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "791e8b21-f8d8-44c5-a588-f8bcd8685bb8")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 0 0 0)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "8b6c3f05-ab33-47c0-a428-119a47f67993")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify mirror)
-			)
-		)
-		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 0 0 0)
-			(layer "B.SilkS")
-			(hide yes)
-			(uuid "c9b31c40-8110-442c-8e26-83027e3ec8a5")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property ki_fp_filters "C_*")
-		(path "/97fd9f2d-b5b2-4f1f-bb29-c26d002a1346")
-		(sheetname "/")
-		(sheetfile "Servo & DC Motor Board.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
-		(attr smd)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.711252 0.91)
-			(end 0.711252 0.91)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "B.SilkS")
-			(uuid "3f7bf035-f8f5-477d-959e-caed697fb539")
-		)
-		(fp_line
-			(start -0.711252 -0.91)
-			(end 0.711252 -0.91)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "B.SilkS")
-			(uuid "91febdad-3f22-4280-bf4e-68d8619c5bbd")
-		)
-		(fp_rect
-			(start -2.48 1.15)
-			(end 2.48 -1.15)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "B.CrtYd")
-			(uuid "2c6c0998-6f46-4806-b7c8-4680b64b1ef2")
-		)
-		(fp_rect
-			(start -1.6 0.8)
-			(end 1.6 -0.8)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "B.Fab")
-			(uuid "bc358270-a9a2-4ad2-a825-f4b6b86e35e7")
-		)
-		(fp_text user "${REFERENCE}"
-			(at 0 0 0)
-			(layer "B.Fab")
-			(uuid "f8b5f449-9d8f-47c2-9853-1c0f9835816f")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.12)
-				)
-				(justify mirror)
-			)
-		)
-		(pad "1" smd roundrect
-			(at -1.5625 0 180)
-			(size 1.325 1.8)
-			(layers "B.Cu" "B.Mask" "B.Paste")
-			(roundrect_rratio 0.188679)
-			(net "/mcu_gnd")
-			(pintype "passive")
-			(uuid "b63f5fc9-9ef5-47ca-8ca6-8ac26557597b")
-		)
-		(pad "2" smd roundrect
-			(at 1.5625 0 180)
-			(size 1.325 1.8)
-			(layers "B.Cu" "B.Mask" "B.Paste")
-			(roundrect_rratio 0.188679)
-			(net "/mcu_gnd")
-			(pintype "passive")
-			(uuid "bdf6651c-9d2f-4ae5-b5bb-06ddfc5010c6")
-		)
-		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "ce752e28-6752-4909-aba0-76bb4a86c421")
-		(at -511.74 121.745 -90)
+		(at 50.86 101.645 -90)
 		(descr "Through hole angled pin header, 1x04, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x04 2.54mm single row")
 		(property "Reference" "J2"
@@ -16765,7 +16757,7 @@
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "B.Cu")
 		(uuid "d6bda090-4442-49b8-85b2-48552090e1a6")
-		(at -506.26 116.4 90)
+		(at 56.34 96.3 90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R4"
@@ -16929,7 +16921,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "e1a71d1e-fa2e-4d07-9339-f76a86f2667a")
-		(at -421.435 120.14)
+		(at 141.165 100.04)
 		(descr "Through hole angled pin header, 1x06, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x06 2.54mm single row")
 		(property "Reference" "J3"
@@ -17882,7 +17874,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 		(layer "B.Cu")
 		(uuid "e1d433ac-25a7-4ec8-975d-21e5057b97d5")
-		(at -360.72 94.59 -90)
+		(at 201.88 74.49 -90)
 		(descr "Through hole straight pin header, 1x02, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x02 2.54mm single row")
 		(property "Reference" "J9"
@@ -18097,7 +18089,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pinfunction "Pin_1_1")
 			(pintype "passive")
 			(uuid "2d00a085-705f-4755-8ed8-cb7f2987bede")
@@ -18108,7 +18100,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pinfunction "Pin_2_2")
 			(pintype "passive")
 			(uuid "aca386d1-8f23-4ca0-885a-0d34c45e39ce")
@@ -18129,7 +18121,7 @@
 	(footprint "Package_SO:STC_SOP-16_3.9x9.9mm_P1.27mm"
 		(layer "B.Cu")
 		(uuid "e3fbe801-0378-46b6-bbcb-bc568acc510b")
-		(at -437.19 107.1975 180)
+		(at 125.41 87.0975 180)
 		(descr "STC  SOP, 16 Pin (https://www.stcmicro.com/datasheet/STC15F2K60S2-en.pdf#page=156)")
 		(tags "STC SOP SO")
 		(property "Reference" "U6"
@@ -18568,7 +18560,7 @@
 			(size 1.6 0.55)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pinfunction "VDD_15")
 			(pintype "power_in")
 			(uuid "cae18939-b234-4448-b6c1-973d81e6c6ee")
@@ -18599,7 +18591,7 @@
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal"
 		(layer "B.Cu")
 		(uuid "e6d504e0-dfe7-40d3-9b10-c5bfb96a0e53")
-		(at -498.15 121.675 -90)
+		(at 64.45 101.575 -90)
 		(descr "Through hole angled pin header, 1x03, 2.54mm pitch, 6mm pin length, single row")
 		(tags "Through hole angled pin header THT 1x03 2.54mm single row")
 		(property "Reference" "M5"
@@ -19159,7 +19151,7 @@
 	(footprint "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 		(layer "B.Cu")
 		(uuid "ee570559-b14d-4888-b111-d27eaa5a4eea")
-		(at -428.57 96.96 -90)
+		(at 134.03 76.86 -90)
 		(descr "CP, Radial series, Radial, pin pitch=1.50mm, diameter=4mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 1.50mm diameter 4mm height 7mm Electrolytic Capacitor")
 		(property "Reference" "F1"
@@ -20267,7 +20259,7 @@
 			(drill 0.6)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/mcu_gnd")
+			(net "VDD")
 			(pintype "passive")
 			(uuid "b1329ce4-7014-41ee-83cf-6201734611c2")
 		)
@@ -20285,8 +20277,8 @@
 		)
 	)
 	(gr_rect
-		(start -514.06 79.48)
-		(end -413.68 130.15)
+		(start 48.54 59.38)
+		(end 148.92 110.05)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -20296,8 +20288,8 @@
 		(uuid "47f65675-2cfd-431b-93cb-e9611d592158")
 	)
 	(gr_rect
-		(start -385.44 83.67)
-		(end -335.51 133.41)
+		(start 177.16 63.57)
+		(end 227.09 113.31)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -20324,7 +20316,7 @@
 		)
 		(polygon
 			(pts
-				(xy -529.18 62.3) (xy -528.42 151.95) (xy -297.12 154.03) (xy -297.69 62.3)
+				(xy 33.42 42.2) (xy 34.18 131.85) (xy 265.48 133.93) (xy 264.91 42.2)
 			)
 		)
 	)

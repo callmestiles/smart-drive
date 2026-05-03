@@ -2286,161 +2286,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:C"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0.254)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "C"
-				(at 0.635 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "C"
-				(at 0.635 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" ""
-				(at 0.9652 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Unpolarized capacitor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "cap capacitor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "C_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "C_0_1"
-				(polyline
-					(pts
-						(xy -2.032 0.762) (xy 2.032 0.762)
-					)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -2.032 -0.762) (xy 2.032 -0.762)
-					)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "C_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 2.794)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 2.794)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Device:Polyfuse"
 			(pin_numbers
 				(hide yes)
@@ -5059,6 +4904,145 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "power:VDD"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "VDD"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"VDD\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "VDD_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "VDD_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(rectangle
 		(start 184.15 63.5)
@@ -5462,16 +5446,6 @@
 		)
 		(uuid "046f7a48-8a0c-4cee-abb9-df8654bb1712")
 	)
-	(label "safe_vcc"
-		(at 265.43 27.94 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "07771cfb-0195-4955-bbf8-d36c304e2381")
-	)
 	(label "EnA"
 		(at 266.7 88.9 0)
 		(effects
@@ -5491,26 +5465,6 @@
 			(justify right bottom)
 		)
 		(uuid "08ba723e-3ba6-41b5-82a2-e0080b34a6c5")
-	)
-	(label "safe_vcc"
-		(at 86.36 66.04 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "0a8e5cf3-ceaa-4a90-9258-bb126adbef35")
-	)
-	(label "safe_vcc"
-		(at 60.96 123.19 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "0cd35c5e-7bf7-44f8-a20a-83a41cffea0a")
 	)
 	(label "DATAb"
 		(at 266.7 106.68 0)
@@ -5553,7 +5507,7 @@
 		(uuid "20b98815-f5b8-44f1-bd86-e1ed3519a64b")
 	)
 	(label "SenseA"
-		(at 50.8 135.89 180)
+		(at 49.53 132.08 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5633,7 +5587,7 @@
 		(uuid "3aabc74a-0da3-4c94-ad7b-bf4c96e0b693")
 	)
 	(label "R_IS"
-		(at 24.13 137.16 180)
+		(at 22.86 133.35 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5663,7 +5617,7 @@
 		(uuid "4b79e4c4-77af-47e1-8349-79f530da6b27")
 	)
 	(label "SenseB"
-		(at 50.8 138.43 180)
+		(at 49.53 134.62 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5741,16 +5695,6 @@
 			(justify right bottom)
 		)
 		(uuid "672db654-fddf-486f-b04b-3d285e5b9f91")
-	)
-	(label "safe_vcc"
-		(at 93.98 54.61 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6872b5c3-1045-43fd-8ae7-58b1262a4208")
 	)
 	(label "SenseB"
 		(at 246.38 101.6 180)
@@ -5952,16 +5896,6 @@
 		)
 		(uuid "9cc58774-17ab-43d9-84c2-ce399e2f12a2")
 	)
-	(label "safe_vcc"
-		(at 212.09 76.2 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "9ecb6750-ae45-407b-985a-eb1f4a488a8d")
-	)
 	(label "EnB"
 		(at 176.53 26.67 0)
 		(effects
@@ -6122,36 +6056,6 @@
 		)
 		(uuid "d7657825-f1b1-419a-9819-3ebce4da8c93")
 	)
-	(label "safe_vcc"
-		(at 41.91 68.58 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d8a7b106-10d4-42e7-bc14-bbf5732769b5")
-	)
-	(label "safe_vcc"
-		(at 265.43 30.48 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "da30bb78-625d-41ae-92c7-bfd4c33720c3")
-	)
-	(label "safe_vcc"
-		(at 22.86 101.6 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "e331d21e-0d5d-49be-851b-378ee1f99ee7")
-	)
 	(label "R_PWM"
 		(at 194.31 95.25 180)
 		(effects
@@ -6161,16 +6065,6 @@
 			(justify right bottom)
 		)
 		(uuid "e3dd7aeb-30a1-463e-8365-56cf0c8ecf7e")
-	)
-	(label "safe_vcc"
-		(at 256.54 72.39 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e9dc63e5-35ee-49f6-9471-adc05f99c466")
 	)
 	(label "S4"
 		(at 266.7 96.52 0)
@@ -6243,7 +6137,7 @@
 		(uuid "fc2b4497-2661-4f6b-9b1c-53927505561a")
 	)
 	(label "L_IS"
-		(at 24.13 134.62 180)
+		(at 22.86 130.81 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6261,16 +6155,6 @@
 			(justify left bottom)
 		)
 		(uuid "fe414c55-5f92-4275-9e97-b841e59e76a1")
-	)
-	(label "safe_vcc"
-		(at 49.53 57.15 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "fed4c8c9-aa92-4b37-8388-90f3dacf8d4d")
 	)
 	(symbol
 		(lib_id "Motor:Motor_Servo")
@@ -6672,7 +6556,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 58.42 135.89 90)
+		(at 57.15 132.08 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6682,7 +6566,7 @@
 		(dnp no)
 		(uuid "09d212ec-a2f7-42df-91ee-4faa927a272c")
 		(property "Reference" "#PWR049"
-			(at 64.77 135.89 0)
+			(at 63.5 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6693,7 +6577,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 61.468 135.89 90)
+			(at 60.198 132.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6704,7 +6588,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 58.42 135.89 0)
+			(at 57.15 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6715,7 +6599,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 58.42 135.89 0)
+			(at 57.15 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6726,7 +6610,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 58.42 135.89 0)
+			(at 57.15 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6906,6 +6790,85 @@
 			(project "Servo & DC Motor Board"
 				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
 					(reference "#PWR014")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VDD")
+		(at 265.43 30.48 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "116252ae-f6a8-4650-b9d4-98acd733d85c")
+		(property "Reference" "#PWR042"
+			(at 261.62 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VDD"
+			(at 269.24 30.4799 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 265.43 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 265.43 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VDD\""
+			(at 265.43 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7425fba3-1a67-47db-8888-5a46f2355386")
+		)
+		(instances
+			(project "Servo & DC Motor Board"
+				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
+					(reference "#PWR042")
 					(unit 1)
 				)
 			)
@@ -7231,7 +7194,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 54.61 138.43 270)
+		(at 53.34 134.62 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7241,7 +7204,7 @@
 		(dnp no)
 		(uuid "20a04d87-5573-47aa-8efc-2eedd4a949d1")
 		(property "Reference" "R4"
-			(at 54.102 140.97 90)
+			(at 52.832 137.16 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7251,7 +7214,7 @@
 			)
 		)
 		(property "Value" "0.3"
-			(at 54.61 138.684 90)
+			(at 53.34 134.874 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7261,7 +7224,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 54.61 136.652 90)
+			(at 53.34 132.842 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7272,7 +7235,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 54.61 138.43 0)
+			(at 53.34 134.62 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7283,7 +7246,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 54.61 138.43 0)
+			(at 53.34 134.62 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7648,6 +7611,84 @@
 			(project "Servo & DC Motor Board"
 				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
 					(reference "#PWR011")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VDD")
+		(at 49.53 49.53 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "2d577b07-2733-4906-b741-3b89792b59e9")
+		(property "Reference" "#PWR01"
+			(at 49.53 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VDD"
+			(at 49.53 54.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 49.53 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 49.53 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VDD\""
+			(at 49.53 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "70906a37-c313-4660-af45-e83787d5b23a")
+		)
+		(instances
+			(project "Servo & DC Motor Board"
+				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
+					(reference "#PWR01")
 					(unit 1)
 				)
 			)
@@ -8346,87 +8387,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 49.53 53.34 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "47b32695-80b5-4ff8-b4fa-5b2108d6623d")
-		(property "Reference" "C7"
-			(at 45.212 53.086 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100nf"
-			(at 46.99 52.324 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
-			(at 48.5648 49.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 49.53 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 49.53 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "0a8b80e2-3178-4a1d-87d2-aae06903b2ca")
-		)
-		(pin "1"
-			(uuid "28d8cdc9-e0fa-46f2-98b6-c3c2f1e7c0d9")
-		)
-		(instances
-			(project "Servo & DC Motor Board"
-				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
-					(reference "C7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
-		(at 58.42 138.43 90)
+		(at 57.15 134.62 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8436,7 +8398,7 @@
 		(dnp no)
 		(uuid "4882f433-c6ce-449d-8083-4529fd86b1d7")
 		(property "Reference" "#PWR050"
-			(at 64.77 138.43 0)
+			(at 63.5 134.62 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8447,7 +8409,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 61.468 138.43 90)
+			(at 60.198 134.62 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8458,7 +8420,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 58.42 138.43 0)
+			(at 57.15 134.62 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8469,7 +8431,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 58.42 138.43 0)
+			(at 57.15 134.62 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8480,7 +8442,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 58.42 138.43 0)
+			(at 57.15 134.62 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8938,7 +8900,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 27.94 134.62 90)
+		(at 26.67 130.81 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8948,7 +8910,7 @@
 		(dnp no)
 		(uuid "5def623d-7e45-48f6-b51c-7ba072ea482f")
 		(property "Reference" "R1"
-			(at 28.448 132.08 90)
+			(at 27.178 128.27 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8958,7 +8920,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 27.94 134.366 90)
+			(at 26.67 130.556 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8968,7 +8930,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 27.94 136.398 90)
+			(at 26.67 132.588 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8979,7 +8941,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 27.94 134.62 0)
+			(at 26.67 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8990,7 +8952,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 27.94 134.62 0)
+			(at 26.67 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9326,6 +9288,164 @@
 		)
 	)
 	(symbol
+		(lib_id "power:VDD")
+		(at 212.09 76.2 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "686d012f-8d38-4b1e-8959-ba4dbb479f50")
+		(property "Reference" "#PWR013"
+			(at 215.9 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VDD"
+			(at 208.28 76.1999 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 212.09 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 212.09 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VDD\""
+			(at 212.09 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "480fd1f3-70d4-485a-9ec9-1e9e1e881cb1")
+		)
+		(instances
+			(project "Servo & DC Motor Board"
+				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
+					(reference "#PWR013")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VDD")
+		(at 60.96 123.19 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "689db137-c80e-4448-a26b-1487d6bfeef5")
+		(property "Reference" "#PWR045"
+			(at 64.77 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VDD"
+			(at 57.15 123.1899 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 60.96 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VDD\""
+			(at 60.96 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "81b5459f-b720-4ce3-9609-6ab4fcbd26fa")
+		)
+		(instances
+			(project "Servo & DC Motor Board"
+				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
+					(reference "#PWR045")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:PWR_FLAG")
 		(at 273.05 46.99 0)
 		(unit 1)
@@ -9483,7 +9603,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 31.75 137.16 90)
+		(at 30.48 133.35 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9493,7 +9613,7 @@
 		(dnp no)
 		(uuid "7757ae62-0459-4dc9-b893-aa965f738cd8")
 		(property "Reference" "#PWR048"
-			(at 38.1 137.16 0)
+			(at 36.83 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9504,7 +9624,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 34.798 137.16 90)
+			(at 33.528 133.35 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9515,7 +9635,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 31.75 137.16 0)
+			(at 30.48 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9526,7 +9646,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 31.75 137.16 0)
+			(at 30.48 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9537,7 +9657,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 31.75 137.16 0)
+			(at 30.48 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9561,7 +9681,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 31.75 134.62 90)
+		(at 30.48 130.81 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9571,7 +9691,7 @@
 		(dnp no)
 		(uuid "7846c18a-9080-4f74-8174-8e7fa01a6d89")
 		(property "Reference" "#PWR047"
-			(at 38.1 134.62 0)
+			(at 36.83 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9582,7 +9702,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 34.798 134.62 90)
+			(at 33.528 130.81 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9593,7 +9713,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 31.75 134.62 0)
+			(at 30.48 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9604,7 +9724,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 31.75 134.62 0)
+			(at 30.48 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9615,7 +9735,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 31.75 134.62 0)
+			(at 30.48 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9710,6 +9830,164 @@
 			(project "Servo & DC Motor Board"
 				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
 					(reference "#PWR017")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VDD")
+		(at 256.54 72.39 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7c25b5ef-10bb-4c09-a615-571bc08e271a")
+		(property "Reference" "#PWR024"
+			(at 260.35 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VDD"
+			(at 252.73 72.3899 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 256.54 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 256.54 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VDD\""
+			(at 256.54 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e7767991-ad88-4ec9-95cd-e535c3bc2900")
+		)
+		(instances
+			(project "Servo & DC Motor Board"
+				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
+					(reference "#PWR024")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VDD")
+		(at 22.86 101.6 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7d109de4-6782-4fd8-889b-c9754d9a6b85")
+		(property "Reference" "#PWR043"
+			(at 26.67 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VDD"
+			(at 19.05 101.5999 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 22.86 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 22.86 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VDD\""
+			(at 22.86 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "16f44db7-44e2-4cee-9c45-1ac36f48864c")
+		)
+		(instances
+			(project "Servo & DC Motor Board"
+				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
+					(reference "#PWR043")
 					(unit 1)
 				)
 			)
@@ -10279,6 +10557,163 @@
 		)
 	)
 	(symbol
+		(lib_id "power:VDD")
+		(at 86.36 66.04 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "8cc409e9-0a75-4a88-a7c5-d2265f637966")
+		(property "Reference" "#PWR06"
+			(at 82.55 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VDD"
+			(at 90.17 66.0399 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 86.36 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 86.36 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VDD\""
+			(at 86.36 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9bbe7faa-4c98-4d8e-b92d-c453a732cbec")
+		)
+		(instances
+			(project "Servo & DC Motor Board"
+				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
+					(reference "#PWR06")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VDD")
+		(at 93.98 46.99 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "924b9540-6d76-43c9-b2e1-c41585726286")
+		(property "Reference" "#PWR02"
+			(at 93.98 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VDD"
+			(at 93.98 52.07 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 93.98 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 93.98 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VDD\""
+			(at 93.98 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1219e213-9687-4c1e-8b2f-f94e23cfc13e")
+		)
+		(instances
+			(project "Servo & DC Motor Board"
+				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
+					(reference "#PWR02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 157.48 134.62 270)
 		(unit 1)
@@ -10771,6 +11206,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:VDD")
+		(at 265.43 27.94 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a6949427-e8f3-4c38-a594-a4bace66595f")
+		(property "Reference" "#PWR041"
+			(at 261.62 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VDD"
+			(at 269.24 27.9399 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 265.43 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 265.43 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VDD\""
+			(at 265.43 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "94a5aec6-67f4-4283-811d-ff76e82d4b30")
+		)
+		(instances
+			(project "Servo & DC Motor Board"
+				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
+					(reference "#PWR041")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:Polyfuse")
 		(at 27.94 68.58 90)
 		(unit 1)
@@ -10932,7 +11446,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 54.61 135.89 90)
+		(at 53.34 132.08 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10942,7 +11456,7 @@
 		(dnp no)
 		(uuid "ab3bac08-bf37-4153-81a1-2ea283583fd9")
 		(property "Reference" "R3"
-			(at 55.118 133.35 90)
+			(at 53.848 129.54 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10952,7 +11466,7 @@
 			)
 		)
 		(property "Value" "0.3"
-			(at 54.61 135.636 90)
+			(at 53.34 131.826 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10962,7 +11476,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 54.61 137.668 90)
+			(at 53.34 133.858 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10973,7 +11487,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 54.61 135.89 0)
+			(at 53.34 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10984,7 +11498,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 54.61 135.89 0)
+			(at 53.34 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11758,7 +12272,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 27.94 137.16 270)
+		(at 26.67 133.35 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11768,7 +12282,7 @@
 		(dnp no)
 		(uuid "c8768f13-6b7a-47ae-97dc-2bcd4eb9609b")
 		(property "Reference" "R2"
-			(at 27.432 139.7 90)
+			(at 26.162 135.89 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11778,7 +12292,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 27.94 137.414 90)
+			(at 26.67 133.604 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11788,7 +12302,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 27.94 135.382 90)
+			(at 26.67 131.572 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11799,7 +12313,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 27.94 137.16 0)
+			(at 26.67 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11810,7 +12324,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 27.94 137.16 0)
+			(at 26.67 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12187,85 +12701,6 @@
 			(project "Servo & DC Motor Board"
 				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
 					(reference "J12")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 22.86 101.6 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "ce163963-cad8-4a4d-b84a-6b942b493a6c")
-		(property "Reference" "#FLG01"
-			(at 22.86 99.695 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 25.4 100.3299 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 22.86 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 22.86 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 22.86 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "380ac4a4-c269-4d5e-815c-e5f4823a9091")
-		)
-		(instances
-			(project "Servo & DC Motor Board"
-				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
-					(reference "#FLG01")
 					(unit 1)
 				)
 			)
@@ -13491,85 +13926,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 93.98 50.8 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e29a0b9f-4b93-49d1-9d89-c087cf649421")
-		(property "Reference" "C5"
-			(at 89.662 50.546 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100nf"
-			(at 91.44 49.784 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
-			(at 93.0148 46.99 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 93.98 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 93.98 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "763fa6b9-155c-4c6e-9e36-d9e36dcfffca")
-		)
-		(pin "1"
-			(uuid "7c8561e0-78b9-45a5-88c4-c189f79023f7")
-		)
-		(instances
-			(project "Servo & DC Motor Board"
-				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
-					(reference "C5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 120.65 105.41 270)
 		(unit 1)
@@ -13720,6 +14076,85 @@
 			(project "Servo & DC Motor Board"
 				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
 					(reference "#PWR044")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VDD")
+		(at 41.91 68.58 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e791f7dc-719f-421a-953f-b10215c40e57")
+		(property "Reference" "#PWR012"
+			(at 38.1 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VDD"
+			(at 45.72 68.5799 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 41.91 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 41.91 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VDD\""
+			(at 41.91 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ee9782c9-ee16-43d2-bd81-1cd5fb21b578")
+		)
+		(instances
+			(project "Servo & DC Motor Board"
+				(path "/53510b69-136c-40a3-9939-eae1b5f26250"
+					(reference "#PWR012")
 					(unit 1)
 				)
 			)
