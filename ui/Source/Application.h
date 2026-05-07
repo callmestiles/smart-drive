@@ -25,6 +25,7 @@
 #include <Gorgon/Widgets/Panel.h>
 #include <Gorgon/Widgets/Textbox.h>
 #include <Gorgon/Widgets/Window.h>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -159,11 +160,13 @@ private:
   void buildTelemetrySection(Gorgon::UI::Organizers::Flow *panel,
                              const json &keys);
   void buildTopNavigation();
+  void ShowParameterDialog(const std::string &command, const json &params,
+                           std::function<void(const std::vector<std::string> &)>
+                               onExecute = nullptr);
   std::vector<DPadWidget *> dynamicDPads;
   std::vector<JoystickWidget *> dynamicJoysticks;
   std::vector<Gorgon::Widgets::Button *> dynamicButtons;
-  Gorgon::Widgets::Button *refToggleModeBtn =
-      nullptr; // Quick reference to change its text
+  Gorgon::Widgets::Button *refToggleModeBtn = nullptr;
   Gorgon::Widgets::Button *refToggleViewBtn = nullptr;
 
   bool showingCamera = false;

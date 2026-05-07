@@ -1,24 +1,66 @@
 {
-  "device": "SmartDrive Rover",
-  "layout": [
+  "device": "Omniplexus Rover",
+  "components": [
     {
-      "type": "dpad",
-      "group_name": "Movement Control",
-      "prefix": "MOVE"
+      "name": "Drive System",
+      "telemetry": ["Speed", "Heading"],
+      "actions": [
+        { "name": "Analog Drive", "command": "DRIVE_ANALOG", "widget": "joystick" },
+        { "name": "Precision Step", "command": "DRIVE_STEP", "widget": "dpad" }
+      ]
     },
     {
-      "type": "dpad",
-      "group_name": "Arm Control",
-      "prefix": "ARM"
+      "name": "LCD Display",
+      "telemetry": ["Power Status"],
+      "actions": [
+        {
+          "name": "Display Message",
+          "command": "LCD_PRINT",
+          "parameters": [{"name": "Message", "type": "string"}]
+        }
+      ]
     },
     {
-      "type": "buttons",
-      "controls": [
-        {"label": "BOOST", "command": "SYS_BOOST"},
-        {"label": "E-STOP", "command": "SYS_ESTOP"},
-        {"label": "LIGHTS", "command": "SYS_LIGHTS"},
-        {"label": "VIEW: 3D", "command": "LOCAL_TOGGLE_VIEW"},
-        {"label": "MODE: D-PAD", "command": "LOCAL_TOGGLE_MODE"}
+      "name": "Robotic Arm",
+      "telemetry": ["Base Angle", "Grip Pressure"],
+      "actions": [
+        {
+          "name": "Move Arm",
+          "command": "ARM_GOTO",
+          "parameters": [
+            {"name": "X Coordinate", "type": "float"},
+            {"name": "Y Coordinate", "type": "float"}
+          ]
+        },
+        {
+          "name": "Reset Position",
+          "command": "ARM_HOME"
+        }
+      ]
+    },
+    {
+      "name": "LED Status",
+      "telemetry": ["Current Mode"],
+      "actions": [
+        {
+          "name": "Set LED Color",
+          "command": "LED_SET_COLOR",
+          "parameters": [
+            {"name": "Red (0-255)", "type": "int"},
+            {"name": "Green (0-255)", "type": "int"},
+            {"name": "Blue (0-255)", "type": "int"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "System Controls",
+      "telemetry": ["Core Temp"],
+      "actions": [
+        { "name": "BOOST", "command": "SYS_BOOST" },
+        { "name": "E-STOP", "command": "SYS_ESTOP" },
+        { "name": "LIGHTS", "command": "SYS_LIGHTS" },
+        { "name": "VIEW: 3D", "command": "LOCAL_TOGGLE_VIEW" }
       ]
     }
   ]

@@ -9,7 +9,9 @@
 #include "JoystickWidget.h"
 #include "json.hpp"
 #include <Gorgon/Graphics/BlankImage.h>
+#include <Gorgon/Widgets/Checkbox.h>
 #include <Gorgon/Widgets/DialogWindow.h>
+#include <Gorgon/Widgets/Panel.h>
 #include <cstring>
 #include <fstream>
 #include <iostream>
@@ -32,6 +34,10 @@ Application::Application(Gorgon::UI::Window &window) : window(window) {
   mainPanel.SetWidth(100_perc);
   mainPanel.SetHeight(100_perc);
   mainPanel.AttachOrganizer(mainOrganizer);
+  mainPanel.EnableScroll(false, false);
+  topNavBarPanel.EnableScroll(false, false);
+  topTelemetryPanel.EnableScroll(false, false);
+  bottomContentPanel.EnableScroll(false, false);
 
   buildMainContent();
   buildSettingsMenu();
@@ -44,10 +50,7 @@ Application::Application(Gorgon::UI::Window &window) : window(window) {
     this->modulesModal.Show();
   });
 
-  btnSettings.ClickEvent.Register([this]() {
-    this->settingsModal.Center();
-    this->settingsModal.Show();
-  });
+  btnSettings.ClickEvent.Register([this]() { this->ShowSettingsDialog(); });
 
   profilePic.Import("profile.png");
   profilePic.Prepare();
@@ -400,7 +403,6 @@ void Application::buildMainContent() {
                 << mainOrganizer.Break << bottomContentPanel;
 }
 
-// 6/10
 void Application::buildNavBar() {
   std::string deviceName = roverManifest.value("device", "SmartDrive");
   navBarTitleLabel.SetText(deviceName);
@@ -457,114 +459,216 @@ void Application::buildTelemetry() {
                         << lblBattery << lblIMU << lblGPS;
 }
 
+void Application::ShowSettingsDialog() {
+  auto *dlg = new Gorgon::Widgets::DialogWindow("Application Settings");
+  dlg->AllowMovement(true);
+  dlg->SetWidth(350_px);
+  dlg->SetHeight(250_px);
+
+  auto *org = new Gorgon::UI::Organizers::Flow();
+  dlg->AttachOrganizer(*org);
+  auto *lblFont = new Gorgon::Widgets::Label("Font Size (px):");
+  auto *txtFont = new Gorgon::Widgets::Inputbox<std::string>("14");
+  txtFont->SetWidth(90_perc);
+
+  dlg->Add(*lblFont);
+  dlg->Add(*txtFont);
+  *org << *lblFont << org->Break << *txtFont << org->Break;
+
+  auto *lblColor = new Gorgon::Widgets::Label("Color Mode (Dark/Light):");
+  auto *txtColor = new Gorgon::Widgets::Inputbox<std::string>("Dark");
+  txtColor->SetWidth(90_perc);
+
+  dlg->Add(*lblColor);
+  dlg->Add(*txtColor);
+  *org << *lblColor << org->Break << *txtColor << org->Break;
+  auto *btnApply = new Gorgon::Widgets::Button("SAVE & RESTART");
+  btnApply->SetWidth(200_px);
+  btnApply->SetHeight(40_px);
+  btnApply->ClickEvent.Register([dlg, this]() {
+    auto *warnDlg = new Gorgon::Widgets::DialogWindow("WARNING");
+    warnDlg->SetWidth(300_px);
+    warnDlg->SetHeight(150_px);
+
+    auto *warnLbl = new Gorgon::Widgets::Label(
+        "The app must restart to apply visual changes.\nProceed?");
+    warnLbl->SetHeight(60_px);
+
+    auto *btnConfirm = new Gorgon::Widgets::Button("RESTART NOW");
+    btnConfirm->ClickEvent.Register([]() {
+      std::cout << "[SYSTEM] Saving settings and restarting application..."
+                << std::endl;
+      // Add your actual C++ restart or exit(0) logic here!
+    });
+
+    warnDlg->Add(*warnLbl);
+    warnDlg->Add(*btnConfirm);
+    window.Add(*warnDlg);
+    warnDlg->Center();
+    warnDlg->Show();
+  });
+
+  dlg->Add(*btnApply);
+  *org << *btnApply;
+
+  window.Add(*dlg);
+  dlg->Center();
+  dlg->Show();
+}
+
 void Application::buildHUD() {
-  // 1. Prepare Camera Feed Background
   cameraFeed.SetWidth(100_perc);
   cameraFeed.SetHeight(100_perc);
   cameraFeed.GetLayer().Add(cameraLayer);
   cameraFeed.GetLayer().Add(modelLayer);
   bottomContentPanel.Add(cameraFeed);
 
-  if (!roverManifest.contains("layout"))
+  if (!roverManifest.contains("components"))
     return;
 
-  int dpadCount = 0;
-  int buttonCount = 0;
+  int componentIndex = 0;
 
-  for (const auto &section : roverManifest["layout"]) {
-    std::string type = section.value("type", "unknown");
+  // THE FIX: An independent tracker just for the thumb controls!
+  int thumbControllerCount = 0;
 
-    if (type == "dpad") {
-      std::string groupName = section.value("group_name", "Control");
-      std::string prefix = section.value("prefix", "CMD");
+  for (const auto &component : roverManifest["components"]) {
+    std::string compName = component.value("name", "Unknown Device");
+    auto *cardPanel = new Gorgon::Widgets::DialogWindow(compName);
+    cardPanel->AllowMovement(true);
+    cardPanel->SetWidth(25_perc);
+    cardPanel->EnableScroll(false, false);
 
-      auto *lbl = new Gorgon::Widgets::Label();
-      lbl->SetText(groupName);
-      lbl->SetWidth(15_u);
-      lbl->SetHeight(3_u);
+    auto *cardOrganizer = new Gorgon::UI::Organizers::Flow();
+    cardPanel->AttachOrganizer(*cardOrganizer);
 
-      auto *dpad = new DPadWidget();
-      dpad->SetWidth(320_px);
-      dpad->SetHeight(320_px);
+    std::vector<Gorgon::Widgets::Label *> telemetryLabels;
+    int calculatedCardHeight = 40;
 
-      auto *joy = new JoystickWidget();
-      joy->SetWidth(320_px);
-      joy->SetHeight(320_px);
-      joy->Hide();
+    // --- TELEMETRY LABELS ---
+    if (component.contains("telemetry")) {
+      for (const auto &tel : component["telemetry"]) {
+        auto *lblTel = new Gorgon::Widgets::Label(tel.get<std::string>() +
+                                                  ": [Waiting...]");
+        lblTel->SetHeight(30_px);
+        lblTel->SetWidth(100_perc);
+        cardPanel->Add(*lblTel);
+        *cardOrganizer << *lblTel << cardOrganizer->Break;
 
-      dpad->OnButtonChanged = [prefix](DPadWidget::Button btn) {
-        if (btn != DPadWidget::Button::NONE)
-          std::cout << "[NETWORK] " << prefix << " PRESSED\n";
-      };
-
-      bottomContentPanel.Add(*lbl);
-      bottomContentPanel.Add(*dpad);
-      bottomContentPanel.Add(*joy);
-
-      if (dpadCount == 0) {
-        lbl->Move(12_perc, 30_perc);
-        dpad->Move(20_px, 170_px);
-        joy->Move(20_px, 170_px);
-      } else {
-        lbl->Move(80_perc, 30_perc);
-        dpad->Move(700_px, 170_px);
-        joy->Move(700_px, 170_px);
-      }
-
-      dynamicDPads.push_back(dpad);
-      dynamicJoysticks.push_back(joy);
-      dpadCount++;
-
-    } else if (type == "buttons") {
-      for (const auto &control : section["controls"]) {
-        std::string labelStr = control["label"].get<std::string>();
-        std::string cmd = control["command"].get<std::string>();
-
-        auto *btn = new Gorgon::Widgets::Button();
-        btn->Text = labelStr;
-        btn->SetWidth(12_perc);
-        btn->SetHeight(4_u);
-
-        btn->ClickEvent.Register([this, cmd]() {
-          if (cmd == "LOCAL_TOGGLE_VIEW") {
-            this->is3DViewActive = !this->is3DViewActive;
-            this->cameraLayer.Clear();
-            this->modelLayer.Clear();
-            if (this->is3DViewActive) {
-              if (refToggleViewBtn)
-                refToggleViewBtn->Text = "VIEW: CAM";
-              this->cameraLayer.Hide();
-              this->modelLayer.Show();
-            } else {
-              if (refToggleViewBtn)
-                refToggleViewBtn->Text = "VIEW: 3D";
-              this->modelLayer.Hide();
-              this->cameraLayer.Show();
-            }
-          } else if (cmd == "LOCAL_TOGGLE_MODE") {
-            this->isJoystickMode = !this->isJoystickMode;
-            this->applyControlMode();
-          } else {
-            std::cout << "[NETWORK] Sending Command: " << cmd << std::endl;
-          }
-        });
-
-        if (cmd == "LOCAL_TOGGLE_VIEW")
-          refToggleViewBtn = btn;
-        if (cmd == "LOCAL_TOGGLE_MODE")
-          refToggleModeBtn = btn;
-
-        bottomContentPanel.Add(*btn);
-        auto xPos = operator""_perc(
-            static_cast<unsigned long long>(12 + (buttonCount * 16)));
-        btn->Move(xPos, 82_perc);
-
-        dynamicButtons.push_back(btn);
-        buttonCount++;
+        telemetryLabels.push_back(lblTel);
+        calculatedCardHeight += 35;
       }
     }
+
+    // --- ACTION WIDGETS ---
+    if (component.contains("actions")) {
+      for (const auto &action : component["actions"]) {
+        std::string actName = action.value("name", "Action");
+        std::string actCmd = action.value("command", "CMD_UNKNOWN");
+        std::string explicitWidget = action.value("widget", "button");
+
+        json params = action.contains("parameters") ? action["parameters"]
+                                                    : json::array();
+
+        // 1. THUMB CONTROLLER: JOYSTICK
+        if (explicitWidget == "joystick") {
+          auto *joystick = new JoystickWidget();
+          joystick->SetWidth(320_px);
+          joystick->SetHeight(320_px);
+          window.Add(*joystick);
+
+          // THE FIX: Use the independent tracker
+          if (thumbControllerCount == 0)
+            joystick->Move(2_perc, 50_perc); // Far Left
+          else
+            joystick->Move(78_perc, 50_perc); // Far Right
+
+          thumbControllerCount++; // Increment the tracker!
+        }
+
+        // 2. THUMB CONTROLLER: D-PAD
+        else if (explicitWidget == "dpad") {
+          auto *dpad = new DPadWidget();
+          dpad->SetWidth(320_px);
+          dpad->SetHeight(320_px);
+          window.Add(*dpad);
+
+          // THE FIX: Use the independent tracker
+          if (thumbControllerCount == 0)
+            dpad->Move(2_perc, 50_perc); // Far Left
+          else
+            dpad->Move(78_perc, 50_perc); // Far Right
+
+          thumbControllerCount++; // Increment the tracker!
+        }
+
+        // 3. CARD WIDGET: CHECKBOX
+        else if (explicitWidget == "checkbox") {
+          auto *checkbox = new Gorgon::Widgets::Checkbox(actName, false);
+          checkbox->SetHeight(30_px);
+          cardPanel->Add(*checkbox);
+          *cardOrganizer << *checkbox << cardOrganizer->Break;
+          calculatedCardHeight += 35;
+        }
+
+        // 4. CARD WIDGET: BUTTON + POPUP
+        else {
+          auto *btn = new Gorgon::Widgets::Button(actName);
+          btn->SetWidth(90_perc);
+          btn->SetHeight(40_px);
+
+          btn->ClickEvent.Register(
+              [this, actCmd, params, telemetryLabels, btn]() {
+                if (actCmd == "LOCAL_TOGGLE_VIEW") {
+                  this->is3DViewActive = !this->is3DViewActive;
+                  if (this->is3DViewActive) {
+                    btn->Text = "VIEW: CAM";
+                    this->cameraLayer.Hide();
+                    this->modelLayer.Show();
+                  } else {
+                    btn->Text = "VIEW: 3D";
+                    this->modelLayer.Hide();
+                    this->cameraLayer.Show();
+                  }
+                  return;
+                }
+
+                if (params.empty()) {
+                  std::cout << "[NETWORK] Sending: " << actCmd << std::endl;
+                } else {
+                  this->ShowParameterDialog(actCmd, params);
+                }
+              });
+
+          cardPanel->Add(*btn);
+          *cardOrganizer << *btn << cardOrganizer->Break;
+          calculatedCardHeight += 35;
+        }
+      }
+    }
+
+    cardPanel->ResizeInterior(
+        Gorgon::UI::Pixels(250, calculatedCardHeight + 10));
+    window.Add(*cardPanel);
+    cardPanel->Hide();
+
+    auto *btnLaunch = new Gorgon::Widgets::Button(compName);
+    btnLaunch->SetWidth(11_perc);
+    btnLaunch->SetHeight(10_perc);
+    btnLaunch->ClickEvent.Register([cardPanel]() { cardPanel->Show(); });
+    window.Add(*btnLaunch);
+
+    // --- THE FIX: The Safe Layout Math ---
+    // Instead of spreading across the whole screen, we squeeze them into the
+    // middle. Starts at 15%, and adds 15% for each button. Component 0: 15% |
+    // Component 1: 30% | Component 2: 45% | Component 3: 60%
+    auto xPosPerc = 15 + (componentIndex * 15);
+    auto xPos = operator""_perc(static_cast<unsigned long long>(xPosPerc));
+
+    btnLaunch->Move(xPos, 85_perc);
+    cardPanel->Move(xPos, 60_perc);
+
+    componentIndex++;
   }
-  applyControlMode();
 }
 
 void Application::applyControlMode() {
@@ -773,4 +877,159 @@ void Application::buildModulesMenu() {
   modulesModal.Hide();
 }
 
+void Application::ShowParameterDialog(
+    const std::string &command, const json &params,
+    std::function<void(const std::vector<std::string> &)> onExecute) {
+  auto *dlg = new Gorgon::Widgets::DialogWindow("Enter Parameters");
+  dlg->AllowMovement(true);
+  dlg->SetCloseButtonVisibility(false);
+
+  dlg->SetWidth(320_px);
+
+  auto *dialogOrganizer = new Gorgon::UI::Organizers::Flow();
+  dlg->AttachOrganizer(*dialogOrganizer);
+  int requiredHeight = 150 + (params.size() * 65);
+  dlg->SetHeight(operator""_px(
+      static_cast<unsigned long long>(requiredHeight)));
+
+  std::vector<std::pair<Gorgon::Widgets::Inputbox<std::string> *, std::string>>
+      inputFields;
+
+  for (const auto &param : params) {
+    std::string pName = param["name"].get<std::string>();
+    std::string pType = param["type"].get<std::string>();
+
+    auto *lbl = new Gorgon::Widgets::Label();
+    lbl->SetText(pName + " [" + pType + "]:");
+    lbl->SetHeight(20_px);
+    lbl->SetWidth(90_perc);
+
+    auto *inputBox = new Gorgon::Widgets::Inputbox<std::string>("");
+    inputBox->SetHeight(30_px);
+    inputBox->SetWidth(90_perc);
+
+    dlg->Add(*lbl);
+    dlg->Add(*inputBox);
+    *dialogOrganizer << *lbl << dialogOrganizer->Break << *inputBox
+                     << dialogOrganizer->Break;
+
+    inputFields.push_back({inputBox, pType});
+  }
+
+  auto *spacer = new Gorgon::Widgets::Label();
+  spacer->SetText("");
+  spacer->SetHeight(10_px);
+  spacer->SetWidth(100_perc);
+  dlg->Add(*spacer);
+  *dialogOrganizer << *spacer << dialogOrganizer->Break;
+
+  auto *btnClose = new Gorgon::Widgets::Button("CANCEL / CLOSE");
+  btnClose->SetWidth(200_px);
+  btnClose->SetHeight(40_px);
+  btnClose->ClickEvent.Register([dlg]() { dlg->Close(); });
+
+  dlg->Add(*btnClose);
+  *dialogOrganizer << *btnClose << dialogOrganizer->Break;
+
+  auto *btnExecute = new Gorgon::Widgets::Button("EXECUTE COMMAND");
+  btnExecute->SetWidth(200_px);
+  btnExecute->SetHeight(40_px);
+
+  btnExecute->ClickEvent.Register([dlg, command, inputFields, onExecute]() {
+    std::string finalNetworkString = command;
+    std::vector<std::string> inputsToPassBack;
+
+    for (const auto &field : inputFields) {
+      Gorgon::Widgets::Inputbox<std::string> *inputBox = field.first;
+      std::string userInput = inputBox->GetText();
+
+      finalNetworkString += " " + userInput;
+      inputsToPassBack.push_back(userInput);
+    }
+
+    std::cout << "[NETWORK] Sending: " << finalNetworkString << std::endl;
+
+    if (onExecute) {
+      onExecute(inputsToPassBack);
+    }
+
+    dlg->Close();
+  });
+
+  dlg->Add(*btnExecute);
+  *dialogOrganizer << *btnExecute;
+
+  window.Add(*dlg);
+  dlg->Center();
+  dlg->Show();
+}
+
+void Application::buildDynamicDashboard() {
+  if (!roverManifest.contains("components"))
+    return;
+
+  auto *dashboardOrganizer = new Gorgon::UI::Organizers::Flow();
+
+  for (const auto &component : roverManifest["components"]) {
+    std::string compName = component["name"].get<std::string>();
+
+    // 1. Title Row
+    auto *lblTitle = new Gorgon::Widgets::Label();
+    lblTitle->SetText("--- " + compName + " ---");
+    lblTitle->SetHeight(4_u);
+    lblTitle->SetWidth(100_perc);
+
+    // CRITICAL FIX: Add to Panel to render, Stream to Organizer to position
+    bottomContentPanel.Add(*lblTitle);
+    *dashboardOrganizer << *lblTitle << dashboardOrganizer->Break;
+
+    // 2. Telemetry Rows
+    for (const auto &tel : component["telemetry"]) {
+      auto *lblTel = new Gorgon::Widgets::Label();
+      lblTel->SetText(tel.get<std::string>() + ": [Waiting for data...]");
+      lblTel->SetHeight(3_u);
+      lblTel->SetWidth(100_perc);
+
+      bottomContentPanel.Add(*lblTel);
+      *dashboardOrganizer << *lblTel << dashboardOrganizer->Break;
+    }
+
+    // 3. Action Buttons
+    for (const auto &action : component["actions"]) {
+      std::string actName = action["name"].get<std::string>();
+      std::string actCmd = action["command"].get<std::string>();
+      json params = action.value("parameters", json::array());
+
+      auto *btn = new Gorgon::Widgets::Button();
+      btn->Text = actName;
+      btn->SetWidth(150_px);
+      btn->SetHeight(5_u);
+
+      btn->ClickEvent.Register([this, actCmd, params]() {
+        if (params.empty()) {
+          std::cout << "[NETWORK] Sending: " << actCmd << std::endl;
+        } else {
+          this->ShowParameterDialog(actCmd, params);
+        }
+      });
+
+      bottomContentPanel.Add(*btn);
+      *dashboardOrganizer << *btn;
+    }
+
+    *dashboardOrganizer << dashboardOrganizer->Break;
+
+    // 4. Spacer
+    auto *spacer = new Gorgon::Widgets::Label();
+    spacer->SetText(""); // Leave it blank!
+    spacer->SetHeight(4_u);
+    spacer->SetWidth(100_perc);
+
+    // Add to panel to render, stream to organizer to position
+    bottomContentPanel.Add(*spacer);
+    *dashboardOrganizer << *spacer << dashboardOrganizer->Break;
+  }
+
+  bottomContentPanel.AttachOrganizer(*dashboardOrganizer);
+}
 bool Application::Quit() { return true; }
