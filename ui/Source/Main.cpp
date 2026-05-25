@@ -1,11 +1,11 @@
+#include "Application.h"
+#include "ThemeSetting.h"
 #include <Gorgon/Graphics/Color.h>
 #include <Gorgon/Main.h>
 #include <Gorgon/UI.h>
 #include <Gorgon/UI/Organizers/Flow.h>
 #include <Gorgon/UI/Window.h>
 #include <Gorgon/Widgets/Generator.h>
-
-#include "Application.h"
 
 int main() {
   Gorgon::Initialize("Renegade Engine");
@@ -14,18 +14,19 @@ int main() {
   Gorgon::UI::Window window({2300, 1250}, "Rover Dashboard");
 
   Gorgon::Graphics::Initialize();
+  ThemeSettings currentTheme = LoadSettings();
 
   auto &uigen = *new Gorgon::Widgets::SimpleGenerator;
 
   // 1. Containers (The main panels and window backgrounds)
   uigen.SetColor(Gorgon::Graphics::Color::Container,
-                 {Gorgon::Graphics::Color::Black,         // Text
-                  Gorgon::Graphics::Color::White,         // Background
+                 {GetContrastingTextColor(currentTheme.containerBack), // Text
+                  currentTheme.containerBack,             // Background
                   Gorgon::Graphics::Color::Transparent}); // Border
 
   // 2. Regular Widgets (Buttons, Labels)
   uigen.SetColor(Gorgon::Graphics::Color::Regular,
-                 {Gorgon::Graphics::Color::Black,
+                 {GetContrastingTextColor(currentTheme.containerBack),
                   Gorgon::Graphics::Color::White,
                   Gorgon::Graphics::Color::Grey});
 
@@ -106,9 +107,9 @@ int main() {
       {Gorgon::Graphics::Color::Black, Gorgon::Graphics::Color::LightGrey});
 
   // Fonts
-  uigen.InitFonts(24, "digNorm.TTF", "digNorm.TTF", "digNorm.TTF",
+  uigen.InitFonts(currentTheme.fontSize, "digNorm.TTF", "digNorm.TTF",
                   "digNorm.TTF", "digNorm.TTF", "digNorm.TTF", "digNorm.TTF",
-                  "digNorm.TTF");
+                  "digNorm.TTF", "digNorm.TTF");
 
   Gorgon::UI::Initialize(uigen);
 

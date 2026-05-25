@@ -3,33 +3,60 @@
   "components": [
     {
       "name": "Drive System",
-      "telemetry": ["Speed", "Heading"],
+      "telemetry": [
+        "Speed",
+        "Heading"
+      ],
       "actions": [
-        { "name": "Analog Drive", "command": "DRIVE_ANALOG", "widget": "joystick" },
-        { "name": "Precision Step", "command": "DRIVE_STEP", "widget": "dpad" }
+        {
+          "name": "Analog Drive",
+          "command": "DRIVE_ANALOG",
+          "widget": "joystick"
+        },
+        {
+          "name": "Precision Step",
+          "command": "DRIVE_STEP",
+          "widget": "dpad"
+        }
       ]
     },
     {
       "name": "LCD Display",
-      "telemetry": ["Power Status"],
+      "telemetry": [
+        "Power Status"
+      ],
       "actions": [
         {
           "name": "Display Message",
           "command": "LCD_PRINT",
-          "parameters": [{"name": "Message", "type": "string"}]
+          "parameters": [
+            {
+              "name": "Message",
+              "type": "string"
+            }
+          ]
         }
       ]
     },
     {
       "name": "Robotic Arm",
-      "telemetry": ["Base Angle", "Grip Pressure"],
+      "telemetry": [
+        "Base Angle",
+        "Grip Pressure"
+      ],
       "actions": [
         {
           "name": "Move Arm",
           "command": "ARM_GOTO",
           "parameters": [
-            {"name": "X Coordinate", "type": "float"},
-            {"name": "Y Coordinate", "type": "float"}
+            {
+              "name": "X Coordinate",
+              "type": "float"
+            },
+            {
+              "name": "Y Coordinate",
+              "type": "float"
+            }
           ]
         },
         {
@@ -40,27 +67,70 @@
     },
     {
       "name": "LED Status",
-      "telemetry": ["Current Mode"],
+      "telemetry": [
+        "Current Mode"
+      ],
       "actions": [
         {
           "name": "Set LED Color",
           "command": "LED_SET_COLOR",
           "parameters": [
-            {"name": "Red (0-255)", "type": "int"},
-            {"name": "Green (0-255)", "type": "int"},
-            {"name": "Blue (0-255)", "type": "int"}
+            {
+              "name": "Red (0-255)",
+              "type": "int"
+            },
+            {
+              "name": "Green (0-255)",
+              "type": "int"
+            },
+            {
+              "name": "Blue (0-255)",
+              "type": "int"
+            }
           ]
         }
       ]
     },
     {
       "name": "System Controls",
-      "telemetry": ["Core Temp"],
+      "telemetry": [
+        "Core Temp"
+      ],
       "actions": [
-        { "name": "BOOST", "command": "SYS_BOOST" },
-        { "name": "E-STOP", "command": "SYS_ESTOP" },
-        { "name": "LIGHTS", "command": "SYS_LIGHTS" },
-        { "name": "VIEW: 3D", "command": "LOCAL_TOGGLE_VIEW" }
+        {
+          "name": "BOOST",
+          "command": "SYS_BOOST"
+        },
+        {
+          "name": "E-STOP",
+          "command": "SYS_ESTOP"
+        },
+        {
+          "name": "LIGHTS",
+          "command": "SYS_LIGHTS"
+        },
+        {
+          "name": "VIEW: 3D",
+          "command": "LOCAL_TOGGLE_VIEW"
+        },
+        {
+          "name": "UI Settings",
+          "command": "UPDATE_UI_SETTINGS",
+          "parameters": [
+            {
+              "name": "fontSize",
+              "type": "number"
+            },
+            {
+              "name": "containerBack",
+              "type": "hex_string"
+            },
+            {
+              "name": "regularFore",
+              "type": "hex_string"
+            }
+          ]
+        }
       ]
     }
   ]

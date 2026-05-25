@@ -2,12 +2,14 @@
 #include "tiny_obj_loader.h"
 
 #define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
-
 #include "Application.h"
 #include "DPadWidget.h"
 #include "JoystickWidget.h"
+#include "ThemeSetting.h"
 #include "json.hpp"
+#include "smartdrive/core/OpxSession.h"
+#include "smartdrive/generated/TelemetrySourceIDs.h"
+#include "stb_image.h"
 #include <Gorgon/Graphics/BlankImage.h>
 #include <Gorgon/Widgets/Checkbox.h>
 #include <Gorgon/Widgets/DialogWindow.h>
@@ -18,6 +20,7 @@
 
 using json = nlohmann::json;
 auto roverManifest = json::object();
+OpxSession opxSession;
 
 Application::Application(Gorgon::UI::Window &window) : window(window) {
   std::ifstream file("ui.json");
@@ -29,6 +32,19 @@ Application::Application(Gorgon::UI::Window &window) : window(window) {
     std::cerr << "WARNING: ui.json missing! Using empty manifest.\n";
     roverManifest = json::object();
   }
+  opxSession.onTelemetry([this](const Telemetry &t, uint8_t srcID) {
+    std::cout << "[TELEMETRY] Source ID: " << t.sourceID << std::endl;
+  });
+
+  opxSession.onCommandResponse([this](const CommandResponse &r, uint8_t srcID) {
+    if (r.status == ProtocolConstants::ResponseStatus::OK) {
+      std::cout << "[NETWORK] Command 0x" << std::hex << r.commandType
+                << " OK\n";
+    } else {
+      std::cout << "[NETWORK] Command 0x" << std::hex << r.commandType
+                << " FAILED\n";
+    }
+  });
 
   window.Add(mainPanel);
   mainPanel.SetWidth(100_perc);
@@ -467,8 +483,17 @@ void Application::ShowSettingsDialog() {
 
   auto *org = new Gorgon::UI::Organizers::Flow();
   dlg->AttachOrganizer(*org);
+
+  // 1. THE FIX: Pre-load current settings so the boxes aren't empty!
+  ThemeSettings currentTheme = LoadSettings();
+  std::string currentMode =
+      (currentTheme.containerBack == Gorgon::Graphics::RGBA(0xffffffff))
+          ? "Light"
+          : "Dark";
+
   auto *lblFont = new Gorgon::Widgets::Label("Font Size (px):");
-  auto *txtFont = new Gorgon::Widgets::Inputbox<std::string>("14");
+  auto *txtFont = new Gorgon::Widgets::Inputbox<std::string>(
+      std::to_string(currentTheme.fontSize));
   txtFont->SetWidth(90_perc);
 
   dlg->Add(*lblFont);
@@ -476,34 +501,75 @@ void Application::ShowSettingsDialog() {
   *org << *lblFont << org->Break << *txtFont << org->Break;
 
   auto *lblColor = new Gorgon::Widgets::Label("Color Mode (Dark/Light):");
-  auto *txtColor = new Gorgon::Widgets::Inputbox<std::string>("Dark");
+  auto *txtColor = new Gorgon::Widgets::Inputbox<std::string>(currentMode);
   txtColor->SetWidth(90_perc);
 
   dlg->Add(*lblColor);
   dlg->Add(*txtColor);
   *org << *lblColor << org->Break << *txtColor << org->Break;
+
   auto *btnApply = new Gorgon::Widgets::Button("SAVE & RESTART");
   btnApply->SetWidth(200_px);
   btnApply->SetHeight(40_px);
-  btnApply->ClickEvent.Register([dlg, this]() {
-    auto *warnDlg = new Gorgon::Widgets::DialogWindow("WARNING");
-    warnDlg->SetWidth(300_px);
-    warnDlg->SetHeight(150_px);
 
-    auto *warnLbl = new Gorgon::Widgets::Label(
-        "The app must restart to apply visual changes.\nProceed?");
+  // 2. THE FIX: We MUST capture txtFont and txtColor in the lambda!
+  btnApply->ClickEvent.Register([dlg, this, txtFont, txtColor]() {
+    // --- 3. THE FIX: A much better looking Restart Warning UI ---
+    auto *warnDlg = new Gorgon::Widgets::DialogWindow("RESTART REQUIRED");
+    warnDlg->SetWidth(350_px);
+    warnDlg->SetHeight(180_px);
+
+    auto *warnOrg = new Gorgon::UI::Organizers::Flow();
+    warnDlg->AttachOrganizer(*warnOrg);
+
+    auto *warnLbl =
+        new Gorgon::Widgets::Label("Visual changes require a restart.\nDo you "
+                                   "want to apply and exit now?");
     warnLbl->SetHeight(60_px);
+    warnLbl->SetWidth(100_perc);
 
-    auto *btnConfirm = new Gorgon::Widgets::Button("RESTART NOW");
-    btnConfirm->ClickEvent.Register([]() {
-      std::cout << "[SYSTEM] Saving settings and restarting application..."
+    auto *btnConfirm = new Gorgon::Widgets::Button("YES, RESTART");
+    btnConfirm->SetWidth(150_px);
+    btnConfirm->SetHeight(40_px);
+
+    auto *btnCancel = new Gorgon::Widgets::Button("CANCEL");
+    btnCancel->SetWidth(150_px);
+    btnCancel->SetHeight(40_px);
+
+    // --- 4. THE FIX: Actually writing to settings.txt! ---
+    btnConfirm->ClickEvent.Register([txtFont, txtColor]() {
+      std::ofstream outFile("settings.txt");
+      if (outFile.is_open()) {
+        outFile << "fontSize=" << txtFont->GetText() << "\n";
+
+        std::string mode = txtColor->GetText();
+        if (mode == "Light" || mode == "light") {
+          outFile << "containerBack=ffffffff\n"; // White
+        } else {
+          outFile << "containerBack=ff222222\n"; // Dark Grey
+        }
+        outFile.close();
+      }
+
+      std::cout << "[SYSTEM] Settings saved! Exiting application..."
                 << std::endl;
-      // Add your actual C++ restart or exit(0) logic here!
+
+      // This safely kills the C++ app so you can boot it back up with new
+      // settings
+      exit(0);
     });
+
+    // Cancel just closes the warning popup
+    btnCancel->ClickEvent.Register([warnDlg]() { warnDlg->Close(); });
 
     warnDlg->Add(*warnLbl);
     warnDlg->Add(*btnConfirm);
-    window.Add(*warnDlg);
+    warnDlg->Add(*btnCancel);
+
+    // Layout the text, break to a new line, then put buttons side-by-side
+    *warnOrg << *warnLbl << warnOrg->Break << *btnConfirm << *btnCancel;
+
+    this->window.Add(*warnDlg);
     warnDlg->Center();
     warnDlg->Show();
   });
@@ -511,7 +577,7 @@ void Application::ShowSettingsDialog() {
   dlg->Add(*btnApply);
   *org << *btnApply;
 
-  window.Add(*dlg);
+  this->window.Add(*dlg);
   dlg->Center();
   dlg->Show();
 }
@@ -880,10 +946,10 @@ void Application::buildModulesMenu() {
 void Application::ShowParameterDialog(
     const std::string &command, const json &params,
     std::function<void(const std::vector<std::string> &)> onExecute) {
+
   auto *dlg = new Gorgon::Widgets::DialogWindow("Enter Parameters");
   dlg->AllowMovement(true);
   dlg->SetCloseButtonVisibility(false);
-
   dlg->SetWidth(320_px);
 
   auto *dialogOrganizer = new Gorgon::UI::Organizers::Flow();
@@ -892,8 +958,13 @@ void Application::ShowParameterDialog(
   dlg->SetHeight(operator""_px(
       static_cast<unsigned long long>(requiredHeight)));
 
+  // CHANGE 1: We will store pName instead of pType so we can identify the
+  // inputs later
   std::vector<std::pair<Gorgon::Widgets::Inputbox<std::string> *, std::string>>
       inputFields;
+
+  // Load current settings just in case we need to populate default values
+  ThemeSettings currentSettings = LoadSettings();
 
   for (const auto &param : params) {
     std::string pName = param["name"].get<std::string>();
@@ -904,7 +975,16 @@ void Application::ShowParameterDialog(
     lbl->SetHeight(20_px);
     lbl->SetWidth(90_perc);
 
-    auto *inputBox = new Gorgon::Widgets::Inputbox<std::string>("");
+    // Optional: Pre-fill the input boxes if they are updating UI settings
+    std::string defaultText = "";
+    if (command == "UPDATE_UI_SETTINGS") {
+      if (pName == "fontSize")
+        defaultText = std::to_string(currentSettings.fontSize);
+      // Note: For containerBack you might leave it blank to let them type a new
+      // hex
+    }
+
+    auto *inputBox = new Gorgon::Widgets::Inputbox<std::string>(defaultText);
     inputBox->SetHeight(30_px);
     inputBox->SetWidth(90_perc);
 
@@ -913,7 +993,8 @@ void Application::ShowParameterDialog(
     *dialogOrganizer << *lbl << dialogOrganizer->Break << *inputBox
                      << dialogOrganizer->Break;
 
-    inputFields.push_back({inputBox, pType});
+    // Push back pName so we know what this text box represents
+    inputFields.push_back({inputBox, pName});
   }
 
   auto *spacer = new Gorgon::Widgets::Label();
@@ -936,24 +1017,57 @@ void Application::ShowParameterDialog(
   btnExecute->SetHeight(40_px);
 
   btnExecute->ClickEvent.Register([dlg, command, inputFields, onExecute]() {
-    std::string finalNetworkString = command;
-    std::vector<std::string> inputsToPassBack;
+    // ====================================================================
+    // CHANGE 2: INTERCEPT UI SETTINGS
+    // ====================================================================
+    if (command == "UPDATE_UI_SETTINGS") {
+      ThemeSettings newSettings = LoadSettings();
 
-    for (const auto &field : inputFields) {
-      Gorgon::Widgets::Inputbox<std::string> *inputBox = field.first;
-      std::string userInput = inputBox->GetText();
+      for (const auto &field : inputFields) {
+        auto *inputBox = field.first;
+        std::string pName = field.second;
+        std::string userInput = inputBox->GetText();
 
-      finalNetworkString += " " + userInput;
-      inputsToPassBack.push_back(userInput);
+        if (userInput.empty())
+          continue; // Skip empty boxes
+
+        try {
+          if (pName == "fontSize") {
+            newSettings.fontSize = std::stoi(userInput);
+          } else if (pName == "containerBack") {
+            newSettings.containerBack = ParseHex(userInput);
+          }
+        } catch (...) {
+          // Ignore invalid input (like typing "hello" for font size)
+        }
+      }
+
+      SaveSettings(newSettings);
+      std::exit(0); // Exit so the user can restart and see new theme!
     }
+    // ====================================================================
+    // NORMAL NETWORK COMMAND BEHAVIOR
+    // ====================================================================
+    else {
+      std::string finalNetworkString = command;
+      std::vector<std::string> inputsToPassBack;
 
-    std::cout << "[NETWORK] Sending: " << finalNetworkString << std::endl;
+      for (const auto &field : inputFields) {
+        Gorgon::Widgets::Inputbox<std::string> *inputBox = field.first;
+        std::string userInput = inputBox->GetText();
 
-    if (onExecute) {
-      onExecute(inputsToPassBack);
+        finalNetworkString += " " + userInput;
+        inputsToPassBack.push_back(userInput);
+      }
+
+      std::cout << "[NETWORK] Sending: " << finalNetworkString << std::endl;
+
+      if (onExecute) {
+        onExecute(inputsToPassBack);
+      }
+
+      dlg->Close();
     }
-
-    dlg->Close();
   });
 
   dlg->Add(*btnExecute);
