@@ -241,7 +241,7 @@
         document.getElementById('ui-status').innerText = dict[lang].status_off;
         document.getElementById('ui-stop').innerText = dict[lang].stop;
 
-        const wsGateway = `ws://${window.location.hostname}/ws`;
+        const wsGateway = `ws://localhost:8080/ws`;
         let ws;
 
         function initWebSocket() {
@@ -255,13 +255,33 @@
                 document.getElementById('ui-status').innerText = dict[lang].status_off;
                 setTimeout(initWebSocket, 2000);
             };
+            
+            // NEW: Listen for telemetry from the C++ server
+            ws.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.type === "telemetry") {
+                        console.log(`Telemetry ID [${data.sourceID}]:`, data.value);
+                        // You can map data.sourceID to your UI telemetry bar here!
+                    }
+                } catch (e) {
+                    console.error("Parse error:", e);
+                }
+            };
         }
 
-        function sendCommand(cmd, val = null) {
+        function sendCommand(cmd, args = []) {
             if (ws && ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({ c: cmd, v: val }));
+                // Ensure arguments are formatted as an array of strings for C++
+                const formattedArgs = Array.isArray(args) ? args.map(String) : (args ? [String(args)] : []);
+                
+                const payload = {
+                    cmd: cmd,
+                    args: formattedArgs
+                };
+                ws.send(JSON.stringify(payload));
             }
-            console.log("Sent:", cmd, val);
+            console.log("Sent:", cmd, args);
         }
 
         async function checkInternet() {
@@ -343,14 +363,14 @@
             
             const normX = (stickX / dynamicMaxRadius).toFixed(2);
             const normY = -(stickY / dynamicMaxRadius).toFixed(2); 
-            sendCommand('JOY_ARM', { x: normX, y: normY });
+            sendCommand('JOY_ARM', [normX, normY]);
         }
 
         function handleJoyEnd() {
             if (!joyActive) return;
             joyActive = false;
             joyStick.style.transform = `translate(0px, 0px)`;
-            sendCommand('JOY_ARM', { x: 0, y: 0 }); 
+            sendCommand('JOY_ARM', [0, 0]);
         }
 
         document.getElementById('ui-stop').addEventListener('pointerdown', (e) => {
