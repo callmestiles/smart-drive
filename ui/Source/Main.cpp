@@ -15,20 +15,21 @@ int main() {
 
   Gorgon::Graphics::Initialize();
   ThemeSettings currentTheme = LoadSettings();
+  ThemeColors theme = GetThemeColors(currentTheme.containerBack);
 
   auto &uigen = *new Gorgon::Widgets::SimpleGenerator;
 
   // 1. Containers (The main panels and window backgrounds)
   uigen.SetColor(Gorgon::Graphics::Color::Container,
-                 {GetContrastingTextColor(currentTheme.containerBack), // Text
-                  currentTheme.containerBack,             // Background
+                 {theme.textColor,                        // Text
+                  theme.backgroundColor,                  // Background
                   Gorgon::Graphics::Color::Transparent}); // Border
 
   // 2. Regular Widgets (Buttons, Labels)
-  uigen.SetColor(Gorgon::Graphics::Color::Regular,
-                 {GetContrastingTextColor(currentTheme.containerBack),
-                  Gorgon::Graphics::Color::White,
-                  Gorgon::Graphics::Color::Grey});
+  uigen.SetColor(
+      Gorgon::Graphics::Color::Regular,
+      {theme.textColor, theme.backgroundColor,
+       theme.textColor}); // Use text color for borders to maintain contrast
 
   // 3. Odd (Alternating rows or secondary panels)
   uigen.SetColor(Gorgon::Graphics::Color::Odd,

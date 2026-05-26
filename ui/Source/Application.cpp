@@ -8,6 +8,8 @@
 #include "ThemeSetting.h"
 #include "json.hpp"
 #include "smartdrive/core/OpxSession.h"
+#include "smartdrive/generated/EspController.h"
+#include "smartdrive/generated/IndicatorBoardController.h"
 #include "smartdrive/generated/TelemetrySourceIDs.h"
 #include "stb_image.h"
 #include <Gorgon/Graphics/BlankImage.h>
@@ -20,7 +22,6 @@
 
 using json = nlohmann::json;
 auto roverManifest = json::object();
-OpxSession opxSession;
 
 Application::Application(Gorgon::UI::Window &window) : window(window) {
   std::ifstream file("ui.json");
@@ -642,7 +643,11 @@ void Application::buildHUD() {
           joystick->SetHeight(320_px);
           window.Add(*joystick);
 
-          // THE FIX: Use the independent tracker
+          joystick->OnValueChanged = [this, actCmd](int x, int y) {
+            this->dispatchCommand(actCmd,
+                                  {std::to_string(x), std::to_string(y)});
+          };
+
           if (thumbControllerCount == 0)
             joystick->Move(2_perc, 50_perc); // Far Left
           else
@@ -658,13 +663,49 @@ void Application::buildHUD() {
           dpad->SetHeight(320_px);
           window.Add(*dpad);
 
-          // THE FIX: Use the independent tracker
-          if (thumbControllerCount == 0)
-            dpad->Move(2_perc, 50_perc); // Far Left
-          else
-            dpad->Move(78_perc, 50_perc); // Far Right
+          dpad->OnButtonChanged = [this, actCmd](DPadWidget::Button btn) {
+            std::string btnStr = "NONE";
+            switch (btn) {
+            case DPadWidget::Button::UP_FINE:
+              btnStr = "UP_FINE";
+              break;
+            case DPadWidget::Button::UP_COARSE:
+              btnStr = "UP_COARSE";
+              break;
+            case DPadWidget::Button::DOWN_FINE:
+              btnStr = "DOWN_FINE";
+              break;
+            case DPadWidget::Button::DOWN_COARSE:
+              btnStr = "DOWN_COARSE";
+              break;
+            case DPadWidget::Button::LEFT_FINE:
+              btnStr = "LEFT_FINE";
+              break;
+            case DPadWidget::Button::LEFT_COARSE:
+              btnStr = "LEFT_COARSE";
+              break;
+            case DPadWidget::Button::RIGHT_FINE:
+              btnStr = "RIGHT_FINE";
+              break;
+            case DPadWidget::Button::RIGHT_COARSE:
+              btnStr = "RIGHT_COARSE";
+              break;
+            default:
+              btnStr = "NONE";
+              break;
+            }
 
-          thumbControllerCount++; // Increment the tracker!
+            // Only dispatch if a button is actually pressed
+            if (btnStr != "NONE") {
+              this->dispatchCommand(actCmd, {btnStr});
+            }
+          };
+          if (thumbControllerCount == 0)
+            dpad->Move(2_perc, 50_perc);
+          else
+            dpad->Move(78_perc, 50_perc);
+
+          thumbControllerCount++;
         }
 
         // 3. CARD WIDGET: CHECKBOX
@@ -890,9 +931,23 @@ void Application::buildConnectionScreen() {
   btnConnect.Move(200_px, 280_px);
 
   btnConnect.ClickEvent.Register([this]() {
-    this->isConnected = true;
-    this->updateTelemetryText();
-    this->connectionModal.Hide();
+    // this->isConnected = true;
+    // this->updateTelemetryText();
+    // this->connectionModal.Hide();
+    auto ip = "192.168.12.59";
+
+    std::cout << "[SYSTEM] Attempting to connect to " << ip << "..."
+              << std::endl;
+
+    if (this->opxSession.connectWiFi(ip, 9000)) {
+      std::cout << "Connected!\n";
+      this->opxSession.registry().initialize();
+      this->connectionModal.Hide();
+      this->isConnected = true;
+
+    } else {
+      std::cerr << "Failed to connect to Rover!\n";
+    }
   });
 
   connectionModal.Add(lblStatus);
@@ -901,6 +956,32 @@ void Application::buildConnectionScreen() {
 
   window.Add(connectionModal);
   connectionModal.Center();
+}
+
+void Application::dispatchCommand(const std::string &cmd,
+                                  const std::vector<std::string> &args) {
+  // We safely request the device controllers as shown in the docs
+  auto &esp = this->opxSession.getDevice<EspController>();
+  // auto& indicator = this->opxSession.getDevice<IndicatorBoardController>();
+  // auto& drive = this->opxSession.getDevice<DriveController>(); // Example
+
+  if (cmd == "SYS_LIGHTS") {
+    if (!args.empty() && args[0] == "1")
+      esp.turnonBuiltinLed();
+    else
+      esp.turnoffBuiltinLed();
+  } else if (cmd == "LCD_PRINT" && !args.empty()) {
+    // indicator.oledPrintStr(0, 0, args[0]);
+    // indicator.oledRefresh();
+  } else if (cmd == "DRIVE_ANALOG" && args.size() >= 2) {
+    float x = std::stof(args[0]);
+    float y = std::stof(args[1]);
+    // drive.setAnalogSpeed(x, y);
+  }
+  // Add your other specific hardware commands here...
+  else {
+    std::cout << "[WARNING] Unmapped command string: " << cmd << std::endl;
+  }
 }
 
 void Application::updateTelemetryText() {
@@ -1146,4 +1227,5 @@ void Application::buildDynamicDashboard() {
 
   bottomContentPanel.AttachOrganizer(*dashboardOrganizer);
 }
+
 bool Application::Quit() { return true; }

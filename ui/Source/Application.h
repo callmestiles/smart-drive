@@ -3,6 +3,7 @@
 #include "DPadWidget.h"
 #include "JoystickWidget.h"
 #include "json.hpp"
+#include "smartdrive/core/OpxSession.h"
 #include <Gorgon/Animation.h>
 #include <Gorgon/Animation/ControlledTimer.h>
 #include <Gorgon/GL.h>
@@ -48,6 +49,7 @@ private:
   unsigned int depthRb3D = 0;
   unsigned int shaderProgram3D = 0;
   float modelRotation = 0.0f;
+  OpxSession opxSession;
 
   struct RenderBatch {
     unsigned int vao;
@@ -72,6 +74,8 @@ private:
                     float knobOffsetX, float knobOffsetY);
   void ShowSettingsDialog();
   void updateControlSizes(float scaleMultiplier);
+  void dispatchCommand(const std::string &cmd,
+                       const std::vector<std::string> &args);
 
   Widgets::Panel mainPanel;
   Widgets::Panel topNavBarPanel;
