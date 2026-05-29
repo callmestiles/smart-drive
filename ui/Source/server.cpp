@@ -1,11 +1,11 @@
 #include "crow.h"
 #include "json.hpp"
-#include "smartdrive/core/OpxSession.h"
+#include "opx/core/OpxSession.h"
 
 // 1. Include specific generated controllers and telemetry IDs as per docs
-#include "smartdrive/generated/EspController.h"
-#include "smartdrive/generated/IndicatorBoardController.h"
-#include "smartdrive/generated/TelemetrySourceIDs.h"
+#include "opx/generated/EspController.h"
+#include "opx/generated/IndicatorBoardController.h"
+#include "opx/generated/TelemetrySourceIDs.h"
 
 #include <iostream>
 #include <mutex>

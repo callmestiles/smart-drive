@@ -7,10 +7,10 @@
 #include "JoystickWidget.h"
 #include "ThemeSetting.h"
 #include "json.hpp"
-#include "smartdrive/core/OpxSession.h"
-#include "smartdrive/generated/EspController.h"
-#include "smartdrive/generated/IndicatorBoardController.h"
-#include "smartdrive/generated/TelemetrySourceIDs.h"
+#include "opx/core/OpxSession.h"
+#include "opx/generated/EspController.h"
+#include "opx/generated/IndicatorBoardController.h"
+#include "opx/generated/TelemetrySourceIDs.h"
 #include "stb_image.h"
 #include <Gorgon/Graphics/BlankImage.h>
 #include <Gorgon/Widgets/Checkbox.h>
@@ -46,6 +46,35 @@ Application::Application(Gorgon::UI::Window &window) : window(window) {
                 << " FAILED\n";
     }
   });
+
+  // Use a captureless callback so it can be converted to a C-style function
+  // pointer; use the provided context pointer (ctx) to access the Application
+  // instance.
+  opxSession.onDeviceConnected(
+      [](uint8_t typeShift, uint8_t transportID, void *ctx) {
+        Application *app = static_cast<Application *>(ctx);
+        std::cout << "[ONLINE] Device typeShift=" << (int)typeShift
+                  << " connected.\n";
+        if (app) {
+          app->lblConnectionStatus.SetText("STATUS: CONNECTED");
+        }
+      },
+      this);
+
+  opxSession.onDeviceDisconnected(
+      [](uint8_t typeShift, uint8_t transportID, void *ctx) {
+        Application *app = static_cast<Application *>(ctx);
+        std::cout << "[OFFLINE] Device typeShift=" << (int)typeShift
+                  << " lost connection!\n";
+        if (app) {
+          app->lblConnectionStatus.SetText("STATUS: DISCONNECTED");
+        }
+      },
+      this);
+
+  // 2. Configure Heartbeats (New in v0.2)
+  opxSession.setHeartbeatInterval(1000);
+  opxSession.setDeviceTimeout(5000);
 
   window.Add(mainPanel);
   mainPanel.SetWidth(100_perc);
@@ -931,22 +960,46 @@ void Application::buildConnectionScreen() {
   btnConnect.Move(200_px, 280_px);
 
   btnConnect.ClickEvent.Register([this]() {
-    // this->isConnected = true;
-    // this->updateTelemetryText();
-    // this->connectionModal.Hide();
-    auto ip = "192.168.12.59";
-
+    auto ip = "192.168.12.53";
     std::cout << "[SYSTEM] Attempting to connect to " << ip << "..."
               << std::endl;
 
-    if (this->opxSession.connectWiFi(ip, 9000)) {
-      std::cout << "Connected!\n";
-      this->opxSession.registry().initialize();
-      this->connectionModal.Hide();
-      this->isConnected = true;
+    // NEW v0.2 CONNECTION SEQUENCE TIED TO THE BUTTON
+    if (this->opxSession.connectWiFi(ip, 4000)) {
+      std::cout << "[SYSTEM] Connected via WiFi! Discovering devices...\n";
 
+      // Wait for the ESP32 to announce itself, then ping downstream devices
+      std::this_thread::sleep_for(std::chrono::milliseconds(500));
+      this->opxSession.discover();
+
+      // Initialize registry and fetch any saved settings
+      this->opxSession.registry().initialize();
+      this->opxSession.getAllSettings();
+
+      // Close the modal and update UI state
+      this->connectionModal.Hide();
+      btnConnect.ClickEvent.Register([this]() {
+        // this->isConnected = true;
+        // this->updateTelemetryText();
+        // this->connectionModal.Hide();
+        auto ip = "192.168.12.59";
+
+        std::cout << "[SYSTEM] Attempting to connect to " << ip << "..."
+                  << std::endl;
+
+        if (this->opxSession.connectWiFi(ip, 9000)) {
+          std::cout << "Connected!\n";
+          this->opxSession.registry().initialize();
+          this->connectionModal.Hide();
+          this->isConnected = true;
+
+        } else {
+          std::cerr << "Failed to connect to Rover!\n";
+        }
+      });
+      this->isConnected = true;
     } else {
-      std::cerr << "Failed to connect to Rover!\n";
+      std::cerr << "[SYSTEM] Failed to connect to Rover!\n";
     }
   });
 

@@ -7,28 +7,25 @@ endif()
 set(PROJECT_NAME "RenegadeApplication")
 project(${PROJECT_NAME})
 
-# Your SmartDrive installation path
-set(CMAKE_PREFIX_PATH "/home/daniel/Documents/smartdrive-install")
+# [CHANGE 1] Point to the new OmniPlexus installation folder
+set(CMAKE_PREFIX_PATH "/home/daniel/Documents/opx-install")
 
-# ==========================================
-# 1. FETCH CONTENT (CROW)
-# ==========================================
-include(FetchContent)
-FetchContent_Declare(
-  Crow
-  GIT_REPOSITORY https://github.com/CrowCpp/Crow.git
-  GIT_TAG master
-)
-FetchContent_MakeAvailable(Crow)
+# [CHANGE 2] Force the include path globally so VS Code's Clangd doesn't throw errors
+include_directories("/home/daniel/Documents/opx-install/include")
 
-# ==========================================
-# 2. REQUIRED PACKAGES
-# ==========================================
+# [CHANGE 3] Force compile commands generation for VS Code
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 find_package(Boost REQUIRED COMPONENTS system)
-find_package(SmartDrive REQUIRED)
+# [CHANGE 4] Use the new OmniPlexus package name
+find_package(OmniPlexus REQUIRED)
 find_package(Gorgon REQUIRED)
-# Added Threads for Crow's multi-threading on Linux
 find_package(Threads REQUIRED) 
+
+# ==========================================
+# 1. FETCH CONTENT (CROW) - NOW LOCAL
+# ==========================================
+add_subdirectory("/home/daniel/Documents/Crow" "${CMAKE_CURRENT_BINARY_DIR}/Crow")
 
 # ==========================================
 # 3. COMPILER & OUTPUT SETTINGS
@@ -51,15 +48,17 @@ add_executable(${PROJECT_NAME}
 )
 
 linkgorgon(${PROJECT_NAME})
-target_link_libraries(${PROJECT_NAME} SmartDrive::SmartDrive)
+# [CHANGE 5] Link the new OmniPlexus library (No PRIVATE keyword to match Gorgon's style)
+target_link_libraries(${PROJECT_NAME} OmniPlexus::OmniPlexus)
 
 # ==========================================
 # 5. APP 2: CROW WEB BRIDGE SERVER
 # ==========================================
 add_executable(WebBridgeServer Source/server.cpp)
+# [CHANGE 6] Link the new OmniPlexus library here as well
 target_link_libraries(WebBridgeServer PRIVATE 
     Crow::Crow 
-    SmartDrive::SmartDrive 
+    OmniPlexus::OmniPlexus 
     Threads::Threads 
 )
 
@@ -68,12 +67,9 @@ target_link_libraries(WebBridgeServer PRIVATE
 # ==========================================
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin)
 
-# Copies single files during the CMake configuration step
 configure_file(${CMAKE_SOURCE_DIR}/Resource/camera.png ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/camera.png COPYONLY)
 
-# Copies directories every time you build
 add_custom_target(copy-runtime-files ALL
-    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/Resource/Garbage ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Garbage
-)
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/Resource/Garbage ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Garbage)
 
 add_dependencies(${PROJECT_NAME} copy-runtime-files)

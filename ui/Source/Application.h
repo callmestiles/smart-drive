@@ -3,7 +3,7 @@
 #include "DPadWidget.h"
 #include "JoystickWidget.h"
 #include "json.hpp"
-#include "smartdrive/core/OpxSession.h"
+#include "opx/core/OpxSession.h"
 #include <Gorgon/Animation.h>
 #include <Gorgon/Animation/ControlledTimer.h>
 #include <Gorgon/GL.h>
