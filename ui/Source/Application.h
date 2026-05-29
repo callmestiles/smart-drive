@@ -27,6 +27,7 @@
 #include <Gorgon/Widgets/Textbox.h>
 #include <Gorgon/Widgets/Window.h>
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -50,6 +51,8 @@ private:
   unsigned int shaderProgram3D = 0;
   float modelRotation = 0.0f;
   OpxSession opxSession;
+  std::map<uint8_t, std::map<uint16_t, Gorgon::Widgets::Label *>>
+      activeTelemetryLabels;
 
   struct RenderBatch {
     unsigned int vao;

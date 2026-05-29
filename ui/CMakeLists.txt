@@ -45,6 +45,7 @@ add_executable(${PROJECT_NAME}
     Source/json.hpp
     Source/Application.cpp
     Source/ViewSettings.cpp
+    Source/DynamicUIBuilder.cpp
 )
 
 linkgorgon(${PROJECT_NAME})

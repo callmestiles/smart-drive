@@ -270,20 +270,20 @@
             };
         }
 
-        function sendCommand(cmd, args = []) {
+        function sendCommand(cmd, args = [], typeShift = 1, transportID = 0) {
             if (ws && ws.readyState === WebSocket.OPEN) {
-                // Ensure arguments are formatted as an array of strings for C++
-                const formattedArgs = Array.isArray(args) ? args.map(String) : (args ? [String(args)] : []);
-                
-                const payload = {
-                    cmd: cmd,
-                    args: formattedArgs
+                const payload = { 
+                    cmd: cmd, 
+                    args: args,
+                    typeShift: typeShift,
+                    transportID: transportID
                 };
                 ws.send(JSON.stringify(payload));
+                console.log("Sent:", payload);
+            } else {
+                alert("Not connected to server!");
             }
-            console.log("Sent:", cmd, args);
         }
-
         async function checkInternet() {
             const wwwStatus = document.getElementById('www-status');
             const centerPanel = document.getElementById('robust-features');

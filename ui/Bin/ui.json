@@ -1,137 +1,88 @@
 {
-  "device": "Omniplexus Rover",
-  "components": [
+  "version": "1.0",
+  "deviceOverrides": [
     {
-      "name": "Drive System",
-      "telemetry": [
-        "Speed",
-        "Heading"
-      ],
-      "actions": [
-        {
-          "name": "Analog Drive",
-          "command": "DRIVE_ANALOG",
-          "widget": "joystick"
+      "typeShift": 0,
+      "device": "IndicatorBoard",
+      "commandMappings": {
+        "OLED_PRINT_STR": {
+          "widget": "FormDialog",
+          "label": "Print Text to OLED",
+          "fields": ["x", "y", "text"]
         },
-        {
-          "name": "Precision Step",
-          "command": "DRIVE_STEP",
-          "widget": "dpad"
+        "OLED_DRAW_FRAME": {
+          "widget": "FormDialog",
+          "label": "Draw Frame",
+          "fields": ["x", "y", "w", "h"]
+        },
+        "OLED_CLEAR": {
+          "widget": "DangerButton",
+          "label": "Clear Display"
+        },
+        "TURNON_BUILTIN_LED": {
+          "widget": "Checkbox",
+          "label": "Indicator LED Power"
         }
-      ]
+      },
+      "telemetryMappings": {
+        "DISPLAY_BRIGHTNESS": {
+          "widget": "ProgressBar",
+          "max_value": 255
+        },
+        "LED_COUNT": {
+          "widget": "NumericLabel"
+        }
+      }
     },
     {
-      "name": "LCD Display",
-      "telemetry": [
-        "Power Status"
-      ],
-      "actions": [
-        {
-          "name": "Display Message",
-          "command": "LCD_PRINT",
-          "parameters": [
-            {
-              "name": "Message",
-              "type": "string"
-            }
-          ]
+      "typeShift": 1,
+      "device": "EspBoard",
+      "commandMappings": {
+        "TURNON_BUILTIN_LED": {
+          "widget": "Checkbox",
+          "label": "ESP Built-in LED"
         }
-      ]
+      },
+      "telemetryMappings": {
+        "BOARD_VOLTAGE": {
+          "widget": "GaugeWidget",
+          "min_value": 0,
+          "max_value": 5.0,
+          "unit": "V"
+        },
+        "BOARD_TEMPERATURE": {
+          "widget": "ThermometerWidget",
+          "unit": "°C"
+        }
+      }
     },
     {
-      "name": "Robotic Arm",
-      "telemetry": [
-        "Base Angle",
-        "Grip Pressure"
-      ],
-      "actions": [
-        {
-          "name": "Move Arm",
-          "command": "ARM_GOTO",
-          "parameters": [
-            {
-              "name": "X Coordinate",
-              "type": "float"
-            },
-            {
-              "name": "Y Coordinate",
-              "type": "float"
-            }
-          ]
+      "typeShift": 2,
+      "device": "TempBoard",
+      "commandMappings": {
+        "LED_SET": {
+          "widget": "BitmaskToggle",
+          "label": "Advanced LED Control",
+          "tooltip": "Bit 0 = Red, Bit 1 = Green"
         },
-        {
-          "name": "Reset Position",
-          "command": "ARM_HOME"
+        "LED_RED_ON": {
+          "widget": "ColorButton",
+          "color": "Red",
+          "label": "Red LED On"
+        },
+        "LED_GREEN_ON": {
+          "widget": "ColorButton",
+          "color": "Green",
+          "label": "Green LED On"
         }
-      ]
-    },
-    {
-      "name": "LED Status",
-      "telemetry": [
-        "Current Mode"
-      ],
-      "actions": [
-        {
-          "name": "Set LED Color",
-          "command": "LED_SET_COLOR",
-          "parameters": [
-            {
-              "name": "Red (0-255)",
-              "type": "int"
-            },
-            {
-              "name": "Green (0-255)",
-              "type": "int"
-            },
-            {
-              "name": "Blue (0-255)",
-              "type": "int"
-            }
-          ]
+      },
+      "telemetryMappings": {
+        "TEMPERATURE": {
+          "widget": "ThermometerWidget",
+          "unit": "°C",
+          "divider": 100
         }
-      ]
-    },
-    {
-      "name": "System Controls",
-      "telemetry": [
-        "Core Temp"
-      ],
-      "actions": [
-        {
-          "name": "BOOST",
-          "command": "SYS_BOOST"
-        },
-        {
-          "name": "E-STOP",
-          "command": "SYS_ESTOP"
-        },
-        {
-          "name": "LIGHTS",
-          "command": "SYS_LIGHTS"
-        },
-        {
-          "name": "VIEW: 3D",
-          "command": "LOCAL_TOGGLE_VIEW"
-        },
-        {
-          "name": "UI Settings",
-          "command": "UPDATE_UI_SETTINGS",
-          "parameters": [
-            {
-              "name": "fontSize",
-              "type": "number"
-            },
-            {
-              "name": "containerBack",
-              "type": "hex_string"
-            },
-            {
-              "name": "regularFore",
-              "type": "hex_string"
-            }
-          ]
-        }
-      ]
+      }
     }
   ]
 }

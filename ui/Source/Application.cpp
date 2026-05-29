@@ -4,12 +4,14 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "Application.h"
 #include "DPadWidget.h"
+#include "DynamicUIBuilder.h"
 #include "JoystickWidget.h"
 #include "ThemeSetting.h"
 #include "json.hpp"
 #include "opx/core/OpxSession.h"
 #include "opx/generated/EspController.h"
 #include "opx/generated/IndicatorBoardController.h"
+#include "opx/generated/SettingIDs.h"
 #include "opx/generated/TelemetrySourceIDs.h"
 #include "stb_image.h"
 #include <Gorgon/Graphics/BlankImage.h>
@@ -33,8 +35,88 @@ Application::Application(Gorgon::UI::Window &window) : window(window) {
     std::cerr << "WARNING: ui.json missing! Using empty manifest.\n";
     roverManifest = json::object();
   }
+
+  opxSession.onSetting([this](const SettingsData &setting, uint8_t srcID) {
+    // Just like telemetry, SettingsData inherits from ValueSource,
+    // so we have to unpack it safely based on its type!
+
+    std::cout << "[SETTING RECEIVED] ID: " << setting.settingsID << "\n";
+
+    // TODO: Map these incoming values to UI widgets (like setting a
+    // slider's current position to match the hardware's OLED brightness).
+  });
+
   opxSession.onTelemetry([this](const Telemetry &t, uint8_t srcID) {
-    std::cout << "[TELEMETRY] Source ID: " << t.sourceID << std::endl;
+    // 1. Safe extraction of the actual value from the ValueSource wrapper
+    std::string displayString = "";
+
+    try {
+      // Check the internal type flag to unpack the memory safely
+      switch (t.getType()) {
+      case ValueType::FLOAT: {
+        char buffer[32];
+        snprintf(buffer, sizeof(buffer), "%.2f", t.unpack<float>());
+        displayString = buffer;
+        break;
+      }
+      case ValueType::INT16:
+        displayString = std::to_string(t.unpack<int16_t>());
+        break;
+      case ValueType::UINT16:
+        displayString = std::to_string(t.unpack<uint16_t>());
+        break;
+      case ValueType::UINT8:
+        displayString = std::to_string(t.unpack<uint8_t>());
+        break;
+      case ValueType::INT8:
+        displayString = std::to_string(t.unpack<int8_t>());
+        break;
+      case ValueType::INT32:
+        displayString = std::to_string(t.unpack<int32_t>());
+        break;
+      case ValueType::UINT32:
+        displayString = std::to_string(t.unpack<uint32_t>());
+        break;
+      case ValueType::STRING:
+        displayString = std::string(t.unpackString());
+        break;
+      case ValueType::EMPTY:
+        displayString = "[EMPTY DATA]";
+        break;
+      default:
+        displayString = "[UNKNOWN TYPE]";
+        break;
+      }
+    } catch (const std::exception &e) {
+      std::cerr << "[TELEMETRY ERROR] Failed to unpack telemetry from source "
+                << t.sourceID << ": " << e.what() << "\n";
+      displayString = "[ERR]";
+    }
+
+    // 2. Check if we have a UI label registered for this specific device and
+    // sensor ID
+    if (this->activeTelemetryLabels.count(srcID) > 0 &&
+        this->activeTelemetryLabels[srcID].count(t.sourceID) > 0) {
+
+      auto *lbl = this->activeTelemetryLabels[srcID][t.sourceID];
+
+      // 3. Extract the original metric name by slicing off the "[Waiting...]"
+      // or previous value
+      std::string currentText = lbl->GetText();
+      size_t colonPos = currentText.find(":");
+      if (colonPos != std::string::npos) {
+        std::string metricName = currentText.substr(0, colonPos);
+
+        // Update the Gorgon UI safely!
+        lbl->SetText(metricName + ": " + displayString);
+      }
+    } else {
+      // SAFE FALLBACK: If the label isn't in the UI registry, just print it to
+      // console
+      std::cout << "[TELEMETRY LOG] Device " << (int)srcID
+                << " | Sensor ID: " << t.sourceID
+                << " | Value: " << displayString << "\n";
+    }
   });
 
   opxSession.onCommandResponse([this](const CommandResponse &r, uint8_t srcID) {
@@ -54,9 +136,66 @@ Application::Application(Gorgon::UI::Window &window) : window(window) {
       [](uint8_t typeShift, uint8_t transportID, void *ctx) {
         Application *app = static_cast<Application *>(ctx);
         std::cout << "[ONLINE] Device typeShift=" << (int)typeShift
-                  << " connected.\n";
+                  << " connected at ID " << (int)transportID << ".\n";
+
         if (app) {
           app->lblConnectionStatus.SetText("STATUS: CONNECTED");
+
+          // 1. Determine the correct JSON filename based on typeShift
+          std::string filename = "";
+          if (typeShift == 0)
+            filename = "/home/daniel/Documents/immacula22146220smartdrive_251/"
+                       "middleware/devices/IndicatorBoard.json";
+          else if (typeShift == 1)
+            filename = "/home/daniel/Documents/immacula22146220smartdrive_251/"
+                       "middleware/devices/EspBoard.json";
+          else if (typeShift == 2)
+            filename = "/home/daniel/Documents/immacula22146220smartdrive_251/"
+                       "middleware/devices/TempBoard.json";
+
+          // 2. Load and parse the JSON using std::ifstream
+          json hardwareJson;
+          if (!filename.empty()) {
+            try {
+              std::ifstream file(filename);
+              if (file.is_open()) {
+                // nlohmann::json can parse directly from the input stream
+                hardwareJson = json::parse(file);
+              } else {
+                std::cerr << "[SYSTEM] Could not open file: " << filename
+                          << "\n";
+              }
+            } catch (const json::parse_error &e) {
+              std::cerr << "[SYSTEM] JSON parse error in " << filename << ": "
+                        << e.what() << "\n";
+            } catch (const std::exception &e) {
+              std::cerr << "[SYSTEM] Error loading JSON for typeShift "
+                        << (int)typeShift << ": " << e.what() << "\n";
+            }
+          } else {
+            std::cerr << "[SYSTEM] Unknown typeShift: " << (int)typeShift
+                      << ". No JSON mapped.\n";
+          }
+
+          // 3. If we successfully loaded a matching device JSON, build the UI
+          // dynamically!
+          if (!hardwareJson.empty()) {
+            Gorgon::Widgets::Panel *newDevicePanel =
+                DynamicUIBuilder::BuildDevicePanel(
+                    app->opxSession, transportID, hardwareJson,
+                    roverManifest, // This is your loaded ui.json manifest
+                    app->activeTelemetryLabels
+                        [transportID] // Save the generated labels here!
+                );
+
+            // 4. Add it to your main content layout
+            app->bottomContentPanel.Add(*newDevicePanel);
+
+            // If you are using your dashboardOrganizer to position things,
+            // append it there too:
+            // *(app->dashboardOrganizer) << *newDevicePanel <<
+            // app->dashboardOrganizer->Break;
+          }
         }
       },
       this);
@@ -65,9 +204,15 @@ Application::Application(Gorgon::UI::Window &window) : window(window) {
       [](uint8_t typeShift, uint8_t transportID, void *ctx) {
         Application *app = static_cast<Application *>(ctx);
         std::cout << "[OFFLINE] Device typeShift=" << (int)typeShift
-                  << " lost connection!\n";
+                  << " disconnected!\n";
+
         if (app) {
-          app->lblConnectionStatus.SetText("STATUS: DISCONNECTED");
+          app->lblConnectionStatus.SetText(
+              "STATUS: DISCONNECTED (Or partial loss)");
+
+          // TODO: We will need a way to clear the specific Gorgon Panel
+          // that we generated for this device, so the user can't click dead
+          // buttons.
         }
       },
       this);
@@ -656,131 +801,6 @@ void Application::buildHUD() {
     }
 
     // --- ACTION WIDGETS ---
-    if (component.contains("actions")) {
-      for (const auto &action : component["actions"]) {
-        std::string actName = action.value("name", "Action");
-        std::string actCmd = action.value("command", "CMD_UNKNOWN");
-        std::string explicitWidget = action.value("widget", "button");
-
-        json params = action.contains("parameters") ? action["parameters"]
-                                                    : json::array();
-
-        // 1. THUMB CONTROLLER: JOYSTICK
-        if (explicitWidget == "joystick") {
-          auto *joystick = new JoystickWidget();
-          joystick->SetWidth(320_px);
-          joystick->SetHeight(320_px);
-          window.Add(*joystick);
-
-          joystick->OnValueChanged = [this, actCmd](int x, int y) {
-            this->dispatchCommand(actCmd,
-                                  {std::to_string(x), std::to_string(y)});
-          };
-
-          if (thumbControllerCount == 0)
-            joystick->Move(2_perc, 50_perc); // Far Left
-          else
-            joystick->Move(78_perc, 50_perc); // Far Right
-
-          thumbControllerCount++; // Increment the tracker!
-        }
-
-        // 2. THUMB CONTROLLER: D-PAD
-        else if (explicitWidget == "dpad") {
-          auto *dpad = new DPadWidget();
-          dpad->SetWidth(320_px);
-          dpad->SetHeight(320_px);
-          window.Add(*dpad);
-
-          dpad->OnButtonChanged = [this, actCmd](DPadWidget::Button btn) {
-            std::string btnStr = "NONE";
-            switch (btn) {
-            case DPadWidget::Button::UP_FINE:
-              btnStr = "UP_FINE";
-              break;
-            case DPadWidget::Button::UP_COARSE:
-              btnStr = "UP_COARSE";
-              break;
-            case DPadWidget::Button::DOWN_FINE:
-              btnStr = "DOWN_FINE";
-              break;
-            case DPadWidget::Button::DOWN_COARSE:
-              btnStr = "DOWN_COARSE";
-              break;
-            case DPadWidget::Button::LEFT_FINE:
-              btnStr = "LEFT_FINE";
-              break;
-            case DPadWidget::Button::LEFT_COARSE:
-              btnStr = "LEFT_COARSE";
-              break;
-            case DPadWidget::Button::RIGHT_FINE:
-              btnStr = "RIGHT_FINE";
-              break;
-            case DPadWidget::Button::RIGHT_COARSE:
-              btnStr = "RIGHT_COARSE";
-              break;
-            default:
-              btnStr = "NONE";
-              break;
-            }
-
-            // Only dispatch if a button is actually pressed
-            if (btnStr != "NONE") {
-              this->dispatchCommand(actCmd, {btnStr});
-            }
-          };
-          if (thumbControllerCount == 0)
-            dpad->Move(2_perc, 50_perc);
-          else
-            dpad->Move(78_perc, 50_perc);
-
-          thumbControllerCount++;
-        }
-
-        // 3. CARD WIDGET: CHECKBOX
-        else if (explicitWidget == "checkbox") {
-          auto *checkbox = new Gorgon::Widgets::Checkbox(actName, false);
-          checkbox->SetHeight(30_px);
-          cardPanel->Add(*checkbox);
-          *cardOrganizer << *checkbox << cardOrganizer->Break;
-          calculatedCardHeight += 35;
-        }
-
-        // 4. CARD WIDGET: BUTTON + POPUP
-        else {
-          auto *btn = new Gorgon::Widgets::Button(actName);
-          btn->SetWidth(90_perc);
-          btn->SetHeight(40_px);
-
-          btn->ClickEvent.Register(
-              [this, actCmd, params, telemetryLabels, btn]() {
-                if (actCmd == "LOCAL_TOGGLE_VIEW") {
-                  this->is3DViewActive = !this->is3DViewActive;
-                  if (this->is3DViewActive) {
-                    btn->Text = "VIEW: CAM";
-                    this->cameraLayer.Hide();
-                    this->modelLayer.Show();
-                  } else {
-                    btn->Text = "VIEW: 3D";
-                    this->modelLayer.Hide();
-                    this->cameraLayer.Show();
-                  }
-                  return;
-                }
-
-                if (params.empty()) {
-                  std::cout << "[NETWORK] Sending: " << actCmd << std::endl;
-                } else {
-                  this->ShowParameterDialog(actCmd, params);
-                }
-              });
-
-          cardPanel->Add(*btn);
-          *cardOrganizer << *btn << cardOrganizer->Break;
-          calculatedCardHeight += 35;
-        }
-      }
-    }
 
     cardPanel->ResizeInterior(
         Gorgon::UI::Pixels(250, calculatedCardHeight + 10));

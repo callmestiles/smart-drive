@@ -17,39 +17,33 @@ using json = nlohmann::json;
 // =================================================================
 // THE DISPATCHER (Translates JSON strings to typed C++ methods)
 // =================================================================
-void dispatchCommandToRover(OpxSession &session, const std::string &cmd,
+void dispatchCommandToRover(OpxSession &session, uint8_t typeShift,
+                            uint8_t transportID, const std::string &cmd,
                             const std::vector<std::string> &args) {
-  // 2. Fetch the typed controllers safely (Section 5)
-  auto &esp = session.getDevice<EspController>();
-  auto &indicator = session.getDevice<IndicatorBoardController>();
+  std::cout << "[WEB-ROUTER] Routing '" << cmd << "' to typeShift "
+            << (int)typeShift << "\n";
 
-  // 3. Manually map string commands to typed methods (Section 7)
-  if (cmd == "TURNON_BUILTIN_LED") {
-    esp.turnonBuiltinLed();
-  } else if (cmd == "TURNOFF_BUILTIN_LED") {
-    esp.turnoffBuiltinLed();
-  } else if (cmd == "OLED_PRINT_STR" && args.size() >= 3) {
-    // Expected args: x, y, string
-    try {
-      int x = std::stoi(args[0]);
-      int y = std::stoi(args[1]);
-      indicator.oledPrintStr(x, y, args[2].c_str());
-      indicator.oledRefresh(); // Usually needed after printing
-    } catch (...) {
-      std::cerr << "[ERROR] Invalid arguments for OLED_PRINT_STR" << std::endl;
+  try {
+    if (typeShift == 0) {
+      auto &c = session.getDevice<IndicatorBoardController>();
+      if (cmd == "OLED_CLEAR")
+        c.oledClear(transportID);
+      else if (cmd == "TURNON_BUILTIN_LED")
+        c.turnonBuiltinLed(transportID);
+      else if (cmd == "TURNOFF_BUILTIN_LED")
+        c.turnoffBuiltinLed(transportID);
+      // Add OLED_PRINT_STR with args parsing if needed
+    } else if (typeShift == 1) {
+      auto &c = session.getDevice<EspController>();
+      if (cmd == "TURNON_BUILTIN_LED")
+        c.turnonBuiltinLed(transportID);
+      else if (cmd == "TURNOFF_BUILTIN_LED")
+        c.turnoffBuiltinLed(transportID);
     }
-  } else if (cmd == "OLED_CLEAR") {
-    indicator.oledClear();
-    indicator.oledRefresh();
-  } else if (cmd == "BEEP" && args.size() >= 1) {
-    try {
-      indicator.beep(std::stoi(args[0]));
-    } catch (...) {
-      std::cerr << "[ERROR] Invalid arguments for BEEP" << std::endl;
-    }
+  } catch (const std::exception &e) {
+    std::cerr << "[WEB-ROUTER ERROR] Failed to get device: " << e.what()
+              << "\n";
   }
-  // TODO: Add your joystick/D-pad mappings here using your specific
-  // MotorController else if (cmd == "DRIVE_ANALOG" && args.size() >= 2) { ... }
 }
 
 // =================================================================
@@ -65,27 +59,44 @@ int main() {
 
   // 5. Setup Telemetry BEFORE or AFTER connecting (Section 8)
   session.onTelemetry([&](const Telemetry &t, uint8_t srcID) {
-    json telemetryData;
-    telemetryData["type"] = "telemetry";
-    telemetryData["sourceID"] = t.sourceID;
+    double numericValue = 0.0;
 
-    // 6. Use static_cast based on the specific sourceID to extract value
-    // (Section 8)
-    if (t.sourceID == TelemetrySource::EspTelemetrySource::BOARD_TEMPERATURE) {
-      telemetryData["value"] = static_cast<float>(t);
-    } else if (t.sourceID ==
-               TelemetrySource::EspTelemetrySource::BOARD_VOLTAGE) {
-      telemetryData["value"] = static_cast<uint8_t>(t);
-    } else {
-      // Unhandled telemetry type
+    // Safely unpack the ValueSource
+    try {
+      switch (t.getType()) {
+      case ValueType::FLOAT:
+        numericValue = t.unpack<float>();
+        break;
+      case ValueType::INT16:
+        numericValue = t.unpack<int16_t>();
+        break;
+      case ValueType::UINT16:
+        numericValue = t.unpack<uint16_t>();
+        break;
+      case ValueType::UINT8:
+        numericValue = t.unpack<uint8_t>();
+        break;
+      case ValueType::INT32:
+        numericValue = t.unpack<int32_t>();
+        break;
+      default:
+        break; // Ignore strings/empty for simple web plotting
+      }
+    } catch (...) {
       return;
     }
 
-    std::string jsonString = telemetryData.dump();
+    json msg = {
+        {"type", "telemetry"},
+        {"sourceID", t.sourceID},
+        {"value", numericValue},
+        {"transportID", srcID} // Send the source transport down to the web
+    };
 
+    std::string out = msg.dump();
     std::lock_guard<std::mutex> lock(mtx);
-    for (auto *user : users) {
-      user->send_text(jsonString);
+    for (auto *u : users) {
+      u->send_text(out);
     }
   });
 
@@ -119,6 +130,11 @@ int main() {
           json req = json::parse(data);
           std::string cmd = req["cmd"];
 
+          // NEW: Extract routing info (Default to ESP board / Transport 0 if
+          // missing)
+          uint8_t typeShift = req.value("typeShift", 1);
+          uint8_t transportID = req.value("transportID", 0);
+
           std::vector<std::string> args;
           if (req.contains("args")) {
             for (const auto &arg : req["args"]) {
@@ -126,8 +142,8 @@ int main() {
             }
           }
 
-          // Fire the command using our manual dispatcher
-          dispatchCommandToRover(session, cmd, args);
+          // Pass the new routing parameters
+          dispatchCommandToRover(session, typeShift, transportID, cmd, args);
 
         } catch (const std::exception &e) {
           std::cerr << "[ERROR] Invalid JSON from web: " << e.what()
